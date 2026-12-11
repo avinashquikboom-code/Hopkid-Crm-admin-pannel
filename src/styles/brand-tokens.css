@@ -1,0 +1,36 @@
+/* Official Hopkid Brand Design System */
+:root {
+  --brand-primary: #3BA38B;
+  --brand-primary-alt: #3AA08B;
+  --brand-secondary: #057A70;
+  --brand-accent: #FABF14;
+  --brand-berry: #A7144C;
+
+  --background-primary: #F7F7F7;
+  --background-secondary: #EBF7F4;
+
+  --surface-primary: #FFFFFF;
+  --surface-secondary: #F8F8F8;
+
+  --pastel-mint: #EBF7F4;
+  --pastel-peach: #FFE4D4;
+  --pastel-lemon: #F1F3CD;
+  --pastel-periwinkle: #CECAF5;
+
+  --text-primary: #242424;
+  --text-secondary: #545454;
+
+  --border-primary: #EBEBEB;
+
+  --button-primary: #3BA38B;
+  --button-primary-hover: #057A70;
+  --button-text: #FFFFFF;
+
+  --status-success: #22C55E;
+  --status-warning: #FABF14;
+  --status-error: #DB1215;
+  --status-info: #3BA38B;
+
+  --gradient-brand: linear-gradient(180deg, #3BA38B 0%, #057A70 100%);
+  --shadow-card: 0 2px 10px rgba(36, 36, 36, 0.04);
+}

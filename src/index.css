@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "./styles/brand-tokens.css";
+
+@theme {
+  --font-sans: 'Nunito', sans-serif;
+  --color-brand-primary: #3BA38B;
+  --color-brand-secondary: #057A70;
+  --color-brand-accent: #FABF14;
+  --color-brand-berry: #A7144C;
+  --color-mint-bg: #EBF7F4;
+  --color-peach-pastel: #FFE4D4;
+  --color-lemon-pastel: #F1F3CD;
+  --color-periwinkle-pastel: #CECAF5;
+  --color-main-bg: #F7F7F7;
+  --color-text-primary: #242424;
+  --color-text-secondary: #545454;
+  --color-card-border: #EBEBEB;
+}
+
+@layer base {
+  html, body {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--background-primary);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(59, 163, 139, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 163, 139, 0.45);
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

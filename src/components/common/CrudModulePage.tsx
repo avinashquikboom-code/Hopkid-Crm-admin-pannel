@@ -1,0 +1,471 @@
+import React, { useEffect, useState } from 'react';
+import {
+  RiAddLine,
+  RiDeleteBinLine,
+  RiEditLine,
+  RiEyeLine,
+  RiSearchLine,
+} from '@remixicon/react';
+import { apiRequest } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+
+export interface FieldDef {
+  key: string;
+  label: string;
+  type?: 'text' | 'number' | 'email' | 'date' | 'select' | 'textarea' | 'color' | 'checkbox';
+  required?: boolean;
+  options?: Array<{ label: string; value: string | number }>;
+  defaultValue?: any;
+}
+
+export interface ColumnDef {
+  key: string;
+  label: string;
+  render?: (row: any) => React.ReactNode;
+}
+
+interface CrudModulePageProps {
+  title: string;
+  subtitle: string;
+  endpoint: string;
+  permissionModule: string;
+  columns: ColumnDef[];
+  fields: FieldDef[];
+  hasActiveFilter?: boolean;
+  extraActions?: (row: any, reload: () => void) => React.ReactNode;
+}
+
+export const CrudModulePage: React.FC<CrudModulePageProps> = ({
+  title,
+  subtitle,
+  endpoint,
+  permissionModule,
+  columns,
+  fields,
+  hasActiveFilter = true,
+  extraActions,
+}) => {
+  const { hasPermission } = useAuth();
+  const { showToast } = useToast();
+
+  const [items, setItems] = useState<any[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [search, setSearch] = useState('');
+  const [activeFilter, setActiveFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [modalMode, setModalMode] = useState<'create' | 'edit' | 'view' | null>(null);
+  const [selectedRow, setSelectedRow] = useState<any>(null);
+  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<any>(null);
+
+  const canCreate = hasPermission(permissionModule, 'canCreate');
+  const canEdit = hasPermission(permissionModule, 'canEdit');
+  const canDelete = hasPermission(permissionModule, 'canDelete');
+
+  const loadData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const qs = new URLSearchParams({ page: String(page), pageSize: '15' });
+      if (search.trim()) qs.set('search', search.trim());
+      if (activeFilter !== '') qs.set('active', activeFilter);
+      const res = await apiRequest<{ items: any[]; total: number; totalPages: number }>(
+        `${endpoint}?${qs.toString()}`
+      );
+      setItems(res.items || []);
+      setTotal(res.total ?? res.items?.length ?? 0);
+      setTotalPages(res.totalPages || 1);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load records');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const t = setTimeout(loadData, 150);
+    return () => clearTimeout(t);
+  }, [endpoint, page, search, activeFilter]);
+
+  const openCreate = () => {
+    const initial: Record<string, any> = { active: 1 };
+    for (const f of fields) {
+      initial[f.key] = f.defaultValue ?? (f.type === 'number' ? 0 : f.type === 'checkbox' ? 1 : '');
+    }
+    setFormData(initial);
+    setSelectedRow(null);
+    setModalMode('create');
+  };
+
+  const openEdit = (row: any) => {
+    setFormData({ ...row });
+    setSelectedRow(row);
+    setModalMode('edit');
+  };
+
+  const openView = (row: any) => {
+    setSelectedRow(row);
+    setModalMode('view');
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    for (const f of fields) {
+      if (f.required && (formData[f.key] === undefined || String(formData[f.key]).trim() === '')) {
+        showToast(`${f.label} is required`, 'error');
+        return;
+      }
+    }
+    setSaving(true);
+    try {
+      if (modalMode === 'create') {
+        await apiRequest(endpoint, { method: 'POST', body: JSON.stringify(formData) });
+        showToast(`${title} created successfully`);
+      } else if (modalMode === 'edit' && selectedRow) {
+        await apiRequest(`${endpoint}/${selectedRow.id}`, {
+          method: 'PUT',
+          body: JSON.stringify(formData),
+        });
+        showToast(`${title} updated successfully`);
+      }
+      setModalMode(null);
+      loadData();
+    } catch (err: any) {
+      showToast(err?.message || 'Save failed', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleStatus = async (row: any) => {
+    if (!canEdit) return;
+    try {
+      await apiRequest(`${endpoint}/${row.id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ active: row.active ? 0 : 1 }),
+      });
+      showToast('Status updated');
+      loadData();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to update status', 'error');
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await apiRequest(`${endpoint}/${deleteTarget.id}`, { method: 'DELETE' });
+      showToast('Record deleted');
+      setDeleteTarget(null);
+      loadData();
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to delete record', 'error');
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-extrabold text-[#242424]">{title}</h1>
+          <p className="text-xs font-semibold text-[#545454]">{subtitle}</p>
+        </div>
+        {canCreate && (
+          <button
+            type="button"
+            onClick={openCreate}
+            className="flex items-center gap-1.5 rounded-xl bg-[#3BA38B] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#057A70] transition-colors cursor-pointer"
+          >
+            <RiAddLine className="h-4 w-4" />
+            Add {title}
+          </button>
+        )}
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EBEBEB] bg-white p-3.5">
+        <div className="relative flex-1 min-w-[220px] max-w-sm">
+          <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#545454]" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setPage(1);
+              setSearch(e.target.value);
+            }}
+            placeholder={`Search ${title.toLowerCase()}...`}
+            className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] py-2 pl-9 pr-3 text-xs font-semibold text-[#242424] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+          />
+        </div>
+        {hasActiveFilter && (
+          <select
+            value={activeFilter}
+            onChange={(e) => {
+              setPage(1);
+              setActiveFilter(e.target.value);
+            }}
+            className="rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-bold text-[#242424] outline-none"
+          >
+            <option value="">All Status</option>
+            <option value="1">Active Only</option>
+            <option value="0">Inactive Only</option>
+          </select>
+        )}
+      </div>
+
+      {error && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-[#DB1215]">
+          {error}
+        </div>
+      )}
+
+      {/* Data Table */}
+      <div className="overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F8F8F8] border-b border-[#EBEBEB]">
+              <tr>
+                {columns.map((c) => (
+                  <th key={c.key} className="px-4 py-3 font-extrabold text-[#545454] whitespace-nowrap">
+                    {c.label}
+                  </th>
+                ))}
+                {hasActiveFilter && <th className="px-4 py-3 font-extrabold text-[#545454]">Status</th>}
+                <th className="px-4 py-3 text-right font-extrabold text-[#545454]">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EBEBEB]">
+              {loading ? (
+                <tr>
+                  <td colSpan={columns.length + 2} className="px-4 py-8 text-center text-[#545454]">
+                    Loading...
+                  </td>
+                </tr>
+              ) : items.length === 0 ? (
+                <tr>
+                  <td colSpan={columns.length + 2} className="px-4 py-10 text-center text-[#545454]">
+                    No records found. Click &ldquo;Add {title}&rdquo; to create one.
+                  </td>
+                </tr>
+              ) : (
+                items.map((row) => (
+                  <tr key={row.id} className="hover:bg-[#F8F8F8]/70">
+                    {columns.map((c) => (
+                      <td key={c.key} className="px-4 py-3 font-semibold text-[#242424]">
+                        {c.render ? c.render(row) : String(row[c.key] ?? '—')}
+                      </td>
+                    ))}
+                    {hasActiveFilter && (
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStatus(row)}
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold cursor-pointer ${
+                            row.active
+                              ? 'bg-[#EBF7F4] text-[#057A70]'
+                              : 'bg-rose-50 text-[#DB1215]'
+                          }`}
+                        >
+                          {row.active ? 'Active' : 'Inactive'}
+                        </button>
+                      </td>
+                    )}
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-1.5">
+                        {extraActions && extraActions(row, loadData)}
+                        <button
+                          type="button"
+                          onClick={() => openView(row)}
+                          className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70]"
+                          title="View Details"
+                        >
+                          <RiEyeLine className="h-4 w-4" />
+                        </button>
+                        {canEdit && (
+                          <button
+                            type="button"
+                            onClick={() => openEdit(row)}
+                            className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#3BA38B]"
+                            title="Edit"
+                          >
+                            <RiEditLine className="h-4 w-4" />
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(row)}
+                            className="rounded-lg p-1.5 text-[#545454] hover:bg-rose-50 hover:text-[#DB1215]"
+                            title="Delete"
+                          >
+                            <RiDeleteBinLine className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex items-center justify-between border-t border-[#EBEBEB] px-4 py-3 text-xs font-semibold text-[#545454]">
+          <span>
+            Showing {items.length} of {total} records
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="rounded-lg border border-[#EBEBEB] px-3 py-1 font-bold disabled:opacity-40 hover:bg-[#F8F8F8]"
+            >
+              Prev
+            </button>
+            <span className="font-bold text-[#242424]">
+              Page {page} / {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="rounded-lg border border-[#EBEBEB] px-3 py-1 font-bold disabled:opacity-40 hover:bg-[#F8F8F8]"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Create / Edit / View Modal */}
+      {modalMode && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
+            <h2 className="text-lg font-extrabold text-[#242424]">
+              {modalMode === 'create' ? `Add ${title}` : modalMode === 'edit' ? `Edit ${title}` : `${title} Details`}
+            </h2>
+
+            {modalMode === 'view' && selectedRow ? (
+              <div className="mt-4 space-y-2.5 text-xs">
+                {fields.map((f) => (
+                  <div key={f.key} className="flex justify-between border-b border-[#EBEBEB] pb-2">
+                    <span className="font-bold text-[#545454]">{f.label}</span>
+                    <span className="font-extrabold text-[#242424]">{String(selectedRow[f.key] ?? '—')}</span>
+                  </div>
+                ))}
+                <div className="pt-3 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setModalMode(null)}
+                    className="rounded-xl bg-[#3BA38B] px-4 py-2 text-xs font-extrabold text-white"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSave} className="mt-4 space-y-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {fields.map((f) => (
+                    <div key={f.key} className={f.type === 'textarea' ? 'sm:col-span-2' : ''}>
+                      <label className="mb-1 block text-xs font-bold text-[#242424]">
+                        {f.label} {f.required && <span className="text-[#DB1215]">*</span>}
+                      </label>
+                      {f.type === 'select' ? (
+                        <select
+                          value={formData[f.key] ?? ''}
+                          onChange={(e) => setFormData({ ...formData, [f.key]: e.target.value })}
+                          className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-semibold text-[#242424] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                        >
+                          <option value="">Select...</option>
+                          {f.options?.map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
+                            </option>
+                          ))}
+                        </select>
+                      ) : f.type === 'textarea' ? (
+                        <textarea
+                          rows={2}
+                          value={formData[f.key] ?? ''}
+                          onChange={(e) => setFormData({ ...formData, [f.key]: e.target.value })}
+                          className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-semibold text-[#242424] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                        />
+                      ) : (
+                        <input
+                          type={f.type || 'text'}
+                          step={f.type === 'number' ? 'any' : undefined}
+                          value={formData[f.key] ?? ''}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              [f.key]: f.type === 'number' ? Number(e.target.value) : e.target.value,
+                            })
+                          }
+                          className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-semibold text-[#242424] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-end gap-2 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setModalMode(null)}
+                    className="rounded-xl border border-[#EBEBEB] px-4 py-2 text-xs font-bold text-[#545454] hover:bg-[#F8F8F8]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="rounded-xl bg-[#3BA38B] px-5 py-2 text-xs font-extrabold text-white hover:bg-[#057A70] disabled:opacity-50"
+                  >
+                    {saving ? 'Saving...' : 'Save'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-sm rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
+            <h3 className="text-base font-extrabold text-[#242424]">Confirm Delete</h3>
+            <p className="mt-2 text-xs font-semibold text-[#545454]">
+              Are you sure you want to delete this record? This action cannot be undone.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-xl border border-[#EBEBEB] px-4 py-2 text-xs font-bold text-[#545454]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="rounded-xl bg-[#DB1215] px-4 py-2 text-xs font-extrabold text-white"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
