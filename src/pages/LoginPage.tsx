@@ -89,17 +89,12 @@ export const LoginPage: React.FC = () => {
           style={{ background: 'linear-gradient(135deg, #3BA38B 0%, #057A70 100%)' }}
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
-              <RiVipCrownFill className="h-7 w-7 text-[#FABF14]" />
+            <div className="rounded-2xl bg-white px-3.5 py-2 shadow-sm">
+              <img src="/hopkid-logo.png" alt="Hopkid" className="h-9 w-auto object-contain" />
             </div>
-            <div>
-              <span className="text-2xl font-extrabold tracking-tight">
-                Hop<span className="text-[#FABF14]">kid</span>
-              </span>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-100">
-                Retail ERP · CRM · POS
-              </p>
-            </div>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-100">
+              Retail ERP · CRM · POS
+            </p>
           </div>
           <h1 className="mt-5 text-2xl font-extrabold">Welcome Back</h1>
           <p className="mt-1 text-xs font-semibold text-emerald-50/90">

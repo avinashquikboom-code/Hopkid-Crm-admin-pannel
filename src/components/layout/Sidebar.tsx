@@ -76,18 +76,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Top Brand */}
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/15 px-4">
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-            <RiVipCrownFill className="h-5 w-5 text-[#FABF14]" />
+          <div className="shrink-0 rounded-xl bg-white px-2 py-1 shadow-sm">
+            <img src="/hopkid-logo.png" alt="Hopkid" className="h-6 w-auto object-contain" />
           </div>
           {(!collapsed || isMobile) && (
-            <div className="truncate">
-              <span className="text-xl font-extrabold tracking-tight text-white">
-                Hop<span className="text-[#FABF14]">kid</span>
-              </span>
-              <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-100/90 leading-none">
-                Retail ERP & CRM
-              </p>
-            </div>
+            <p className="truncate text-[10px] font-bold uppercase tracking-widest text-emerald-100/90 leading-none">
+              ERP & CRM
+            </p>
           )}
         </div>
         {isMobile ? (
