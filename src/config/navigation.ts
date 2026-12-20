@@ -14,7 +14,6 @@ import {
   RiToolsLine,
   RiShieldUserLine,
   RiSettings3Line,
-  RiGlobalLine,
   RiEqualizerLine,
   type RemixiconComponentType,
 } from '@remixicon/react';
@@ -196,16 +195,6 @@ export const SIDEBAR_NAV: NavGroup[] = [
       { label: 'Webhooks', path: '/settings/webhooks' },
       { label: 'Add Webhook', path: '/Webhook/WebhookAdd' },
       { label: 'POS Settings', path: '/settings/pos' },
-    ],
-  },
-  {
-    id: 'ecommerce',
-    label: 'HK E-Commerce',
-    module: 'ecommerce',
-    icon: RiGlobalLine,
-    children: [
-      { label: 'Orders', path: '/ecommerce/orders' },
-      { label: 'Live Products', path: '/ecommerce/live-products' },
     ],
   },
   {

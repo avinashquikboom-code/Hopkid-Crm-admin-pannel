@@ -1,0 +1,76 @@
+@font-face {
+  font-family: 'Fredoka';
+  src: url('./fonts/Fredoka-Variable.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('./fonts/Inter-Variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* HOPKID Unified Brand Typography */
+  --font-brand: 'Fredoka', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-body);
+
+  /* Weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Responsive Type Scale */
+  --text-display: clamp(2rem, 4vw, 3.25rem);
+  --text-h1: clamp(1.625rem, 2.5vw, 2.25rem);
+  --text-h2: clamp(1.25rem, 1.8vw, 1.625rem);
+  --text-h3: 1.125rem;
+  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
+  --text-xs: 0.75rem;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-brand,
+  .hopkid-heading {
+    font-family: var(--font-brand);
+    letter-spacing: -0.01em;
+  }
+
+  button,
+  table,
+  th,
+  td,
+  input,
+  select,
+  textarea,
+  label,
+  .font-body {
+    font-family: var(--font-body);
+  }
+
+  .font-mono,
+  code,
+  pre {
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+}

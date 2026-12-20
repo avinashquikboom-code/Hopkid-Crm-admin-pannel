@@ -13,7 +13,6 @@ import {
   RiPrinterLine,
   RiRefreshLine,
   RiSearchLine,
-  RiShoppingBag3Line,
   RiSubtractLine,
   RiVipCrownFill,
   RiWifiLine,
@@ -404,35 +403,33 @@ export const PosPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F7F7] text-[#242424]">
+    <div className="font-body flex min-h-screen flex-col bg-[#F3F5F7] text-[#1F2937] lg:h-screen lg:overflow-hidden">
       {/* Top POS Toolbar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEBEB] bg-white px-3 py-2 shadow-xs no-print">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-4 py-2 shadow-2xs no-print">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 pr-2 border-r border-[#EBEBEB]">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3BA38B] text-[#FABF14]">
-              <RiVipCrownFill className="h-5 w-5" />
-            </div>
-            <span className="text-base font-extrabold text-[#242424]">
-              Hop<span className="text-[#3BA38B]">kid</span> POS
+          <div className="flex items-center gap-2 pr-3 border-r border-[#E5E7EB]">
+            <img src="/hopkid-wordmark.png" alt="Hopkid" className="h-6 w-auto object-contain" />
+            <span className="rounded-md bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#057A70]">
+              POS
             </span>
           </div>
 
-          <span className="rounded-lg bg-[#F8F8F8] px-2.5 py-1 text-xs font-bold text-[#545454]">
+          <span className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-[11px] font-bold text-[#4B5563]">
             {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
           </span>
 
-          <div className="flex rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] p-0.5 text-xs font-bold">
+          <div className="flex rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-0.5 text-[11px] font-bold">
             <button
               type="button"
               onClick={() => setOrderType('WALK_IN')}
-              className={`rounded-lg px-2.5 py-1 ${orderType === 'WALK_IN' ? 'bg-[#3BA38B] text-white' : 'text-[#545454]'}`}
+              className={`rounded-lg px-3 py-1 transition-all cursor-pointer ${orderType === 'WALK_IN' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
             >
               Walk In
             </button>
             <button
               type="button"
               onClick={() => setOrderType('ONLINE')}
-              className={`rounded-lg px-2.5 py-1 ${orderType === 'ONLINE' ? 'bg-[#3BA38B] text-white' : 'text-[#545454]'}`}
+              className={`rounded-lg px-3 py-1 transition-all cursor-pointer ${orderType === 'ONLINE' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
             >
               Online
             </button>
@@ -441,7 +438,7 @@ export const PosPage: React.FC = () => {
           <select
             value={selectedSalesmanId}
             onChange={(e) => setSelectedSalesmanId(e.target.value ? Number(e.target.value) : '')}
-            className="rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-2.5 py-1 text-xs font-bold"
+            className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs font-semibold text-[#1F2937] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
             aria-label="Salesman"
           >
             <option value="">Select Salesman</option>
@@ -455,42 +452,43 @@ export const PosPage: React.FC = () => {
             value={refNo}
             onChange={(e) => setRefNo(e.target.value)}
             placeholder="Ref No..."
-            className="w-28 rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-2.5 py-1 text-xs font-semibold"
+            className="w-28 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs font-semibold text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <span className={`flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold ${serverOnline ? 'bg-[#EBF7F4] text-[#057A70]' : 'bg-rose-50 text-[#DB1215]'}`}>
+        <div className="flex items-center gap-1">
+          <span className={`mr-1 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${serverOnline ? 'border-[#3BA38B]/30 bg-[#EBF7F4] text-[#057A70]' : 'border-rose-200 bg-rose-50 text-[#DB1215]'}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${serverOnline ? 'bg-[#22C55E]' : 'bg-[#DB1215]'}`} />
             {serverOnline ? <RiWifiLine className="h-3.5 w-3.5" /> : <RiWifiOffLine className="h-3.5 w-3.5" />}
             {serverOnline ? 'Online' : 'Offline'}
           </span>
-          <button type="button" onClick={() => setActiveModal('SHORTCUTS')} className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#3BA38B]" title="Keyboard Shortcuts">
+          <button type="button" onClick={() => setActiveModal('SHORTCUTS')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Keyboard Shortcuts">
             <RiInformationLine className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => navigate('/Dashboard/Index')} className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#3BA38B]" title="Home">
+          <button type="button" onClick={() => navigate('/Dashboard/Index')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Home">
             <RiHome4Line className="h-4 w-4" />
           </button>
-          <button type="button" onClick={loadContext} className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#3BA38B]" title="Refresh">
+          <button type="button" onClick={loadContext} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Refresh">
             <RiRefreshLine className="h-4 w-4" />
           </button>
-          <button type="button" onClick={toggleFullscreen} className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#3BA38B]" title="Full Screen">
+          <button type="button" onClick={toggleFullscreen} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Full Screen">
             {isFullscreen ? <RiFullscreenExitLine className="h-4 w-4" /> : <RiFullscreenLine className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={() => navigate('/pos/orders')} className="rounded-lg p-1.5 text-[#545454] hover:bg-rose-50 hover:text-[#DB1215]" title="Close POS">
+          <button type="button" onClick={() => navigate('/pos/orders')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-rose-50 hover:text-[#DB1215] cursor-pointer" title="Close POS">
             <RiCloseLine className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => { logout(); navigate('/user/userlogin'); }} className="rounded-lg p-1.5 text-[#DB1215] hover:bg-rose-50" title="Logout">
+          <button type="button" onClick={() => { logout(); navigate('/user/userlogin'); }} className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer" title="Logout">
             <RiLogoutBoxRLine className="h-4 w-4" />
           </button>
         </div>
       </header>
 
       {/* Main POS Workspace */}
-      <div className="flex-1 grid grid-cols-1 gap-3 p-3 lg:grid-cols-12 no-print">
+      <div className="flex-1 grid grid-cols-1 gap-2.5 p-2.5 lg:grid-cols-12 lg:min-h-0 lg:overflow-hidden no-print">
         {/* Left/Center Billing Workspace */}
-        <div className="flex flex-col gap-3 lg:col-span-9">
+        <div className="flex flex-col gap-2.5 lg:col-span-9 lg:min-h-0 lg:overflow-hidden">
           {/* Product Search Bar */}
-          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#EBEBEB] bg-white p-3 sm:grid-cols-12 items-center">
+          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-2xs sm:grid-cols-12 items-center">
             <form onSubmit={handleBarcodeScan} className="relative sm:col-span-3">
               <RiBarcodeLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3BA38B]" />
               <input
@@ -499,20 +497,20 @@ export const PosPage: React.FC = () => {
                 onChange={(e) => setBarcodeQuery(e.target.value)}
                 placeholder="Scan Barcode (Enter)..."
                 autoFocus
-                className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] py-2 pl-9 pr-3 text-xs font-bold focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-bold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
               />
             </form>
 
             <div className="relative sm:col-span-4">
-              <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#545454]" />
+              <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
               <input
                 value={productQuery}
                 onChange={(e) => setProductQuery(e.target.value)}
                 placeholder="Search Product Name / SKU..."
-                className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] py-2 pl-9 pr-3 text-xs font-semibold focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
               />
               {productResults.length > 0 && (
-                <div className="absolute left-0 right-0 top-full mt-1 max-h-60 overflow-y-auto rounded-2xl border border-[#EBEBEB] bg-white p-1.5 shadow-xl z-30">
+                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl z-30">
                   {productResults.map((v) => (
                     <button
                       key={v.id}
@@ -522,13 +520,13 @@ export const PosPage: React.FC = () => {
                         setProductQuery('');
                         setProductResults([]);
                       }}
-                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left hover:bg-[#EBF7F4]"
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#EBF7F4] cursor-pointer"
                     >
                       <div>
-                        <p className="text-xs font-bold text-[#242424]">{v.product_name}</p>
-                        <p className="text-[11px] text-[#545454]">{v.item_code} · Stock: {v.stock_qty}</p>
+                        <p className="text-xs font-bold text-[#1F2937]">{v.product_name}</p>
+                        <p className="text-[11px] text-[#6B7280]">{v.item_code} · Stock: {v.stock_qty}</p>
                       </div>
-                      <span className="text-xs font-extrabold text-[#057A70]">{formatCurrency(v.selling_price)}</span>
+                      <span className="text-xs font-extrabold tabular-nums text-[#057A70]">{formatCurrency(v.selling_price)}</span>
                     </button>
                   ))}
                 </div>
@@ -542,7 +540,7 @@ export const PosPage: React.FC = () => {
                 onBlur={() => lookupCustomer(customerMobile)}
                 onKeyDown={(e) => e.key === 'Enter' && lookupCustomer(customerMobile)}
                 placeholder="Customer Mobile..."
-                className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-semibold focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
               />
             </div>
 
@@ -556,24 +554,24 @@ export const PosPage: React.FC = () => {
                   }
                 }}
                 placeholder="Scan Invoice..."
-                className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-semibold"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
               />
             </div>
 
             <button
               type="button"
               onClick={resetBill}
-              className="sm:col-span-1 rounded-xl bg-[#A7144C] px-3 py-2 text-xs font-extrabold text-white hover:opacity-90"
+              className="sm:col-span-1 rounded-xl bg-[#A7144C] px-3 py-2 text-xs font-extrabold text-white shadow-xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer"
             >
               POS New
             </button>
           </div>
 
           {/* Billing Table */}
-          <div className="flex-1 overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white flex flex-col min-h-[340px]">
-            <div className="overflow-x-auto flex-1">
+          <div className="flex-1 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xs flex flex-col min-h-[260px] lg:min-h-0">
+            <div className="overflow-auto flex-1 flex flex-col">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#EBF7F4] border-b border-[#EBEBEB] text-[#057A70]">
+                <thead className="sticky top-0 z-10 bg-[#EBF7F4]/95 backdrop-blur-xs border-b border-[#D1EAE2] text-[#057A70]">
                   <tr>
                     <th className="px-3 py-2.5 font-extrabold">Sr.</th>
                     <th className="px-3 py-2.5 font-extrabold">Item Code</th>
@@ -587,36 +585,20 @@ export const PosPage: React.FC = () => {
                     <th className="px-3 py-2.5 text-center font-extrabold">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EBEBEB]">
-                  {billItems.length === 0 ? (
-                    <tr>
-                      <td colSpan={10} className="py-16 text-center">
-                        <div className="mx-auto flex max-w-sm flex-col items-center">
-                          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#EBF7F4] text-[#3BA38B]">
-                            <RiShoppingBag3Line className="h-8 w-8" />
-                          </div>
-                          <h3 className="mt-3 text-base font-extrabold text-[#242424]">
-                            No Products Scanned Yet!
-                          </h3>
-                          <p className="mt-1 text-xs font-semibold text-[#545454]">
-                            Scan a barcode or search a product above to start building this bill.
-                          </p>
-                        </div>
-                      </td>
-                    </tr>
-                  ) : (
-                    billItems.map((item, idx) => {
+                {billItems.length > 0 && (
+                <tbody className="divide-y divide-[#F3F4F6]">
+                  {billItems.map((item, idx) => {
                       const net =
                         item.qty *
                         item.unit_cost *
                         (1 - item.discount_percent / 100) *
                         (1 - item.additional_discount_percent / 100);
                       return (
-                        <tr key={item.variant_id} className="hover:bg-[#F8F8F8]">
-                          <td className="px-3 py-2.5 font-bold">{idx + 1}</td>
+                        <tr key={item.variant_id} className="transition-colors hover:bg-[#F9FAFB]">
+                          <td className="px-3 py-2.5 font-bold text-[#6B7280]">{idx + 1}</td>
                           <td className="px-3 py-2.5 font-bold text-[#057A70]">{item.item_code}</td>
                           <td className="px-3 py-2.5">
-                            <p className="font-extrabold text-[#242424]">{item.product_name}</p>
+                            <p className="font-bold text-[#1F2937]">{item.product_name}</p>
                             <div className="mt-1 flex items-center gap-1.5">
                               <button
                                 type="button"
@@ -627,11 +609,11 @@ export const PosPage: React.FC = () => {
                                     )
                                   )
                                 }
-                                className="rounded bg-[#F8F8F8] p-0.5 border border-[#EBEBEB]"
+                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer"
                               >
                                 <RiSubtractLine className="h-3.5 w-3.5" />
                               </button>
-                              <span className="font-extrabold px-1">{item.qty}</span>
+                              <span className="font-extrabold tabular-nums px-1">{item.qty}</span>
                               <button
                                 type="button"
                                 onClick={() =>
@@ -643,14 +625,14 @@ export const PosPage: React.FC = () => {
                                     )
                                   )
                                 }
-                                className="rounded bg-[#F8F8F8] p-0.5 border border-[#EBEBEB]"
+                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer"
                               >
                                 <RiAddLine className="h-3.5 w-3.5" />
                               </button>
-                              <span className="text-[10px] text-[#545454]">(Avail: {item.stock_qty})</span>
+                              <span className="text-[10px] font-medium text-[#6B7280]">(Avail: {item.stock_qty})</span>
                             </div>
                           </td>
-                          <td className="px-3 py-2.5">{formatCurrency(item.mrp)}</td>
+                          <td className="px-3 py-2.5 tabular-nums">{formatCurrency(item.mrp)}</td>
                           <td className="px-3 py-2.5">
                             <input
                               type="number"
@@ -664,7 +646,7 @@ export const PosPage: React.FC = () => {
                                   )
                                 )
                               }
-                              className="w-14 rounded-lg border border-[#EBEBEB] bg-[#F8F8F8] px-2 py-1 text-xs font-bold"
+                              className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none"
                             />
                           </td>
                           <td className="px-3 py-2.5">
@@ -680,11 +662,11 @@ export const PosPage: React.FC = () => {
                                   )
                                 )
                               }
-                              className="w-14 rounded-lg border border-[#EBEBEB] bg-[#F8F8F8] px-2 py-1 text-xs font-bold"
+                              className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none"
                             />
                           </td>
-                          <td className="px-3 py-2.5 font-bold">{formatCurrency(item.unit_cost)}</td>
-                          <td className="px-3 py-2.5 font-extrabold text-[#057A70]">{formatCurrency(net)}</td>
+                          <td className="px-3 py-2.5 font-bold tabular-nums">{formatCurrency(item.unit_cost)}</td>
+                          <td className="px-3 py-2.5 font-extrabold tabular-nums text-[#057A70]">{formatCurrency(net)}</td>
                           <td className="px-3 py-2.5">
                             <select
                               value={item.salesman_id}
@@ -695,7 +677,7 @@ export const PosPage: React.FC = () => {
                                   )
                                 )
                               }
-                              className="rounded-lg border border-[#EBEBEB] bg-[#F8F8F8] px-2 py-1 text-[11px] font-semibold"
+                              className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-[11px] font-semibold focus:border-[#3BA38B] focus:outline-none"
                             >
                               <option value="">None</option>
                               {salesmen.map((s) => (
@@ -707,46 +689,61 @@ export const PosPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setBillItems((prev) => prev.filter((_, i) => i !== idx))}
-                              className="rounded-lg p-1 text-[#DB1215] hover:bg-rose-50"
+                              className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer"
                             >
                               <RiDeleteBinLine className="h-4 w-4" />
                             </button>
                           </td>
                         </tr>
                       );
-                    })
-                  )}
+                    })}
                 </tbody>
+                )}
               </table>
+              {billItems.length === 0 && (
+                <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+                  <img
+                    src="/empty-pos-cart.png"
+                    alt="No Products Scanned Yet"
+                    className="h-48 w-auto object-contain select-none"
+                  />
+                  <h3 className="mt-3 font-brand text-lg font-bold text-[#1F2937]">
+                    No Products Scanned Yet!
+                  </h3>
+                  <p className="mt-1 text-xs font-medium text-[#6B7280]">
+                    Scan a barcode or search a product above to start building this bill.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
           {/* Payment Actions Bar */}
-          <div className="rounded-2xl border border-[#EBEBEB] bg-white p-3 space-y-2">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-7">
-              <button type="button" onClick={() => performCheckout('PAY_LATER')} className="rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] py-2 px-2 text-[11px] font-extrabold hover:bg-[#EBF7F4]">Pay Later (F11)</button>
-              <button type="button" onClick={() => setActiveModal('COUPON')} className="rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] py-2 px-2 text-[11px] font-extrabold hover:bg-[#EBF7F4]">Apply Coupon</button>
-              <button type="button" onClick={() => setActiveModal('REDEEM_CREDIT')} className="rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] py-2 px-2 text-[11px] font-extrabold hover:bg-[#EBF7F4]">Redeem Credit</button>
-              <button type="button" onClick={() => performCheckout('ONLINE')} className="rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] py-2 px-2 text-[11px] font-extrabold hover:bg-[#EBF7F4]">Online Payment</button>
-              <button type="button" onClick={() => performCheckout('HOLD', { hold: true })} className="rounded-xl bg-[#FABF14] py-2 px-2 text-[11px] font-extrabold text-[#242424] hover:opacity-90">Hold (F6)</button>
-              <button type="button" onClick={() => performCheckout('UPI')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white hover:bg-[#057A70]">UPI (F5)</button>
-              <button type="button" onClick={() => performCheckout('CASH')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white hover:bg-[#057A70]">Cash (F4)</button>
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-2xs space-y-2">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 md:grid-cols-7">
+              <button type="button" onClick={() => performCheckout('PAY_LATER')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Pay Later (F11)</button>
+              <button type="button" onClick={() => setActiveModal('COUPON')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Apply Coupon</button>
+              <button type="button" onClick={() => setActiveModal('REDEEM_CREDIT')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Redeem Credit</button>
+              <button type="button" onClick={() => performCheckout('ONLINE')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Online Payment</button>
+              <button type="button" onClick={() => performCheckout('HOLD', { hold: true })} className="rounded-xl bg-[#FABF14] py-2 px-2 text-[11px] font-extrabold text-[#1F2937] shadow-2xs transition-all hover:brightness-95 active:scale-[0.98] cursor-pointer">Hold (F6)</button>
+              <button type="button" onClick={() => performCheckout('UPI')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer">UPI (F5)</button>
+              <button type="button" onClick={() => performCheckout('CASH')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer">Cash (F4)</button>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
-              <button type="button" onClick={() => performCheckout('CARD')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white hover:bg-[#057A70]">Card (F3)</button>
-              <button type="button" onClick={() => setActiveModal('VOUCHER')} className="rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] py-2 px-2 text-[11px] font-extrabold hover:bg-[#EBF7F4]">Apply Voucher</button>
-              <button type="button" onClick={() => { setSplitCash(finalTotal); setSplitUpi(0); setSplitCard(0); setActiveModal('MULTIPLE_PAYMENT'); }} className="rounded-xl bg-[#A7144C] py-2 px-2 text-[11px] font-extrabold text-white hover:opacity-90">Multiple (F12)</button>
-              <button type="button" onClick={() => performCheckout('UPI', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white hover:opacity-90">UPI & Print (F10)</button>
-              <button type="button" onClick={() => performCheckout('CARD', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white hover:opacity-90">Card & Print (F9)</button>
-              <button type="button" onClick={() => performCheckout('CASH', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white hover:opacity-90">Cash & Print (F8)</button>
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-6">
+              <button type="button" onClick={() => performCheckout('CARD')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer">Card (F3)</button>
+              <button type="button" onClick={() => setActiveModal('VOUCHER')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Apply Voucher</button>
+              <button type="button" onClick={() => { setSplitCash(finalTotal); setSplitUpi(0); setSplitCard(0); setActiveModal('MULTIPLE_PAYMENT'); }} className="rounded-xl bg-[#A7144C] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer">Multiple (F12)</button>
+              <button type="button" onClick={() => performCheckout('UPI', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer">UPI & Print (F10)</button>
+              <button type="button" onClick={() => performCheckout('CARD', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer">Card & Print (F9)</button>
+              <button type="button" onClick={() => performCheckout('CASH', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer">Cash & Print (F8)</button>
             </div>
           </div>
         </div>
 
         {/* Right-Side POS Action Panel + Customer + Billing Summary */}
-        <div className="flex flex-col gap-3 lg:col-span-3">
+        <div className="flex flex-col gap-2 lg:col-span-3 lg:min-h-0 lg:overflow-y-auto">
           {/* 12 Functional Action Buttons */}
-          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#EBEBEB] bg-white p-2.5">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#E5E7EB] bg-white p-2 shadow-2xs shrink-0">
             {[
               { label: 'Hold Bill', key: 'HOLD_BILL' },
               { label: 'Orders', key: 'ORDERS' },
@@ -770,7 +767,7 @@ export const PosPage: React.FC = () => {
                   else if (btn.key === 'RECEIVE_AMOUNT') navigate('/sales/invoices');
                   else openActionModal(btn.key);
                 }}
-                className="rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-2 py-2 text-[11px] font-extrabold text-[#242424] hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] transition-colors"
+                className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-2 text-[11px] font-bold text-[#1F2937] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] active:scale-[0.98] cursor-pointer"
               >
                 {btn.label}
               </button>
@@ -778,61 +775,61 @@ export const PosPage: React.FC = () => {
           </div>
 
           {/* Customer Details Panel */}
-          <div className="rounded-2xl border border-[#EBEBEB] bg-white p-3 text-xs space-y-1.5">
-            <div className="flex items-center justify-between border-b border-[#EBEBEB] pb-1.5">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 text-xs shadow-2xs space-y-1.5 shrink-0">
+            <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-1.5">
               <span className="font-extrabold text-[#057A70]">Customer Details</span>
-              <span className="rounded-full bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-extrabold text-[#057A70]">
+              <span className="rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-extrabold text-[#057A70]">
                 {customer?.membership_tier || 'Walk-In'}
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
-              <span className="text-[#545454]">Mobile:</span>
-              <span className="font-bold text-right">{customer?.mobile || '—'}</span>
-              <span className="text-[#545454]">Last Visited:</span>
-              <span className="font-bold text-right">{customer?.last_visited || '—'}</span>
-              <span className="text-[#545454]">Last Bill No:</span>
-              <span className="font-bold text-right">{customer?.last_bill_no || '—'}</span>
-              <span className="text-[#545454]">Last Bill Amt:</span>
-              <span className="font-bold text-right">{customer ? formatCurrency(customer.last_bill_amount) : '—'}</span>
-              <span className="text-[#545454]">Most Purchased:</span>
-              <span className="font-bold text-right truncate">{customer?.most_purchased_item || '—'}</span>
-              <span className="text-[#545454]">Payment Mode:</span>
-              <span className="font-bold text-right">{customer?.preferred_payment_mode || '—'}</span>
-              <span className="text-[#545454]">Due Payment:</span>
-              <span className="font-bold text-right text-[#DB1215]">{customer ? formatCurrency(customer.due_payment) : '₹0.00'}</span>
-              <span className="text-[#545454]">Total Purchase:</span>
-              <span className="font-bold text-right">{customer ? formatCurrency(customer.total_purchase) : '₹0.00'}</span>
-              <span className="text-[#545454]">Loyalty Points:</span>
-              <span className="font-extrabold text-right text-[#3BA38B]">{customer?.loyalty_points ?? 0}</span>
-              <span className="text-[#545454]">Credits:</span>
-              <span className="font-extrabold text-right text-[#057A70]">{customer ? formatCurrency(customer.credit_balance) : '₹0.00'}</span>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
+              <span className="text-[#6B7280]">Mobile:</span>
+              <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer?.mobile || '—'}</span>
+              <span className="text-[#6B7280]">Last Visited:</span>
+              <span className="font-bold text-right text-[#1F2937]">{customer?.last_visited || '—'}</span>
+              <span className="text-[#6B7280]">Last Bill No:</span>
+              <span className="font-bold text-right text-[#1F2937]">{customer?.last_bill_no || '—'}</span>
+              <span className="text-[#6B7280]">Last Bill Amt:</span>
+              <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer ? formatCurrency(customer.last_bill_amount) : '—'}</span>
+              <span className="text-[#6B7280]">Most Purchased:</span>
+              <span className="font-bold text-right truncate text-[#1F2937]">{customer?.most_purchased_item || '—'}</span>
+              <span className="text-[#6B7280]">Payment Mode:</span>
+              <span className="font-bold text-right text-[#1F2937]">{customer?.preferred_payment_mode || '—'}</span>
+              <span className="text-[#6B7280]">Due Payment:</span>
+              <span className="font-bold text-right tabular-nums text-[#DB1215]">{customer ? formatCurrency(customer.due_payment) : '₹0.00'}</span>
+              <span className="text-[#6B7280]">Total Purchase:</span>
+              <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer ? formatCurrency(customer.total_purchase) : '₹0.00'}</span>
+              <span className="text-[#6B7280]">Loyalty Points:</span>
+              <span className="font-extrabold text-right tabular-nums text-[#3BA38B]">{customer?.loyalty_points ?? 0}</span>
+              <span className="text-[#6B7280]">Credits:</span>
+              <span className="font-extrabold text-right tabular-nums text-[#057A70]">{customer ? formatCurrency(customer.credit_balance) : '₹0.00'}</span>
             </div>
           </div>
 
           {/* Billing Summary */}
-          <div className="rounded-2xl border border-[#EBEBEB] bg-white p-3.5 text-xs space-y-1.5 flex-1 flex flex-col justify-between">
-            <div className="space-y-1.5">
-              <div className="flex justify-between"><span className="text-[#545454]">Quantity</span><span className="font-bold">{totalQty}</span></div>
-              <div className="flex justify-between"><span className="text-[#545454]">MRP</span><span className="font-bold">{formatCurrency(mrpTotal)}</span></div>
-              <div className="flex justify-between"><span className="text-[#545454]">Tax Amount</span><span className="font-bold">{formatCurrency(taxSum)}</span></div>
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 text-xs shadow-2xs space-y-1 flex-1 flex flex-col justify-between min-h-0">
+            <div className="space-y-1 text-[11px]">
+              <div className="flex justify-between"><span className="text-[#6B7280]">Quantity</span><span className="font-bold tabular-nums text-[#1F2937]">{totalQty}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">MRP</span><span className="font-bold tabular-nums text-[#1F2937]">{formatCurrency(mrpTotal)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Tax Amount</span><span className="font-bold tabular-nums text-[#1F2937]">{formatCurrency(taxSum)}</span></div>
               <div className="flex items-center justify-between">
-                <span className="text-[#545454]">Additional Charges</span>
-                <input type="number" min={0} value={additionalCharges} onChange={(e) => setAdditionalCharges(Number(e.target.value))} className="w-20 rounded border border-[#EBEBEB] px-1.5 py-0.5 text-right font-bold" />
+                <span className="text-[#6B7280]">Additional Charges</span>
+                <input type="number" min={0} value={additionalCharges} onChange={(e) => setAdditionalCharges(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none" />
               </div>
-              <div className="flex justify-between"><span className="text-[#545454]">Discount</span><span className="font-bold text-[#22C55E]">-{formatCurrency(totalDiscount)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Discount</span><span className="font-bold tabular-nums text-[#22C55E]">-{formatCurrency(totalDiscount)}</span></div>
               <div className="flex items-center justify-between">
-                <span className="text-[#545454]">Flat Discount</span>
-                <input type="number" min={0} value={flatDiscount} onChange={(e) => setFlatDiscount(Number(e.target.value))} className="w-20 rounded border border-[#EBEBEB] px-1.5 py-0.5 text-right font-bold" />
+                <span className="text-[#6B7280]">Flat Discount</span>
+                <input type="number" min={0} value={flatDiscount} onChange={(e) => setFlatDiscount(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none" />
               </div>
-              <div className="flex justify-between"><span className="text-[#545454]">Redeemed Credits</span><span className="font-bold">-{formatCurrency(redeemedCredits)}</span></div>
-              <div className="flex justify-between"><span className="text-[#545454]">Redeemed Loyalty</span><span className="font-bold">-{formatCurrency(redeemedLoyalty)}</span></div>
-              <div className="flex justify-between"><span className="text-[#545454]">Gift Voucher</span><span className="font-bold">-{formatCurrency(voucherAmount)}</span></div>
-              <div className="flex justify-between"><span className="text-[#545454]">Round Off</span><span className="font-bold">{roundOff >= 0 ? `+${roundOff}` : roundOff}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Redeemed Credits</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(redeemedCredits)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Redeemed Loyalty</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(redeemedLoyalty)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Gift Voucher</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(voucherAmount)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Round Off</span><span className="font-bold tabular-nums text-[#1F2937]">{roundOff >= 0 ? `+${roundOff}` : roundOff}</span></div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between rounded-2xl bg-[#EBF7F4] px-3.5 py-3 border border-[#3BA38B]/30">
-              <span className="text-sm font-extrabold text-[#057A70]">Final Total</span>
-              <span className="text-xl font-extrabold text-[#057A70]">{formatCurrency(finalTotal)}</span>
+            <div className="mt-2 flex items-center justify-between rounded-xl bg-gradient-to-r from-[#EBF7F4] to-[#DFF3ED] px-3.5 py-2.5 border border-[#3BA38B]/30">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#057A70]">Final Total</span>
+              <span className="text-lg font-extrabold tabular-nums text-[#057A70]">{formatCurrency(finalTotal)}</span>
             </div>
           </div>
         </div>

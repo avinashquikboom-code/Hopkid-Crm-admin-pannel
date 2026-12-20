@@ -1,8 +1,12 @@
 @import "tailwindcss";
 @import "./styles/brand-tokens.css";
+@import "./styles/hopkid-typography.css";
 
 @theme {
-  --font-sans: 'Nunito', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-brand: 'Fredoka', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'Inter', sans-serif;
   --color-brand-primary: #3BA38B;
   --color-brand-secondary: #057A70;
   --color-brand-accent: #FABF14;
@@ -19,7 +23,7 @@
 
 @layer base {
   html, body {
-    font-family: 'Nunito', sans-serif;
+    font-family: var(--font-body);
     background-color: var(--background-primary);
     color: var(--text-primary);
     margin: 0;
@@ -43,10 +47,10 @@
 }
 
 .sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(59, 163, 139, 0.22);
 }
 .sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.4);
+  background: rgba(59, 163, 139, 0.42);
 }
 
 @media print {
