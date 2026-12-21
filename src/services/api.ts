@@ -16,7 +16,7 @@ export class CrmAuthError extends Error {
 const CRM_API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ||
   (import.meta.env.VITE_CRM_API_URL as string | undefined)?.replace(/\/$/, '') ||
-  '/api/v1/crm';
+  'https://api.hopkid.hariharibol.com/api/v1/crm';
 
 export function getToken(): string | null {
   try {
@@ -101,7 +101,10 @@ export async function refreshAccessToken(): Promise<RefreshResult> {
 }
 
 function normalizePath(path: string): string {
-  if (path.startsWith('/api/v1/crm')) return path;
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  if (path.startsWith('/api/v1/crm')) {
+    return `${CRM_API_BASE}${path.slice('/api/v1/crm'.length)}`;
+  }
   if (path.startsWith('/api')) return `${CRM_API_BASE}${path.replace(/^\/api/, '')}`;
   return `${CRM_API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
 }
