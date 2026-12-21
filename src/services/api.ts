@@ -16,7 +16,7 @@ export class CrmAuthError extends Error {
 const CRM_API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ||
   (import.meta.env.VITE_CRM_API_URL as string | undefined)?.replace(/\/$/, '') ||
-  'https://api.hopkid.hariharibol.com/api/v1/crm';
+  (import.meta.env.DEV ? '/api/v1/crm' : 'https://api.hopkid.hariharibol.com/api/v1/crm');
 
 export function getToken(): string | null {
   try {
