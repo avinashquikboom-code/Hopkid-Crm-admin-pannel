@@ -10,13 +10,17 @@ export interface ClientLogEvent {
   metadata?: Record<string, unknown>;
 }
 
-const API_ORIGIN = (
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
-  (import.meta.env.VITE_CRM_API_URL as string | undefined) ||
-  'https://api.hopkid.hariharibol.com'
-).replace(/\/api\/v1(\/crm)?\/?$/, '').replace(/\/$/, '');
-
-const LOG_ENDPOINT = `${API_ORIGIN}/api/v1/logs/client-events`;
+const LOG_ENDPOINT = (() => {
+  const configured =
+    (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
+    (import.meta.env.VITE_CRM_API_URL as string | undefined);
+  if (configured) {
+    return `${configured.replace(/\/api\/v1(\/crm)?\/?$/, '').replace(/\/$/, '')}/api/v1/logs/client-events`;
+  }
+  return import.meta.env.DEV
+    ? '/api/v1/logs/client-events'
+    : 'https://api.hopkid.hariharibol.com/api/v1/logs/client-events';
+})();
 const MAX_QUEUE_SIZE = 25;
 const SENSITIVE_KEY_RE = /^(password|token|accesstoken|refreshtoken|secret|authorization|card|cvv|pin|otp)$/i;
 
