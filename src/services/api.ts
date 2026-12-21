@@ -7,9 +7,24 @@ export const CRM_SESSION_EXPIRED_REASON_KEY = 'hopkid_crm_session_expired_reason
 
 export class CrmAuthError extends Error {
   readonly isAuthError = true;
+  readonly status = 401;
   constructor(message = 'Your session has expired. Please log in again.') {
     super(message);
     this.name = 'CrmAuthError';
+  }
+}
+
+export class CrmApiError extends Error {
+  readonly status: number;
+  readonly requestId?: string;
+  constructor(message: string, status: number, requestId?: string, cause?: unknown) {
+    super(message);
+    this.name = 'CrmApiError';
+    this.status = status;
+    this.requestId = requestId;
+    if (cause !== undefined) {
+      (this as Error & { cause?: unknown }).cause = cause;
+    }
   }
 }
 
@@ -145,7 +160,7 @@ export async function apiRequest<T = any>(
         ? 'Request timed out. Please try again.'
         : 'Unable to reach CRM backend server. Please check your connection.';
     logApiFailure({ url, method, message: msg, requestId });
-    throw new Error(msg);
+    throw new CrmApiError(msg, 0, requestId, err);
   }
   clearTimeout(timer);
 
@@ -169,11 +184,20 @@ export async function apiRequest<T = any>(
     throw new CrmAuthError('Your session has expired. Please log in again.');
   }
 
-  const data = await res.json().catch(() => ({}));
+  const rawText = await res.text().catch(() => '');
+  let data: any = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      data = {};
+    }
+  }
   if (!res.ok) {
     const message = data?.error || data?.message || `Request failed (${res.status})`;
-    logApiFailure({ url, method, statusCode: res.status, message, requestId: responseRequestId });
-    throw new Error(message);
+    const serverReqId = data?.requestId || responseRequestId;
+    logApiFailure({ url, method, statusCode: res.status, message, requestId: serverReqId });
+    throw new CrmApiError(message, res.status, serverReqId);
   }
   return data as T;
 }
