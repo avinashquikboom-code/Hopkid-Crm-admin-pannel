@@ -61,50 +61,49 @@ interface LoginErrorState {
   message: string;
 }
 
-function mapLoginError(rawError?: string): LoginErrorState {
+function mapLoginError(rawError?: string, status?: number, requestId?: string): LoginErrorState {
   const msg = String(rawError || '').toLowerCase();
+  const ref = requestId ? ` (Ref: ${requestId.slice(0, 8)})` : '';
 
-  if (msg.includes('inactive') || msg.includes('disabled') || msg.includes('deactivated')) {
+  if (status === 400) {
+    return {
+      title: 'Invalid request',
+      message: rawError || 'Please enter a valid username/email and password.',
+    };
+  }
+  if (status === 401) {
+    return {
+      title: 'Invalid credentials',
+      message: 'Please check your username/email and password and try again.',
+    };
+  }
+  if (status === 403 || msg.includes('inactive') || msg.includes('disabled') || msg.includes('deactivated')) {
     return {
       title: 'Account inactive',
       message: 'Your account is inactive. Please contact your administrator.',
     };
   }
-  if (msg.includes('locked') || msg.includes('suspended')) {
+  if (status === 404) {
     return {
-      title: 'Account locked',
-      message: 'Your account is temporarily locked. Please contact your administrator.',
+      title: 'Service unavailable',
+      message: 'Authentication route was not found. Please contact your administrator.',
     };
   }
-  if (msg.includes('too many') || msg.includes('429') || msg.includes('rate limit')) {
+  if (status === 429 || msg.includes('too many') || msg.includes('rate limit')) {
     return {
       title: 'Too many attempts',
       message: 'Too many login attempts. Please try again later.',
     };
   }
-  if (msg.includes('session') && msg.includes('expired')) {
+  if (status === 502 || status === 503 || status === 504) {
     return {
-      title: 'Session expired',
-      message: 'Your session has expired. Please sign in again.',
+      title: 'Backend unavailable',
+      message: `The CRM server is temporarily unavailable. Please try again shortly.${ref}`,
     };
   }
   if (
-    msg.includes('unable to reach') ||
-    msg.includes('network') ||
-    msg.includes('failed to fetch') ||
-    msg.includes('timed out') ||
-    msg.includes('econnrefused')
-  ) {
-    return {
-      title: 'Connection error',
-      message: 'Unable to connect to the server. Please check your internet connection.',
-    };
-  }
-  if (
+    (status !== undefined && status >= 500) ||
     msg.includes('500') ||
-    msg.includes('502') ||
-    msg.includes('503') ||
-    msg.includes('504') ||
     msg.includes('server error') ||
     msg.includes('something went wrong') ||
     msg.includes('internal crm error') ||
@@ -114,7 +113,19 @@ function mapLoginError(rawError?: string): LoginErrorState {
   ) {
     return {
       title: 'Server error',
-      message: 'Something went wrong on the server. Please try again later.',
+      message: `Something went wrong on the server. Please try again later.${ref}`,
+    };
+  }
+  if (status === 0 || msg.includes('unable to reach') || msg.includes('network') || msg.includes('timed out')) {
+    return {
+      title: 'Connection error',
+      message: 'Unable to connect to the server. Please check your internet connection.',
+    };
+  }
+  if (msg.includes('locked') || msg.includes('suspended')) {
+    return {
+      title: 'Account locked',
+      message: 'Your account is temporarily locked. Please contact your administrator.',
     };
   }
   return {
@@ -163,7 +174,7 @@ export const LoginPage: React.FC = () => {
     const res = await login(trimmedUsername, password);
     setLoading(false);
     if (!res.ok) {
-      setError(mapLoginError(res.error));
+      setError(mapLoginError(res.error, res.status, res.requestId));
       return;
     }
     if (soundEnabled) playLoginChime();

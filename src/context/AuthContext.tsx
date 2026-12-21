@@ -52,7 +52,7 @@ interface AuthContextValue {
   clearSessionExpiredMessage: () => void;
   authError: string | null;
   retryAuth: () => void;
-  login: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  login: (username: string, password: string) => Promise<{ ok: boolean; error?: string; status?: number; requestId?: string }>;
   logout: () => void;
   hasPermission: (module: string, action?: keyof PermissionSet) => boolean;
 }
@@ -164,7 +164,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearSessionExpiredMessage();
       return { ok: true };
     } catch (err: any) {
-      return { ok: false, error: err?.message || 'Sign in failed' };
+      return {
+        ok: false,
+        error: err?.message || 'Sign in failed',
+        status: typeof err?.status === 'number' ? err.status : undefined,
+        requestId: err?.requestId,
+      };
     }
   };
 
