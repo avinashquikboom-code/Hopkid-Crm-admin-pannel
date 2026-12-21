@@ -100,10 +100,21 @@ function mapLoginError(rawError?: string): LoginErrorState {
       message: 'Unable to connect to the server. Please check your internet connection.',
     };
   }
-  if (msg.includes('500') || msg.includes('502') || msg.includes('503') || msg.includes('server error')) {
+  if (
+    msg.includes('500') ||
+    msg.includes('502') ||
+    msg.includes('503') ||
+    msg.includes('504') ||
+    msg.includes('server error') ||
+    msg.includes('something went wrong') ||
+    msg.includes('internal crm error') ||
+    msg.includes('relation ') ||
+    msg.includes('does not exist') ||
+    msg.includes('database')
+  ) {
     return {
       title: 'Server error',
-      message: 'Something went wrong. Please try again later.',
+      message: 'Something went wrong on the server. Please try again later.',
     };
   }
   return {
