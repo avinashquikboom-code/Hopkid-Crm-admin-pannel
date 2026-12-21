@@ -1,8 +1,10 @@
 name: Build & Deploy CRM Admin (ECR → server)
 
+# Deploys ONLY from the production branch. Pushes to main never deploy.
+# A manual run (Actions tab) also deploys only when started on production.
 on:
   push:
-    branches: [main]
+    branches: [production]
   workflow_dispatch:
 
 concurrency:
@@ -23,6 +25,7 @@ env:
 jobs:
   build-and-deploy:
     name: Build image, push to ECR, deploy to server
+    if: github.ref == 'refs/heads/production'
     runs-on: ubuntu-latest
 
     steps:
