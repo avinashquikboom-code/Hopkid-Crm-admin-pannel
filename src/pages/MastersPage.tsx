@@ -30,34 +30,6 @@ export const BranchesPage: React.FC = () => (
   />
 );
 
-export const EmployeesPage: React.FC = () => (
-  <CrudModulePage
-    title="Employee"
-    subtitle="Manage store salesmen, cashiers, and staff commission rates"
-    endpoint="/masters/employees"
-    permissionModule="masters"
-    columns={[
-      { key: 'code', label: 'Code' },
-      { key: 'name', label: 'Employee Name' },
-      { key: 'designation', label: 'Designation' },
-      { key: 'phone', label: 'Phone' },
-      { key: 'commission_rate', label: 'Commission %', render: (r) => `${r.commission_rate}%` },
-      { key: 'salary', label: 'Salary', render: (r) => formatCurrency(r.salary) },
-    ]}
-    fields={[
-      { key: 'code', label: 'Employee Code', required: true },
-      { key: 'name', label: 'Full Name', required: true },
-      { key: 'phone', label: 'Phone' },
-      { key: 'email', label: 'Email', type: 'email' },
-      { key: 'designation', label: 'Designation', defaultValue: 'Sales Executive' },
-      { key: 'department', label: 'Department', defaultValue: 'Retail Sales' },
-      { key: 'commission_rate', label: 'Commission %', type: 'number', defaultValue: 2 },
-      { key: 'salary', label: 'Monthly Salary', type: 'number', defaultValue: 20000 },
-      { key: 'joining_date', label: 'Joining Date', type: 'date' },
-    ]}
-  />
-);
-
 export const TaxGroupsPage: React.FC = () => (
   <CrudModulePage
     title="Tax Group"

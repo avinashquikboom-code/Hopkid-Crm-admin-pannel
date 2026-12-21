@@ -7,7 +7,7 @@ import {
   RiHistoryLine,
   RiPlayLine,
   RiRefreshLine,
-} from '@remixicon/react';
+} from '../components/common/FaIcons';
 import { apiRequest } from '../services/api';
 import { useToast } from '../context/ToastContext';
 

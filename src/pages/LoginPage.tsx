@@ -4,15 +4,17 @@ import {
   RiArrowRightLine,
   RiBarChartBoxLine,
   RiComputerLine,
+  RiErrorWarningLine,
   RiEyeLine,
   RiEyeOffLine,
   RiLockLine,
+  RiRefreshLine,
   RiShieldCheckLine,
   RiStore2Line,
   RiUserLine,
   RiVolumeMuteLine,
   RiVolumeUpLine,
-} from '@remixicon/react';
+} from '../components/common/FaIcons';
 import { useAuth } from '../context/AuthContext';
 
 function playLoginChime() {
@@ -54,14 +56,70 @@ const HIGHLIGHTS = [
   },
 ];
 
+interface LoginErrorState {
+  title: string;
+  message: string;
+}
+
+function mapLoginError(rawError?: string): LoginErrorState {
+  const msg = String(rawError || '').toLowerCase();
+
+  if (msg.includes('inactive') || msg.includes('disabled') || msg.includes('deactivated')) {
+    return {
+      title: 'Account inactive',
+      message: 'Your account is inactive. Please contact your administrator.',
+    };
+  }
+  if (msg.includes('locked') || msg.includes('suspended')) {
+    return {
+      title: 'Account locked',
+      message: 'Your account is temporarily locked. Please contact your administrator.',
+    };
+  }
+  if (msg.includes('too many') || msg.includes('429') || msg.includes('rate limit')) {
+    return {
+      title: 'Too many attempts',
+      message: 'Too many login attempts. Please try again later.',
+    };
+  }
+  if (msg.includes('session') && msg.includes('expired')) {
+    return {
+      title: 'Session expired',
+      message: 'Your session has expired. Please sign in again.',
+    };
+  }
+  if (
+    msg.includes('unable to reach') ||
+    msg.includes('network') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('timed out') ||
+    msg.includes('econnrefused')
+  ) {
+    return {
+      title: 'Connection error',
+      message: 'Unable to connect to the server. Please check your internet connection.',
+    };
+  }
+  if (msg.includes('500') || msg.includes('502') || msg.includes('503') || msg.includes('server error')) {
+    return {
+      title: 'Server error',
+      message: 'Something went wrong. Please try again later.',
+    };
+  }
+  return {
+    title: 'Invalid credentials',
+    message: 'Please check your username/email and password and try again.',
+  };
+}
+
 export const LoginPage: React.FC = () => {
-  const { isAuthenticated, login, soundEnabled, setSoundEnabled } = useAuth();
+  const { isAuthenticated, login, soundEnabled, setSoundEnabled, sessionExpiredMessage, clearSessionExpiredMessage } = useAuth();
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState('admin');
-  const [password, setPassword] = useState('hopkid123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LoginErrorState | null>(null);
   const [loading, setLoading] = useState(false);
 
   if (isAuthenticated) {
@@ -70,16 +128,31 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError(null);
-    if (!username.trim() || !password) {
-      setError('Please enter both username and password.');
+
+    const trimmedUsername = username.trim();
+    if (!trimmedUsername) {
+      setError({
+        title: 'Username required',
+        message: 'Please enter your username or email.',
+      });
       return;
     }
+    if (!password) {
+      setError({
+        title: 'Password required',
+        message: 'Please enter your password.',
+      });
+      return;
+    }
+
     setLoading(true);
-    const res = await login(username.trim(), password);
+    clearSessionExpiredMessage();
+    const res = await login(trimmedUsername, password);
     setLoading(false);
     if (!res.ok) {
-      setError(res.error || 'Invalid credentials');
+      setError(mapLoginError(res.error));
       return;
     }
     if (soundEnabled) playLoginChime();
@@ -128,12 +201,29 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {sessionExpiredMessage && !error && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs text-amber-800"
+              >
+                <RiErrorWarningLine className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <div>
+                  <p className="font-bold">Session expired</p>
+                  <p className="mt-0.5 font-medium">Your session has expired. Please sign in again.</p>
+                </div>
+              </div>
+            )}
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-[#DC2626]"
+                aria-live="polite"
+                className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-xs text-rose-800"
               >
-                {error}
+                <RiErrorWarningLine className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                <div>
+                  <p className="font-bold">{error.title}</p>
+                  <p className="mt-0.5 font-medium text-rose-700">{error.message}</p>
+                </div>
               </div>
             )}
 
@@ -150,7 +240,10 @@ export const LoginPage: React.FC = () => {
                   id="crm-username"
                   type="text"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    if (error) setError(null);
+                  }}
                   placeholder="Enter username or email"
                   autoComplete="username"
                   className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-3 pl-10 pr-4 text-sm font-medium text-[#111827] transition-all placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#3BA38B]/15"
@@ -171,7 +264,10 @@ export const LoginPage: React.FC = () => {
                   id="crm-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError(null);
+                  }}
                   placeholder="Enter your password"
                   autoComplete="current-password"
                   className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-3 pl-10 pr-11 text-sm font-medium text-[#111827] transition-all placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#3BA38B]/15"
@@ -192,7 +288,8 @@ export const LoginPage: React.FC = () => {
               disabled={loading}
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#3BA38B] py-3.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#057A70] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
-              <span>{loading ? 'Signing In...' : 'Sign In to Portal'}</span>
+              {loading && <RiRefreshLine className="h-4 w-4 animate-spin" />}
+              <span>{loading ? 'Signing in...' : 'Sign In to Portal'}</span>
               {!loading && <RiArrowRightLine className="h-4 w-4" />}
             </button>
           </form>

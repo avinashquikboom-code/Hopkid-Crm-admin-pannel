@@ -17,10 +17,13 @@ import {
   RiVipCrownFill,
   RiWifiLine,
   RiWifiOffLine,
-} from '@remixicon/react';
+} from '../components/common/FaIcons';
 import { apiRequest, formatCurrency } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { SearchableSalesmanDropdown } from '../components/pos/SearchableSalesmanDropdown';
+import { ThermalReceiptModal } from '../components/pos/ThermalReceipt';
+import { PosOrderListModal } from '../components/pos/PosOrderListModal';
 
 interface BillItem {
   variant_id: number;
@@ -38,16 +41,21 @@ interface BillItem {
 }
 
 export const PosPage: React.FC = () => {
-  const { activeBranchId, financialYear, logout } = useAuth();
+  const { activeBranchId, branches, financialYear, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
   const barcodeInputRef = useRef<HTMLInputElement>(null);
 
-  const [serverOnline, setServerOnline] = useState(true);
+  const [connectionStatus, setConnectionStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+  const [lastConnectedAt, setLastConnectedAt] = useState<string | null>(null);
+  const retryDelayRef = useRef<number>(5000);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [orderType, setOrderType] = useState<'WALK_IN' | 'ONLINE'>('WALK_IN');
   const [salesmen, setSalesmen] = useState<any[]>([]);
+  const [salesmenLoading, setSalesmenLoading] = useState(false);
+  const [salesmenError, setSalesmenError] = useState<string | null>(null);
   const [selectedSalesmanId, setSelectedSalesmanId] = useState<number | ''>('');
   const [refNo, setRefNo] = useState('');
   const [activeRegister, setActiveRegister] = useState<any>(null);
@@ -72,6 +80,8 @@ export const PosPage: React.FC = () => {
 
   const [submitting, setSubmitting] = useState(false);
   const [completedInvoice, setCompletedInvoice] = useState<any>(null);
+  const [orderListOpen, setOrderListOpen] = useState(false);
+  const [orderListRefresh, setOrderListRefresh] = useState(0);
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [modalData, setModalData] = useState<any[]>([]);
 
@@ -85,23 +95,112 @@ export const PosPage: React.FC = () => {
   const [cashAmount, setCashAmount] = useState(0);
   const [cashNotes, setCashNotes] = useState('');
 
+  const loadSalesmen = async () => {
+    setSalesmenLoading(true);
+    setSalesmenError(null);
+    try {
+      const sp = new URLSearchParams();
+      if (activeBranchId) sp.set('branchId', String(activeBranchId));
+      sp.set('limit', '50');
+      const res = await apiRequest<any>(`/pos/salesmen?${sp.toString()}`);
+      const list = (res?.data?.salesmen || res?.salesmen || []).filter((s: any) => s.isActive !== false);
+      setSalesmen(list);
+      if (selectedSalesmanId && !list.some((s: any) => s.id === selectedSalesmanId)) {
+        setSelectedSalesmanId('');
+      }
+    } catch (err: any) {
+      setSalesmenError(err?.message || 'Unable to load salesmen');
+    } finally {
+      setSalesmenLoading(false);
+    }
+  };
+
+  const checkHealth = async (manual = false) => {
+    if (manual || connectionStatus !== 'online') {
+      setConnectionStatus('checking');
+    }
+    try {
+      const res = await apiRequest<any>('/health');
+      if (res?.success || res?.status === 'UP') {
+        setConnectionStatus('online');
+        setLastConnectedAt(
+          new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        );
+        retryDelayRef.current = 5000;
+        return true;
+      }
+      setConnectionStatus('offline');
+      return false;
+    } catch (err: any) {
+      const msg = String(err?.message || '').toLowerCase();
+      // Do not mark POS Offline merely because an API returned 401/403/404/500
+      if (
+        msg.includes('unable to reach') ||
+        msg.includes('timed out') ||
+        msg.includes('network') ||
+        msg.includes('failed to fetch')
+      ) {
+        setConnectionStatus('offline');
+        return false;
+      }
+      setConnectionStatus('online');
+      return true;
+    }
+  };
+
   const loadContext = async () => {
+    await checkHealth(true);
     try {
       const qs = activeBranchId ? `?branchId=${activeBranchId}` : '';
       const res = await apiRequest<any>(`/pos/context${qs}`);
-      setSalesmen(res.salesmen || []);
-      if (res.salesmen?.[0] && !selectedSalesmanId) {
-        setSelectedSalesmanId(res.salesmen[0].id);
-      }
-      setActiveRegister(res.activeRegister || null);
-      setServerOnline(true);
+      setActiveRegister(res.activeRegister || res.register || null);
     } catch {
-      setServerOnline(false);
+      // Register context failure must not falsely flip server health Offline
     }
   };
 
   useEffect(() => {
+    let cancelled = false;
+
+    const scheduleNext = (isOnline: boolean) => {
+      if (cancelled) return;
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      const delay = isOnline ? 30000 : retryDelayRef.current;
+      if (!isOnline) {
+        retryDelayRef.current = Math.min(30000, retryDelayRef.current * 2);
+      }
+      retryTimerRef.current = setTimeout(async () => {
+        const ok = await checkHealth(false);
+        scheduleNext(ok);
+      }, delay);
+    };
+
+    const runInitial = async () => {
+      const ok = await checkHealth(true);
+      scheduleNext(ok);
+    };
+
+    runInitial();
+    loadSalesmen();
     loadContext();
+
+    const onBrowserOnline = () => {
+      retryDelayRef.current = 5000;
+      checkHealth(true).then(scheduleNext);
+    };
+    const onBrowserOffline = () => {
+      setConnectionStatus('offline');
+    };
+
+    window.addEventListener('online', onBrowserOnline);
+    window.addEventListener('offline', onBrowserOffline);
+
+    return () => {
+      cancelled = true;
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      window.removeEventListener('online', onBrowserOnline);
+      window.removeEventListener('offline', onBrowserOffline);
+    };
   }, [activeBranchId]);
 
   useEffect(() => {
@@ -228,13 +327,18 @@ export const PosPage: React.FC = () => {
     if (submitting) return;
     setSubmitting(true);
     try {
+      const activeBranchObj = branches.find((b: any) => String(b.id) === String(activeBranchId)) as any;
       const res = await apiRequest<any>('/pos/checkout', {
         method: 'POST',
         body: JSON.stringify({
           branch_id: activeBranchId || 1,
+          branch_name: activeBranchObj?.name || undefined,
           financial_year: financialYear,
           order_type: orderType,
           customer_id: customer?.id || null,
+          customer_name: customer?.name || 'Walk-in Customer',
+          customer_mobile: customer?.mobile || customerMobile || null,
+          salesmanId: selectedSalesmanId || null,
           salesman_id: selectedSalesmanId || null,
           ref_no: refNo,
           status: options?.hold ? 'HOLD' : 'COMPLETED',
@@ -248,6 +352,18 @@ export const PosPage: React.FC = () => {
           voucher_amount: voucherAmount,
           redeemed_credits: redeemedCredits,
           redeemed_loyalty: redeemedLoyalty,
+          adjustments: {
+            additionalCharges,
+            flatDiscount,
+            couponDiscount,
+            redeemedCredits,
+            redeemedLoyalty,
+            voucherAmount,
+            roundOff,
+            refNo: refNo || undefined,
+            customerMobile: customer?.mobile || customerMobile || undefined,
+            splitPayment: mode === 'MULTIPLE' ? { cash: splitCash, upi: splitUpi, card: splitCard } : null,
+          },
           items: billItems,
         }),
       });
@@ -256,6 +372,7 @@ export const PosPage: React.FC = () => {
       } else {
         showToast(`Invoice ${res.invoice.invoice_no} completed!`);
         setCompletedInvoice(res);
+        setOrderListRefresh((n) => n + 1);
         if (options?.print) {
           setTimeout(() => window.print(), 250);
         }
@@ -303,13 +420,14 @@ export const PosPage: React.FC = () => {
   };
 
   const openActionModal = async (action: string) => {
+    if (action === 'ORDERS' || action === 'FIND_BILL') {
+      setOrderListOpen(true);
+      return;
+    }
     setActiveModal(action);
     try {
       if (action === 'HOLD_BILL') {
         const res = await apiRequest<{ items: any[] }>('/pos/holds');
-        setModalData(res.items || []);
-      } else if (action === 'ORDERS' || action === 'FIND_BILL') {
-        const res = await apiRequest<{ items: any[] }>('/invoices?pageSize=20');
         setModalData(res.items || []);
       } else if (action === 'ONLINE_ORDERS') {
         const res = await apiRequest<{ items: any[] }>('/ecommerce/orders');
@@ -407,11 +525,8 @@ export const PosPage: React.FC = () => {
       {/* Top POS Toolbar */}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-4 py-2 shadow-2xs no-print">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2 pr-3 border-r border-[#E5E7EB]">
-            <img src="/hopkid-wordmark.png" alt="Hopkid" className="h-6 w-auto object-contain" />
-            <span className="rounded-md bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#057A70]">
-              POS
-            </span>
+          <div className="flex items-center pr-3 border-r border-[#E5E7EB]">
+            <img src="/hopkid-wordmark.png" alt="Hopkid" className="h-8 sm:h-9 w-auto object-contain" />
           </div>
 
           <span className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-[11px] font-bold text-[#4B5563]">
@@ -435,17 +550,21 @@ export const PosPage: React.FC = () => {
             </button>
           </div>
 
-          <select
+          <SearchableSalesmanDropdown
             value={selectedSalesmanId}
-            onChange={(e) => setSelectedSalesmanId(e.target.value ? Number(e.target.value) : '')}
-            className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs font-semibold text-[#1F2937] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
-            aria-label="Salesman"
-          >
-            <option value="">Select Salesman</option>
-            {salesmen.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
+            branchId={activeBranchId}
+            initialOptions={salesmen}
+            onChange={(emp) => {
+              if (!emp) {
+                setSelectedSalesmanId('');
+                return;
+              }
+              setSelectedSalesmanId(emp.id);
+              setSalesmen((prev) =>
+                prev.some((s: any) => s.id === emp.id) ? prev : [emp, ...prev]
+              );
+            }}
+          />
 
           <input
             type="text"
@@ -457,11 +576,48 @@ export const PosPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1">
-          <span className={`mr-1 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${serverOnline ? 'border-[#3BA38B]/30 bg-[#EBF7F4] text-[#057A70]' : 'border-rose-200 bg-rose-50 text-[#DB1215]'}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${serverOnline ? 'bg-[#22C55E]' : 'bg-[#DB1215]'}`} />
-            {serverOnline ? <RiWifiLine className="h-3.5 w-3.5" /> : <RiWifiOffLine className="h-3.5 w-3.5" />}
-            {serverOnline ? 'Online' : 'Offline'}
-          </span>
+          <button
+            type="button"
+            onClick={() => checkHealth(true)}
+            title={
+              connectionStatus === 'online'
+                ? `Backend connected${lastConnectedAt ? ` · Last verified ${lastConnectedAt}` : ''} (click to recheck)`
+                : connectionStatus === 'checking'
+                  ? 'Checking backend connectivity...'
+                  : `Backend unreachable${lastConnectedAt ? ` · Last seen ${lastConnectedAt}` : ''} (click to retry)`
+            }
+            className={`mr-1 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+              connectionStatus === 'online'
+                ? 'border-[#3BA38B]/30 bg-[#EBF7F4] text-[#057A70] hover:bg-[#DDF2EC]'
+                : connectionStatus === 'checking'
+                  ? 'border-amber-200 bg-amber-50 text-amber-700'
+                  : 'border-rose-200 bg-rose-50 text-[#DB1215] hover:bg-rose-100'
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                connectionStatus === 'online'
+                  ? 'bg-[#22C55E]'
+                  : connectionStatus === 'checking'
+                    ? 'animate-pulse bg-amber-500'
+                    : 'bg-[#DB1215]'
+              }`}
+            />
+            {connectionStatus === 'online' ? (
+              <RiWifiLine className="h-3.5 w-3.5" />
+            ) : connectionStatus === 'checking' ? (
+              <RiRefreshLine className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RiWifiOffLine className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {connectionStatus === 'online'
+                ? 'Online'
+                : connectionStatus === 'checking'
+                  ? 'Checking...'
+                  : 'Offline · Retry'}
+            </span>
+          </button>
           <button type="button" onClick={() => setActiveModal('SHORTCUTS')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Keyboard Shortcuts">
             <RiInformationLine className="h-4 w-4" />
           </button>
@@ -501,7 +657,7 @@ export const PosPage: React.FC = () => {
               />
             </form>
 
-            <div className="relative sm:col-span-4">
+            <div className="relative sm:col-span-5">
               <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
               <input
                 value={productQuery}
@@ -557,14 +713,6 @@ export const PosPage: React.FC = () => {
                 className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
               />
             </div>
-
-            <button
-              type="button"
-              onClick={resetBill}
-              className="sm:col-span-1 rounded-xl bg-[#A7144C] px-3 py-2 text-xs font-extrabold text-white shadow-xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer"
-            >
-              POS New
-            </button>
           </div>
 
           {/* Billing Table */}
@@ -681,7 +829,9 @@ export const PosPage: React.FC = () => {
                             >
                               <option value="">None</option>
                               {salesmen.map((s) => (
-                                <option key={s.id} value={s.id}>{s.name}</option>
+                                <option key={s.id} value={s.id}>
+                                  {s.name}{s.employeeCode ? ` (${s.employeeCode})` : ''}
+                                </option>
                               ))}
                             </select>
                           </td>
@@ -835,38 +985,43 @@ export const PosPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Printable Invoice Modal */}
+      {/* Printable Thermal Receipt Preview Modal */}
       {completedInvoice && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
-            <div className="text-center border-b border-dashed border-[#EBEBEB] pb-3">
-              <h2 className="text-lg font-extrabold text-[#242424]">HOPKID RETAIL</h2>
-              <p className="text-xs text-[#545454]">Invoice: {completedInvoice.invoice.invoice_no}</p>
-              <p className="text-[11px] text-[#545454]">Date: {completedInvoice.invoice.invoice_date} · Mode: {completedInvoice.invoice.payment_mode}</p>
-            </div>
-            <div className="my-3 space-y-1.5 text-xs">
-              {(completedInvoice.items || []).map((i: any) => (
-                <div key={i.id} className="flex justify-between">
-                  <span>{i.product_name} x {i.qty}</span>
-                  <span className="font-bold">{formatCurrency(i.net_amount)}</span>
-                </div>
-              ))}
-            </div>
-            <div className="border-t border-dashed border-[#EBEBEB] pt-3 flex justify-between text-sm font-extrabold text-[#057A70]">
-              <span>Grand Total</span>
-              <span>{formatCurrency(completedInvoice.invoice.total_amount)}</span>
-            </div>
-            <div className="mt-5 flex justify-end gap-2 no-print">
-              <button type="button" onClick={() => window.print()} className="flex items-center gap-1 rounded-xl bg-[#3BA38B] px-4 py-2 text-xs font-extrabold text-white">
-                <RiPrinterLine className="h-4 w-4" /> Print Receipt
-              </button>
-              <button type="button" onClick={() => setCompletedInvoice(null)} className="rounded-xl border border-[#EBEBEB] px-4 py-2 text-xs font-bold">
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
+        <ThermalReceiptModal
+          data={{
+            invoice: completedInvoice.invoice,
+            items: completedInvoice.items || [],
+            branch:
+              (branches.find((b: any) => String(b.id) === String(activeBranchId)) as any) ||
+              (branches[0] as any) ||
+              null,
+            adjustments: {
+              additionalCharges,
+              flatDiscount,
+              couponDiscount,
+              redeemedCredits,
+              redeemedLoyalty,
+              voucherAmount,
+              roundOff,
+              refNo: refNo || undefined,
+              customerMobile: customer?.mobile || customerMobile || undefined,
+              splitPayment:
+                completedInvoice.invoice?.payment_mode === 'MULTIPLE'
+                  ? { cash: splitCash, upi: splitUpi, card: splitCard }
+                  : null,
+            },
+          }}
+          onClose={() => setCompletedInvoice(null)}
+        />
       )}
+
+      {/* POS Order List Popup */}
+      <PosOrderListModal
+        isOpen={orderListOpen}
+        onClose={() => setOrderListOpen(false)}
+        defaultBranchId={null}
+        refreshSignal={orderListRefresh}
+      />
 
       {/* Action Modals */}
       {activeModal && (
@@ -969,20 +1124,6 @@ export const PosPage: React.FC = () => {
                   </div>
                 ))}
                 {modalData.length === 0 && <p className="text-center py-4 text-[#545454]">No held bills.</p>}
-              </div>
-            )}
-
-            {(activeModal === 'ORDERS' || activeModal === 'FIND_BILL') && (
-              <div className="space-y-2 text-xs">
-                {modalData.map((inv: any) => (
-                  <div key={inv.id} className="flex items-center justify-between rounded-xl border border-[#EBEBEB] p-2.5">
-                    <div>
-                      <p className="font-extrabold text-[#057A70]">{inv.invoice_no}</p>
-                      <p className="text-[#545454]">{inv.invoice_date} · {inv.customer_name}</p>
-                    </div>
-                    <span className="font-extrabold">{formatCurrency(inv.total_amount)}</span>
-                  </div>
-                ))}
               </div>
             )}
 

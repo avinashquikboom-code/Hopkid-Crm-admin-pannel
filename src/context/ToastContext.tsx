@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { RiCheckboxCircleLine, RiErrorWarningLine, RiInformationLine } from '@remixicon/react';
+import { RiCheckboxCircleLine, RiErrorWarningLine, RiInformationLine } from '../components/common/FaIcons';
 
 type ToastType = 'success' | 'error' | 'info';
 

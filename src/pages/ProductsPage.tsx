@@ -5,7 +5,7 @@ import {
   RiEditLine,
   RiEyeLine,
   RiSearchLine,
-} from '@remixicon/react';
+} from '../components/common/FaIcons';
 import { apiRequest, formatCurrency } from '../services/api';
 import { useToast } from '../context/ToastContext';
 

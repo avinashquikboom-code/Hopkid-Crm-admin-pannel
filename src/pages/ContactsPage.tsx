@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RiHistoryLine } from '@remixicon/react';
+import { RiHistoryLine } from '../components/common/FaIcons';
 import { CrudModulePage } from '../components/common/CrudModulePage';
 import { apiRequest, formatCurrency } from '../services/api';
 

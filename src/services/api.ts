@@ -1,7 +1,22 @@
-import { mockApiRequest } from './mockApi';
+import { generateRequestId, logApiFailure } from './logging';
 
 const TOKEN_KEY = 'hopkid_crm_token';
-const USE_BACKEND = import.meta.env.VITE_USE_BACKEND === 'true';
+const REFRESH_TOKEN_KEY = 'hopkid_crm_refresh_token';
+export const CRM_SESSION_EXPIRED_EVENT = 'hopkid_crm_session_expired';
+export const CRM_SESSION_EXPIRED_REASON_KEY = 'hopkid_crm_session_expired_reason';
+
+export class CrmAuthError extends Error {
+  readonly isAuthError = true;
+  constructor(message = 'Your session has expired. Please log in again.') {
+    super(message);
+    this.name = 'CrmAuthError';
+  }
+}
+
+const CRM_API_BASE =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ||
+  (import.meta.env.VITE_CRM_API_URL as string | undefined)?.replace(/\/$/, '') ||
+  '/api/v1/crm';
 
 export function getToken(): string | null {
   try {
@@ -11,40 +26,151 @@ export function getToken(): string | null {
   }
 }
 
-export function setToken(token: string | null): void {
+export function getRefreshToken(): string | null {
+  try {
+    return localStorage.getItem(REFRESH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setToken(token: string | null, refreshToken?: string | null): void {
   try {
     if (token) localStorage.setItem(TOKEN_KEY, token);
     else localStorage.removeItem(TOKEN_KEY);
+    if (refreshToken !== undefined) {
+      if (refreshToken) localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+      else localStorage.removeItem(REFRESH_TOKEN_KEY);
+    }
   } catch {
     // ignore storage errors
   }
 }
 
-export async function apiRequest<T = any>(
-  path: string,
-  options: RequestInit = {}
-): Promise<T> {
-  if (!USE_BACKEND) {
-    return mockApiRequest<T>(path, options);
+type RefreshResult =
+  | { status: 'ok'; token: string }
+  | { status: 'expired' }
+  | { status: 'error'; message: string };
+
+let refreshPromise: Promise<RefreshResult> | null = null;
+
+function notifySessionExpired(reason = 'Your session has expired. Please log in again.'): void {
+  setToken(null, null);
+  try {
+    sessionStorage.setItem(CRM_SESSION_EXPIRED_REASON_KEY, reason);
+  } catch {
+    // ignore
+  }
+  window.dispatchEvent(new CustomEvent(CRM_SESSION_EXPIRED_EVENT, { detail: { reason } }));
+}
+
+export async function refreshAccessToken(): Promise<RefreshResult> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return { status: 'expired' };
+
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${CRM_API_BASE}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    })
+      .then(async (res): Promise<RefreshResult> => {
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          return { status: 'expired' };
+        }
+        if (!res.ok) {
+          return { status: 'error', message: `Session refresh unavailable (${res.status})` };
+        }
+        const data = await res.json().catch(() => null);
+        if (!data?.token) {
+          return { status: 'expired' };
+        }
+        setToken(data.token, data.refreshToken ?? refreshToken);
+        return { status: 'ok', token: data.token as string };
+      })
+      .catch((): RefreshResult => ({
+        status: 'error',
+        message: 'Unable to reach authentication server. Please check your connection.',
+      }))
+      .finally(() => {
+        refreshPromise = null;
+      });
   }
 
+  return refreshPromise!;
+}
+
+function normalizePath(path: string): string {
+  if (path.startsWith('/api/v1/crm')) return path;
+  if (path.startsWith('/api')) return `${CRM_API_BASE}${path.replace(/^\/api/, '')}`;
+  return `${CRM_API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+export async function apiRequest<T = any>(
+  path: string,
+  options: RequestInit = {},
+  _retried = false
+): Promise<T> {
   const token = getToken();
+  const requestId = generateRequestId();
+  const method = (options.method || 'GET').toUpperCase();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    'X-Request-Id': requestId,
+    'X-Source-App': 'CRM_ADMIN',
     ...(options.headers as Record<string, string> | undefined),
   };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(path.startsWith('/api') ? path : `/api${path}`, {
-    ...options,
-    headers,
-  });
+  const url = normalizePath(path);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...options,
+      headers,
+      signal: options.signal ?? controller.signal,
+    });
+  } catch (err: any) {
+    clearTimeout(timer);
+    const msg =
+      err?.name === 'AbortError'
+        ? 'Request timed out. Please try again.'
+        : 'Unable to reach CRM backend server. Please check your connection.';
+    logApiFailure({ url, method, message: msg, requestId });
+    throw new Error(msg);
+  }
+  clearTimeout(timer);
+
+  const responseRequestId = res.headers.get('X-Request-Id') || requestId;
+
+  const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/refresh');
+  if (res.status === 401 && !isAuthEndpoint) {
+    if (!_retried) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed.status === 'ok') {
+        return apiRequest<T>(path, options, true);
+      }
+      if (refreshed.status === 'expired') {
+        logApiFailure({ url, method, statusCode: 401, message: 'Session expired', requestId: responseRequestId });
+        notifySessionExpired();
+        throw new CrmAuthError('Your session has expired. Please log in again.');
+      }
+      throw new Error(refreshed.message);
+    }
+    notifySessionExpired();
+    throw new CrmAuthError('Your session has expired. Please log in again.');
+  }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data?.error || `Request failed (${res.status})`);
+    const message = data?.error || data?.message || `Request failed (${res.status})`;
+    logApiFailure({ url, method, statusCode: res.status, message, requestId: responseRequestId });
+    throw new Error(message);
   }
   return data as T;
 }

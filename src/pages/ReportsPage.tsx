@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RiDownload2Line, RiPrinterLine } from '@remixicon/react';
+import { RiDownload2Line, RiPrinterLine } from '../components/common/FaIcons';
 import { apiRequest } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RiPrinterLine } from '@remixicon/react';
+import { RiPrinterLine } from '../components/common/FaIcons';
 import { apiRequest, formatCurrency } from '../services/api';
 import { useToast } from '../context/ToastContext';
 

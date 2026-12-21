@@ -11,7 +11,7 @@ import {
   RiUserLine,
   RiWifiLine,
   RiWifiOffLine,
-} from '@remixicon/react';
+} from '../common/FaIcons';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest, formatCurrency } from '../../services/api';
 
@@ -42,13 +42,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   useEffect(() => {
-    if (import.meta.env.VITE_USE_BACKEND !== 'true') {
-      setServerOnline(true);
-      return;
-    }
     const checkHealth = () => {
-      fetch('/api/health')
-        .then((r) => setServerOnline(r.ok))
+      apiRequest<{ success: boolean }>('/health')
+        .then((r) => setServerOnline(Boolean(r?.success)))
         .catch(() => setServerOnline(false));
     };
     checkHealth();

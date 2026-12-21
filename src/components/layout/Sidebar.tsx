@@ -2,10 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   RiArrowDownSLine,
+  RiArrowRightSLine,
   RiCloseLine,
-  RiMenuFoldLine,
-  RiMenuUnfoldLine,
-} from '@remixicon/react';
+} from '../common/FaIcons';
 import { SIDEBAR_NAV, type NavGroup } from '../../config/navigation';
 import { useAuth } from '../../context/AuthContext';
 
@@ -68,40 +67,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const renderContent = (isMobile: boolean) => (
     <div className="font-body flex h-full flex-col border-r border-[#EBEBEB] bg-white text-[#242424] select-none">
-      {/* Top Brand & Sidebar Toggle */}
+      {/* Top Brand */}
       <div
-        className={`flex h-16 shrink-0 items-center border-b border-[#EBEBEB] ${
-          collapsed && !isMobile ? 'justify-center px-2' : 'justify-between px-4'
+        className={`relative flex h-[72px] shrink-0 items-center justify-center border-b border-[#EBEBEB] ${
+          collapsed && !isMobile ? 'px-2' : 'px-4'
         }`}
       >
-        {(!collapsed || isMobile) && (
-          <div className="flex min-w-0 items-center gap-2 overflow-hidden">
-            <img
-              src="/hopkid-wordmark.png"
-              alt="Hopkid"
-              className="h-7 w-auto shrink-0 object-contain"
-            />
-            <span className="font-brand shrink-0 rounded-md bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#057A70]">
+        <div className="flex min-w-0 flex-col items-center justify-center gap-1 overflow-hidden">
+          <img
+            src="/hopkid-wordmark.png"
+            alt="Hopkid"
+            className={`h-auto shrink-0 object-contain ${collapsed && !isMobile ? 'w-12' : 'w-28'}`}
+          />
+          {(!collapsed || isMobile) && (
+            <span className="font-brand shrink-0 rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#057A70] leading-none">
               ERP · CRM
             </span>
-          </div>
-        )}
-        {isMobile ? (
+          )}
+        </div>
+        {isMobile && (
           <button
             onClick={onCloseMobile}
-            className="shrink-0 rounded-lg p-1.5 text-[#545454] transition-colors hover:bg-[#F5F5F5] hover:text-[#242424] cursor-pointer"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#545454] transition-colors hover:bg-[#F5F5F5] hover:text-[#242424] cursor-pointer"
             aria-label="Close sidebar"
           >
             <RiCloseLine className="h-5 w-5" />
-          </button>
-        ) : (
-          <button
-            onClick={onToggleCollapse}
-            className="hidden lg:flex shrink-0 rounded-lg p-1.5 text-[#545454] transition-colors hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer"
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <RiMenuUnfoldLine className="h-5 w-5" /> : <RiMenuFoldLine className="h-5 w-5" />}
           </button>
         )}
       </div>
@@ -183,22 +173,39 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <div className="overflow-hidden">
                     <div className="ml-4 mt-0.5 space-y-0.5 border-l border-[#E5E7EB] pl-3 py-0.5">
-                      {group.children.map((child) => (
-                        <NavLink
-                          key={child.path}
-                          to={child.path}
-                          onClick={isMobile ? onCloseMobile : undefined}
-                          className={({ isActive }) =>
-                            `block rounded-lg px-2.5 py-1.5 text-[13px] transition-colors ${
-                              isActive
-                                ? 'bg-[#EBF7F4] font-bold text-[#057A70]'
-                                : 'font-medium text-[#545454] hover:bg-[#F5F5F5] hover:text-[#242424]'
-                            }`
-                          }
-                        >
-                          {child.label}
-                        </NavLink>
-                      ))}
+                      {group.children.map((child) => {
+                        const ChildIcon = child.icon;
+                        return (
+                          <NavLink
+                            key={child.path}
+                            to={child.path}
+                            onClick={isMobile ? onCloseMobile : undefined}
+                            className={({ isActive }) =>
+                              `group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors ${
+                                isActive
+                                  ? 'bg-[#EBF7F4] font-bold text-[#3C9F89]'
+                                  : 'font-medium text-[#545454] hover:bg-[#F5F5F5] hover:text-[#242424]'
+                              }`
+                            }
+                          >
+                            {({ isActive }) => (
+                              <>
+                                <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                                  <ChildIcon
+                                    size={16}
+                                    className={`transition-colors ${
+                                      isActive
+                                        ? 'text-[#3C9F89]'
+                                        : 'text-[#6B7280] group-hover:text-[#242424]'
+                                    }`}
+                                  />
+                                </span>
+                                <span className="truncate">{child.label}</span>
+                              </>
+                            )}
+                          </NavLink>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -222,11 +229,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <>
       {/* Desktop Sticky Sidebar */}
       <aside
-        className={`hidden lg:block sticky top-0 h-screen shrink-0 transition-all duration-200 ${
+        className={`hidden lg:block sticky top-0 z-40 h-screen shrink-0 transition-all duration-200 ${
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >
         {renderContent(false)}
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!collapsed}
+          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="absolute top-[58px] -right-3.5 z-50 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#D9D9D9] bg-white text-[#057A70] shadow-sm transition-colors hover:bg-[#EBF7F4] focus-visible:ring-2 focus-visible:ring-[#057A70] focus-visible:outline-none"
+        >
+          <RiArrowRightSLine
+            size={16}
+            className={`h-4 w-4 shrink-0 transition-transform duration-200 ${!collapsed ? 'rotate-180' : ''}`}
+          />
+        </button>
       </aside>
 
       {/* Mobile Drawer */}

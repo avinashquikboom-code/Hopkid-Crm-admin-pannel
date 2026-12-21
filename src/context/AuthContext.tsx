@@ -1,5 +1,14 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { apiRequest, getToken, setToken } from '../services/api';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  apiRequest,
+  CRM_SESSION_EXPIRED_EVENT,
+  CRM_SESSION_EXPIRED_REASON_KEY,
+  CrmAuthError,
+  getRefreshToken,
+  getToken,
+  refreshAccessToken,
+  setToken,
+} from '../services/api';
 
 export interface PermissionSet {
   canView: boolean;
@@ -39,6 +48,10 @@ interface AuthContextValue {
   setSoundEnabled: (v: boolean) => void;
   loading: boolean;
   isAuthenticated: boolean;
+  sessionExpiredMessage: string | null;
+  clearSessionExpiredMessage: () => void;
+  authError: string | null;
+  retryAuth: () => void;
   login: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
   hasPermission: (module: string, action?: keyof PermissionSet) => boolean;
@@ -53,39 +66,102 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [financialYear, setFinancialYear] = useState<string>('2026-2027');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [sessionExpiredMessage, setSessionExpiredMessage] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem(CRM_SESSION_EXPIRED_REASON_KEY);
+    } catch {
+      return null;
+    }
+  });
 
-  useEffect(() => {
-    const token = getToken();
-    if (!token) {
+  const clearSessionExpiredMessage = useCallback(() => {
+    setSessionExpiredMessage(null);
+    try {
+      sessionStorage.removeItem(CRM_SESSION_EXPIRED_REASON_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const bootstrapSession = useCallback(async () => {
+    setLoading(true);
+    setAuthError(null);
+    let token = getToken();
+    const refreshToken = getRefreshToken();
+
+    if (!token && !refreshToken) {
       setLoading(false);
       return;
     }
-    apiRequest<{ user: CrmUser; branches: BranchOption[] }>('/auth/me')
-      .then((res) => {
-        setUser(res.user);
-        setBranches(res.branches || []);
-        setActiveBranchId(res.user.branchId || res.branches?.[0]?.id || null);
-      })
-      .catch(() => {
-        setToken(null);
-        setUser(null);
-      })
-      .finally(() => setLoading(false));
-  }, []);
 
-  const login = async (username: string, password: string) => {
+    if (!token && refreshToken) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed.status === 'expired') {
+        setToken(null, null);
+        setUser(null);
+        setSessionExpiredMessage('Your session has expired. Please log in again.');
+        setLoading(false);
+        return;
+      }
+      if (refreshed.status === 'error') {
+        setAuthError(refreshed.message);
+        setLoading(false);
+        return;
+      }
+      token = refreshed.token;
+    }
+
     try {
-      const res = await apiRequest<{ token: string; user: CrmUser; branches: BranchOption[] }>(
-        '/auth/login',
-        {
-          method: 'POST',
-          body: JSON.stringify({ username, password }),
-        }
-      );
-      setToken(res.token);
+      const res = await apiRequest<{ user: CrmUser; branches: BranchOption[] }>('/auth/me');
       setUser(res.user);
       setBranches(res.branches || []);
       setActiveBranchId(res.user.branchId || res.branches?.[0]?.id || null);
+      clearSessionExpiredMessage();
+    } catch (err: any) {
+      if (err instanceof CrmAuthError || err?.isAuthError) {
+        setToken(null, null);
+        setUser(null);
+        setSessionExpiredMessage(err.message || 'Your session has expired. Please log in again.');
+      } else {
+        setAuthError(err?.message || 'Unable to verify session. Please retry.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [clearSessionExpiredMessage]);
+
+  useEffect(() => {
+    const onExpired = (event: Event) => {
+      const detail = (event as CustomEvent<{ reason?: string }>)?.detail;
+      setToken(null, null);
+      setUser(null);
+      setBranches([]);
+      setActiveBranchId(null);
+      setSessionExpiredMessage(detail?.reason || 'Your session has expired. Please log in again.');
+    };
+    window.addEventListener(CRM_SESSION_EXPIRED_EVENT, onExpired);
+    bootstrapSession();
+    return () => window.removeEventListener(CRM_SESSION_EXPIRED_EVENT, onExpired);
+  }, [bootstrapSession]);
+
+  const login = async (identifier: string, password: string) => {
+    try {
+      const res = await apiRequest<{
+        token: string;
+        refreshToken?: string;
+        user: CrmUser;
+        branches: BranchOption[];
+      }>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ identifier, username: identifier, password }),
+      });
+      setToken(res.token, res.refreshToken ?? null);
+      setUser(res.user);
+      setBranches(res.branches || []);
+      setActiveBranchId(res.user.branchId || res.branches?.[0]?.id || null);
+      setAuthError(null);
+      clearSessionExpiredMessage();
       return { ok: true };
     } catch (err: any) {
       return { ok: false, error: err?.message || 'Sign in failed' };
@@ -93,9 +169,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
-    apiRequest('/auth/logout', { method: 'POST' }).catch(() => {});
-    setToken(null);
+    const refreshToken = getRefreshToken();
+    apiRequest('/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify({ refreshToken }),
+    }).catch(() => {});
+    setToken(null, null);
     setUser(null);
+    setBranches([]);
+    setActiveBranchId(null);
   };
 
   const hasPermission = (module: string, action: keyof PermissionSet = 'canView') => {
@@ -118,6 +200,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSoundEnabled,
         loading,
         isAuthenticated: Boolean(user),
+        sessionExpiredMessage,
+        clearSessionExpiredMessage,
+        authError,
+        retryAuth: bootstrapSession,
         login,
         logout,
         hasPermission,
