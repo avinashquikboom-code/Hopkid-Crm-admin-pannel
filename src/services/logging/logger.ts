@@ -10,7 +10,13 @@ export interface ClientLogEvent {
   metadata?: Record<string, unknown>;
 }
 
-const LOG_ENDPOINT = '/api/v1/logs/client-events';
+const API_ORIGIN = (
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
+  (import.meta.env.VITE_CRM_API_URL as string | undefined) ||
+  'https://api.hopkid.hariharibol.com'
+).replace(/\/api\/v1(\/crm)?\/?$/, '').replace(/\/$/, '');
+
+const LOG_ENDPOINT = `${API_ORIGIN}/api/v1/logs/client-events`;
 const MAX_QUEUE_SIZE = 25;
 const SENSITIVE_KEY_RE = /^(password|token|accesstoken|refreshtoken|secret|authorization|card|cvv|pin|otp)$/i;
 
