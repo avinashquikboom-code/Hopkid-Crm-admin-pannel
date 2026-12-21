@@ -24,6 +24,7 @@ import { useToast } from '../context/ToastContext';
 import { SearchableSalesmanDropdown } from '../components/pos/SearchableSalesmanDropdown';
 import { ThermalReceiptModal } from '../components/pos/ThermalReceipt';
 import { PosOrderListModal } from '../components/pos/PosOrderListModal';
+import { PosOnlineOrdersModal } from '../components/pos/PosOnlineOrdersModal';
 
 interface BillItem {
   variant_id: number;
@@ -81,6 +82,7 @@ export const PosPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [completedInvoice, setCompletedInvoice] = useState<any>(null);
   const [orderListOpen, setOrderListOpen] = useState(false);
+  const [onlineOrdersOpen, setOnlineOrdersOpen] = useState(false);
   const [orderListRefresh, setOrderListRefresh] = useState(0);
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [modalData, setModalData] = useState<any[]>([]);
@@ -424,13 +426,14 @@ export const PosPage: React.FC = () => {
       setOrderListOpen(true);
       return;
     }
+    if (action === 'ONLINE_ORDERS') {
+      setOnlineOrdersOpen(true);
+      return;
+    }
     setActiveModal(action);
     try {
       if (action === 'HOLD_BILL') {
         const res = await apiRequest<{ items: any[] }>('/pos/holds');
-        setModalData(res.items || []);
-      } else if (action === 'ONLINE_ORDERS') {
-        const res = await apiRequest<{ items: any[] }>('/ecommerce/orders');
         setModalData(res.items || []);
       } else if (action === 'FIND_PRODUCT') {
         const res = await apiRequest<{ items: any[] }>('/inventory/variants/search');
@@ -1021,6 +1024,14 @@ export const PosPage: React.FC = () => {
         onClose={() => setOrderListOpen(false)}
         defaultBranchId={null}
         refreshSignal={orderListRefresh}
+      />
+
+      {/* Branch-Isolated POS Online Orders Popup */}
+      <PosOnlineOrdersModal
+        isOpen={onlineOrdersOpen}
+        onClose={() => setOnlineOrdersOpen(false)}
+        branchId={activeBranchId || null}
+        branchName={(branches.find((b: any) => String(b.id) === String(activeBranchId)) as any)?.name}
       />
 
       {/* Action Modals */}

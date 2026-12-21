@@ -49,9 +49,9 @@ import { WebhooksPage } from './pages/WebhooksPage';
 import { ActivityLogsPage } from './pages/ActivityLogsPage';
 import {
   BarcodeUtilityPage,
-  EcomOrdersPage,
   ManageVariantOpsPage,
 } from './pages/UtilitiesEcomManagePage';
+import { OnlineOrdersPage } from './pages/OnlineOrdersPage';
 
 const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, loading, authError, retryAuth, logout } = useAuth();
@@ -205,7 +205,8 @@ export function App() {
               <Route path="/Webhook/WebhookAdd" element={<WebhooksPage />} />
 
               {/* HK E-Commerce */}
-              <Route path="/ecommerce/orders" element={<EcomOrdersPage />} />
+              <Route path="/ecommerce/orders" element={<OnlineOrdersPage />} />
+              <Route path="/orders/online" element={<OnlineOrdersPage />} />
               <Route path="/ecommerce/live-products" element={<ProductsPage />} />
 
               {/* Manage */}
