@@ -1,0 +1,10 @@
+.git
+.github
+.code-review-graph
+node_modules
+dist
+.env
+.env.*
+*.log
+Dockerfile
+.dockerignore
