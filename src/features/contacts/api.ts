@@ -1,4 +1,5 @@
 import { customerHistorySchema, customerSchema, listOf, supplierLedgerSchema, supplierSchema } from '@/schemas';
+import { apiRequest } from '@/shared/api/client';
 import { http } from '@/shared/api/request';
 
 const digits = (value: string) => value.replace(/\D/g, '');
@@ -10,6 +11,22 @@ export const contactsApi = {
     const { items } = await http.get('/contacts/customers', listOf(customerSchema), { search: mobile });
     return items.find((c) => digits(c.mobile) === digits(mobile)) ?? null;
   },
+  /** Exact lookup via canonical backend endpoint. Returns found/not-found; throws on network/server errors. */
+  lookupCustomerByMobile: async (mobile: string): Promise<{ found: true; customer: any } | { found: false }> => {
+    const clean = digits(mobile).slice(-10);
+    try {
+      const res = await apiRequest<{ item: any }>(`/contacts/customers/by-mobile/${encodeURIComponent(clean)}`);
+      return res?.item ? { found: true, customer: res.item } : { found: false };
+    } catch (err: any) {
+      if (err?.status === 404) return { found: false };
+      throw err;
+    }
+  },
+  createCustomer: (input: { name: string; mobile: string; gstin?: string | null; dob?: string | null }) =>
+    apiRequest<{ item: any }>('/contacts/customers', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
   listSuppliers: async () => (await http.get('/contacts/suppliers', listOf(supplierSchema))).items,
   supplierLedger: (id: number) => http.get(`/contacts/suppliers/${id}/ledger`, supplierLedgerSchema),
 };
