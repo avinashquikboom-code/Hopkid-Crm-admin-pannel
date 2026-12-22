@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   RiCalendarLine,
   RiComputerLine,
+  RiLockLine,
   RiLogoutBoxRLine,
   RiMenuLine,
   RiNotification3Line,
@@ -292,6 +293,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
               >
                 <RiUserLine className="h-4 w-4 text-[#3BA38B]" />
                 Profile & Permissions
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowUserMenu(false);
+                  navigate('/settings/change-password');
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-[#242424] hover:bg-[#EBF7F4] cursor-pointer"
+              >
+                <RiLockLine className="h-4 w-4 text-[#3BA38B]" />
+                Change Password
               </button>
               <button
                 type="button"
