@@ -68,6 +68,7 @@ interface BranchFormState {
   state: string;
   gstin: string;
   enablePosLogin: boolean;
+  hasExistingPosPassword: boolean;
   posPassword: string;
   posConfirmPassword: string;
 }
@@ -84,6 +85,7 @@ const EMPTY_FORM: BranchFormState = {
   state: '',
   gstin: '',
   enablePosLogin: false,
+  hasExistingPosPassword: false,
   posPassword: '',
   posConfirmPassword: '',
 };
@@ -215,6 +217,7 @@ export const BranchesPage: React.FC = () => {
       state: branch.state || '',
       gstin: branch.gstin || '',
       enablePosLogin: Boolean(branch.pos_login_enabled),
+      hasExistingPosPassword: Boolean(branch.hasPosPassword),
       posPassword: '',
       posConfirmPassword: '',
     });
@@ -238,6 +241,7 @@ export const BranchesPage: React.FC = () => {
           state: d.state || '',
           gstin: d.gstin || '',
           enablePosLogin: Boolean(d.pos_login_enabled),
+          hasExistingPosPassword: Boolean(d.hasPosPassword),
           posPassword: '',
           posConfirmPassword: '',
         });
@@ -302,7 +306,8 @@ export const BranchesPage: React.FC = () => {
       return;
     }
     if (form.enablePosLogin) {
-      if (!editingId && form.posPassword.length < 6) {
+      const needsPassword = !editingId || !form.hasExistingPosPassword;
+      if (needsPassword && form.posPassword.length < 6) {
         setFormError('POS Login Password (min 6 characters) is required when POS Store Login is enabled.');
         return;
       }
@@ -310,7 +315,7 @@ export const BranchesPage: React.FC = () => {
         setFormError('POS Login Password must be at least 6 characters.');
         return;
       }
-      if (form.posPassword && form.posPassword !== form.posConfirmPassword) {
+      if ((form.posPassword || form.posConfirmPassword) && form.posPassword !== form.posConfirmPassword) {
         setFormError('POS Login Password and Confirm Password do not match.');
         return;
       }
@@ -330,9 +335,8 @@ export const BranchesPage: React.FC = () => {
         city: form.city.trim(),
         state: form.state.trim(),
         gstin,
-        ...(!editingId && form.enablePosLogin
-          ? { pos_login_enabled: true, pos_password: form.posPassword }
-          : {}),
+        pos_login_enabled: form.enablePosLogin,
+        ...(form.posPassword ? { pos_password: form.posPassword } : {}),
       };
 
       if (editingId) {
