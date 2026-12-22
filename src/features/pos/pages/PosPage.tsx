@@ -450,12 +450,29 @@ export const PosPage: React.FC = () => {
     }
   };
 
-  const isOnlineOrderMode = Boolean(loadedOnlineOrder);
+  // Separated state flags so Online Order mode protects order data without blanket-disabling payment collection.
+  const isOnlineOrder = Boolean(loadedOnlineOrder);
+  const isOnlineOrderMode = isOnlineOrder;
+  const isOrderEditable = !isOnlineOrder;
+  const isOrderCancelled = Boolean(
+    loadedOnlineOrder && ['CANCELLED', 'REJECTED'].includes(loadedOnlineOrder.order_status)
+  );
+  const hasOutstandingAmount = Boolean(
+    loadedOnlineOrder && !loadedOnlineOrder.is_already_paid && loadedOnlineOrder.due_amount > 0
+  );
+  const isPaymentAllowed = !isOrderCancelled && (!isOnlineOrder || hasOutstandingAmount);
+  const isPaymentProcessing = submitting;
+
   const ONLINE_EDIT_TOOLTIP = 'Protected Ecommerce order data cannot be modified in POS.';
-  const ONLINE_DISABLED_TOOLTIP = 'Payment and discounts are managed through the original E-commerce order.';
-  // User explicitly requested disabling UPI/Cash/Card/Print/Pay Later/Redeem Credit/Multiple whenever an online order is open in POS.
-  const paymentButtonsDisabled = isOnlineOrderMode;
-  const paymentButtonTooltip = isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined;
+  const ONLINE_DISABLED_TOOLTIP = 'Discounts and credit options are managed through the original E-commerce order.';
+  const paymentButtonsDisabled = !isPaymentAllowed || isPaymentProcessing;
+  const paymentButtonTooltip = isOrderCancelled
+    ? 'Payment is not allowed for cancelled orders.'
+    : isOnlineOrder && !hasOutstandingAmount
+      ? 'This online order is already fully paid.'
+      : isOnlineOrder
+        ? `Collect outstanding balance (${formatCurrency(loadedOnlineOrder!.due_amount)})`
+        : undefined;
 
   const resetBill = () => {
     setBillItems([]);
@@ -582,8 +599,36 @@ export const PosPage: React.FC = () => {
       return;
     }
     if (submitting) return;
-    if (isOnlineOrderMode) {
-      showToast(ONLINE_DISABLED_TOOLTIP, 'error');
+    if (isOnlineOrder) {
+      if (options?.hold || mode === 'PAY_LATER' || mode === 'ONLINE' || mode === 'MULTIPLE') {
+        showToast(ONLINE_DISABLED_TOOLTIP, 'error');
+        return;
+      }
+      if (!isPaymentAllowed || !loadedOnlineOrder) {
+        showToast(paymentButtonTooltip || 'Payment is not allowed for this order.', 'error');
+        return;
+      }
+      if (!['CASH', 'UPI', 'CARD'].includes(mode)) {
+        showToast('Select Cash, UPI, or Card to collect online order payment.', 'error');
+        return;
+      }
+      setSubmitting(true);
+      try {
+        const res = await posApi.collectOnlineOrderPayment(loadedOnlineOrder.id, {
+          payment_mode: mode as 'CASH' | 'UPI' | 'CARD',
+          amount: loadedOnlineOrder.due_amount,
+          branchId: activeBranchId || undefined,
+        });
+        setLoadedOnlineOrder({ ...loadedOnlineOrder, ...res.paymentSummary });
+        showToast(
+          `Collected ${formatCurrency(loadedOnlineOrder.due_amount)} via ${mode} for ${loadedOnlineOrder.order_no}.`
+        );
+        loadContext();
+      } catch (err: any) {
+        showToast(err?.message || 'Failed to collect online order payment.', 'error');
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
     if (!options?.hold && !activeRegister) {
@@ -655,9 +700,14 @@ export const PosPage: React.FC = () => {
   // Keyboard shortcuts (F3-F12)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isOnlineOrderMode && ['F3', 'F4', 'F5', 'F6', 'F8', 'F9', 'F10', 'F11', 'F12'].includes(e.key)) {
+      if (isOnlineOrder && ['F6', 'F11', 'F12'].includes(e.key)) {
         e.preventDefault();
         showToast(ONLINE_DISABLED_TOOLTIP, 'error');
+        return;
+      }
+      if (isOnlineOrder && !isPaymentAllowed && ['F3', 'F4', 'F5', 'F8', 'F9', 'F10'].includes(e.key)) {
+        e.preventDefault();
+        showToast(paymentButtonTooltip || 'Payment is not allowed for this order.', 'error');
         return;
       }
       if (e.key === 'F3') { e.preventDefault(); performCheckout('CARD'); }
@@ -691,8 +741,12 @@ export const PosPage: React.FC = () => {
   };
 
   const openActionModal = async (action: string) => {
-    if (isOnlineOrderMode && ['MULTIPLE_PAYMENT', 'REDEEM_LOYALTY', 'COUPON', 'VOUCHER', 'REDEEM_CREDIT'].includes(action)) {
+    if (!isOrderEditable && ['REDEEM_LOYALTY', 'COUPON', 'VOUCHER', 'REDEEM_CREDIT'].includes(action)) {
       showToast(ONLINE_DISABLED_TOOLTIP, 'error');
+      return;
+    }
+    if (action === 'MULTIPLE_PAYMENT' && isOnlineOrder && !isPaymentAllowed) {
+      showToast(paymentButtonTooltip || 'Payment is not allowed for this order.', 'error');
       return;
     }
     if (action === 'ORDERS' || action === 'FIND_BILL') {
@@ -1354,13 +1408,20 @@ export const PosPage: React.FC = () => {
               { label: 'Find Bill', key: 'FIND_BILL' },
               { label: 'Find Product', key: 'FIND_PRODUCT' },
             ].map((btn) => {
-              const restricted = isOnlineOrderMode && ['MULTIPLE_PAYMENT', 'REDEEM_LOYALTY', 'RECEIVE_AMOUNT'].includes(btn.key);
+              const restricted =
+                (isOnlineOrder && ['REDEEM_LOYALTY'].includes(btn.key)) ||
+                (isOnlineOrder && !isPaymentAllowed && ['MULTIPLE_PAYMENT', 'RECEIVE_AMOUNT'].includes(btn.key));
+              const tip = restricted
+                ? btn.key === 'MULTIPLE_PAYMENT' || btn.key === 'RECEIVE_AMOUNT'
+                  ? paymentButtonTooltip
+                  : ONLINE_DISABLED_TOOLTIP
+                : undefined;
               return (
                 <button
                   key={btn.key}
                   type="button"
                   disabled={restricted}
-                  title={restricted ? ONLINE_DISABLED_TOOLTIP : undefined}
+                  title={tip}
                   onClick={() => {
                     if (restricted) return;
                     if (btn.key === 'STOCK_REQUEST') navigate('/stock-transfer/requests');
