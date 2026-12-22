@@ -353,9 +353,6 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
                           {ord.order_status === 'PACKED' && (
                             <button type="button" onClick={() => updateStatus(ord.id, 'READY_FOR_DISPATCH')} className="rounded-lg bg-cyan-600 px-2.5 py-1 font-bold text-white cursor-pointer">Ready</button>
                           )}
-                          {ord.order_status === 'READY_FOR_DISPATCH' && (
-                            <button type="button" onClick={() => setHandoverTarget(ord)} className="rounded-lg bg-blue-600 px-2.5 py-1 font-bold text-white cursor-pointer">Hand Over</button>
-                          )}
                           {ord.order_status === 'DELIVERED' && (
                             <button type="button" onClick={() => updateStatus(ord.id, 'COMPLETED')} className="rounded-lg bg-emerald-600 px-2.5 py-1 font-bold text-white cursor-pointer">Complete</button>
                           )}

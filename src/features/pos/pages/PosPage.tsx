@@ -27,6 +27,7 @@ import { ThermalReceiptModal } from '@/features/pos/components/ThermalReceipt';
 import { PosOrderListModal } from '@/features/pos/components/PosOrderListModal';
 import { PosOnlineOrdersModal } from '@/features/pos/components/PosOnlineOrdersModal';
 import { CloseRegisterModal } from '@/features/pos/components/CloseRegisterModal';
+import { CustomerAutocomplete } from '@/features/pos/components/CustomerAutocomplete';
 import { contactsApi } from '@/features/contacts/api';
 import { inventoryApi } from '@/features/inventory/api';
 import { posApi } from '@/features/pos/api';
@@ -401,15 +402,8 @@ export const PosPage: React.FC = () => {
     }
   };
 
-  // Debounced automatic customer lookup when entering a valid 10-digit Indian mobile number
-  useEffect(() => {
-    const clean = customerMobile.replace(/\D/g, '').slice(-10);
-    if (clean.length !== 10) return;
-    const t = setTimeout(() => {
-      lookupCustomer(customerMobile);
-    }, 450);
-    return () => clearTimeout(t);
-  }, [customerMobile]);
+  // Note: Live partial name/mobile autocomplete is handled inside <CustomerAutocomplete />.
+  // Exact lookup still runs when the user explicitly submits or presses Enter with a full 10-digit mobile.
 
   const submitAddCustomer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -457,19 +451,11 @@ export const PosPage: React.FC = () => {
   };
 
   const isOnlineOrderMode = Boolean(loadedOnlineOrder);
-  const isOnlineFullyPaid = Boolean(
-    loadedOnlineOrder && (loadedOnlineOrder.is_already_paid || loadedOnlineOrder.due_amount <= 0)
-  );
-  const canCollectOnlinePayment = Boolean(isOnlineOrderMode && !isOnlineFullyPaid && loadedOnlineOrder!.due_amount > 0);
   const ONLINE_EDIT_TOOLTIP = 'Protected Ecommerce order data cannot be modified in POS.';
-  const ONLINE_PAID_TOOLTIP = 'This online order is already fully paid.';
   const ONLINE_DISABLED_TOOLTIP = 'Payment and discounts are managed through the original E-commerce order.';
-  const paymentButtonsDisabled = isOnlineOrderMode && !canCollectOnlinePayment;
-  const paymentButtonTooltip = isOnlineOrderMode
-    ? isOnlineFullyPaid
-      ? ONLINE_PAID_TOOLTIP
-      : `Collect due balance (${formatCurrency(loadedOnlineOrder!.due_amount)})`
-    : undefined;
+  // User explicitly requested disabling UPI/Cash/Card/Print/Pay Later/Redeem Credit/Multiple whenever an online order is open in POS.
+  const paymentButtonsDisabled = isOnlineOrderMode;
+  const paymentButtonTooltip = isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined;
 
   const resetBill = () => {
     setBillItems([]);
@@ -597,35 +583,7 @@ export const PosPage: React.FC = () => {
     }
     if (submitting) return;
     if (isOnlineOrderMode) {
-      if (options?.hold || mode === 'PAY_LATER' || mode === 'ONLINE' || mode === 'MULTIPLE') {
-        showToast(ONLINE_DISABLED_TOOLTIP, 'error');
-        return;
-      }
-      if (!canCollectOnlinePayment || !loadedOnlineOrder) {
-        showToast(ONLINE_PAID_TOOLTIP, 'error');
-        return;
-      }
-      if (!['CASH', 'UPI', 'CARD'].includes(mode)) {
-        showToast('Select Cash, UPI, or Card to collect online order payment.', 'error');
-        return;
-      }
-      setSubmitting(true);
-      try {
-        const res = await posApi.collectOnlineOrderPayment(loadedOnlineOrder.id, {
-          payment_mode: mode as 'CASH' | 'UPI' | 'CARD',
-          amount: loadedOnlineOrder.due_amount,
-          branchId: activeBranchId || undefined,
-        });
-        setLoadedOnlineOrder({ ...loadedOnlineOrder, ...res.paymentSummary });
-        showToast(
-          `Collected ${formatCurrency(loadedOnlineOrder.due_amount)} via ${mode} for ${loadedOnlineOrder.order_no}.`
-        );
-        loadContext();
-      } catch (err: any) {
-        showToast(err?.message || 'Failed to collect online order payment.', 'error');
-      } finally {
-        setSubmitting(false);
-      }
+      showToast(ONLINE_DISABLED_TOOLTIP, 'error');
       return;
     }
     if (!options?.hold && !activeRegister) {
@@ -697,14 +655,9 @@ export const PosPage: React.FC = () => {
   // Keyboard shortcuts (F3-F12)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isOnlineOrderMode && ['F6', 'F11', 'F12'].includes(e.key)) {
+      if (isOnlineOrderMode && ['F3', 'F4', 'F5', 'F6', 'F8', 'F9', 'F10', 'F11', 'F12'].includes(e.key)) {
         e.preventDefault();
         showToast(ONLINE_DISABLED_TOOLTIP, 'error');
-        return;
-      }
-      if (isOnlineOrderMode && !canCollectOnlinePayment && ['F3', 'F4', 'F5', 'F8', 'F9', 'F10'].includes(e.key)) {
-        e.preventDefault();
-        showToast(ONLINE_PAID_TOOLTIP, 'error');
         return;
       }
       if (e.key === 'F3') { e.preventDefault(); performCheckout('CARD'); }
@@ -1142,34 +1095,39 @@ export const PosPage: React.FC = () => {
               )}
             </div>
 
-            <div className="sm:col-span-2 relative">
-              <input
+            <div className="sm:col-span-2">
+              <CustomerAutocomplete
                 value={customerMobile}
                 disabled={isOnlineOrderMode}
-                title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : undefined}
-                onChange={(e) => {
-                  setCustomerMobile(e.target.value);
+                disabledTitle={ONLINE_EDIT_TOOLTIP}
+                selectedCustomer={customer}
+                placeholder="Customer Name / Mobile..."
+                onChange={(val) => {
+                  setCustomerMobile(val);
                   setCustomerLookupError(null);
+                  if (!val.trim()) setCustomer(null);
                 }}
-                onBlur={() => !isOnlineOrderMode && lookupCustomer(customerMobile)}
-                onKeyDown={(e) => e.key === 'Enter' && !isOnlineOrderMode && lookupCustomer(customerMobile, true)}
-                placeholder="Customer Mobile..."
-                className={`w-full rounded-xl border bg-[#F9FAFB] px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-55 disabled:cursor-not-allowed ${
-                  customer?.mobile
-                    ? 'border-[#3C9F89] focus:border-[#3C9F89] focus:ring-[#3C9F89]/15'
-                    : customerLookupError
-                      ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-200'
-                      : 'border-[#E5E7EB] focus:border-[#3BA38B] focus:ring-[#3BA38B]/15'
-                }`}
+                onSelect={(selected) => {
+                  setCustomer(selected);
+                  setCustomerMobile(selected.mobile || selected.name || '');
+                  lastLookedUpMobileRef.current = String(selected.mobile || '').replace(/\D/g, '').slice(-10);
+                  setCustomerLookupError(null);
+                  showToast(`Selected customer: ${selected.name}`);
+                }}
+                onAddNew={(prefill) => {
+                  setNewCustomerName(prefill.name || '');
+                  setNewCustomerMobile(prefill.mobile || '');
+                  setNewCustomerGstin('');
+                  setNewCustomerDob('');
+                  setAddCustomerError(null);
+                  setAddCustomerOpen(true);
+                }}
               />
-              {customerLookupLoading && (
-                <RiRefreshLine className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-[#3C9F89]" />
-              )}
               {customerLookupError && (
                 <button
                   type="button"
                   onClick={() => lookupCustomer(customerMobile, true)}
-                  className="absolute left-0 top-full z-20 mt-0.5 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200 cursor-pointer"
+                  className="mt-0.5 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200 cursor-pointer"
                 >
                   Retry lookup
                 </button>
