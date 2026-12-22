@@ -37,7 +37,7 @@ export const SuppliersPage: React.FC = () => {
         fields={[
           { key: 'name', label: 'Contact Name', required: true },
           { key: 'company_name', label: 'Company Name' },
-          { key: 'phone', label: 'Phone' },
+          { key: 'phone', label: 'Phone', required: true },
           { key: 'email', label: 'Email', type: 'email' },
           { key: 'gstin', label: 'GSTIN' },
           { key: 'city', label: 'City' },

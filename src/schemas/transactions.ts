@@ -122,6 +122,7 @@ export const registerSchema = z
     id,
     register_no: text,
     register_name: text,
+    branch_id: z.number().nullish(),
     branch_name: text,
     opening_cash: num,
     cash_sales: num,
