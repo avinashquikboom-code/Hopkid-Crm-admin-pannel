@@ -549,6 +549,13 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
               </div>
 
               <div className="p-4 space-y-3">
+                {hasLoaded && totalNoteCount === 0 && physicalAmount.trim() === '' && (
+                  <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-800">
+                    <RiErrorWarningLine className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                    <span>Physical cash not counted yet. Enter denomination counts or the physical drawer amount to reconcile accurately.</span>
+                  </div>
+                )}
+
                 {/* Searchable Bank Account Dropdown */}
                 <div ref={bankDropdownRef} className="relative">
                   <label className="mb-1 block font-bold text-[#4B5563]">Bank Account</label>
