@@ -44,10 +44,6 @@ export const ChangePasswordPage: React.FC = () => {
   const checks = useMemo(
     () => [
       { label: 'At least 8 characters long', ok: newPassword.length >= 8 },
-      { label: 'Contains an uppercase letter (A–Z)', ok: /[A-Z]/.test(newPassword) },
-      { label: 'Contains a lowercase letter (a–z)', ok: /[a-z]/.test(newPassword) },
-      { label: 'Contains a number (0–9)', ok: /[0-9]/.test(newPassword) },
-      { label: 'Contains a special character (!@#$...)', ok: /[^A-Za-z0-9]/.test(newPassword) },
       { label: 'Different from current password', ok: Boolean(newPassword) && newPassword !== currentPassword },
       { label: 'Matches confirm password', ok: Boolean(confirmPassword) && newPassword === confirmPassword },
     ],
@@ -56,10 +52,10 @@ export const ChangePasswordPage: React.FC = () => {
 
   const strength = useMemo(() => {
     if (!newPassword) return { label: '', pct: 0, cls: 'bg-[#E5E7EB]' };
+    if (newPassword.length < 8) return { label: 'Too Short', pct: 25, cls: 'bg-rose-500' };
     const s = scorePassword(newPassword);
-    if (s <= 2) return { label: 'Weak', pct: 25, cls: 'bg-rose-500' };
-    if (s === 3) return { label: 'Fair', pct: 50, cls: 'bg-amber-500' };
-    if (s === 4) return { label: 'Good', pct: 75, cls: 'bg-blue-500' };
+    if (s <= 2) return { label: 'Acceptable', pct: 55, cls: 'bg-amber-500' };
+    if (s <= 4) return { label: 'Good', pct: 80, cls: 'bg-blue-500' };
     return { label: 'Strong', pct: 100, cls: 'bg-[#3C9F89]' };
   }, [newPassword]);
 
@@ -74,15 +70,10 @@ export const ChangePasswordPage: React.FC = () => {
     }
     if (!newPassword.trim()) {
       nextFieldErrors.newPassword = 'New password is required.';
-    } else if (
-      newPassword.length < 8 ||
-      !/[A-Z]/.test(newPassword) ||
-      !/[a-z]/.test(newPassword) ||
-      !/[0-9]/.test(newPassword) ||
-      !/[^A-Za-z0-9]/.test(newPassword)
-    ) {
-      nextFieldErrors.newPassword =
-        'New password must be 8+ characters with uppercase, lowercase, a number, and a special character.';
+    } else if (newPassword.length < 8) {
+      nextFieldErrors.newPassword = 'New password must be at least 8 characters long.';
+    } else if (newPassword.length > 128) {
+      nextFieldErrors.newPassword = 'New password must be at most 128 characters long.';
     } else if (newPassword === currentPassword) {
       nextFieldErrors.newPassword = 'New password must be different from your current password.';
     }
@@ -117,20 +108,20 @@ export const ChangePasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto w-full max-w-2xl px-1 sm:px-0 space-y-4">
       <div>
-        <h1 className="text-xl font-extrabold text-[#242424]">Change Password</h1>
-        <p className="mt-0.5 text-xs font-semibold text-[#545454]">
+        <h1 className="text-lg sm:text-xl font-extrabold text-[#242424]">Change Password</h1>
+        <p className="mt-0.5 text-xs font-semibold text-[#545454] break-words">
           Account Settings → Security · Update the password for <strong>{user?.email || user?.username}</strong>
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-[#EBEBEB] bg-white shadow-2xs">
-        <div className="flex items-center gap-3 border-b border-[#EBEBEB] bg-gradient-to-r from-[#EBF7F4] to-white px-6 py-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#3C9F89] text-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl sm:rounded-3xl border border-[#EBEBEB] bg-white shadow-2xs">
+        <div className="flex items-center gap-3 border-b border-[#EBEBEB] bg-gradient-to-r from-[#EBF7F4] to-white px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#3C9F89] text-white shadow-sm">
             <RiShieldCheckLine className="h-5 w-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-sm font-extrabold text-[#242424]">Security &amp; Credentials</h2>
             <p className="text-[11px] font-medium text-[#545454]">
               Changing your password signs out all active sessions for security.
@@ -138,7 +129,7 @@ export const ChangePasswordPage: React.FC = () => {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 p-6 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6 text-xs">
           {error && (
             <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 font-bold text-rose-700">
               <RiErrorWarningLine className="h-4 w-4 shrink-0" />
@@ -259,15 +250,15 @@ export const ChangePasswordPage: React.FC = () => {
           </div>
 
           {/* Requirements Checklist */}
-          <div className="rounded-2xl border border-[#EBEBEB] bg-[#F9FAFB] p-4 space-y-1.5">
+          <div className="rounded-2xl border border-[#EBEBEB] bg-[#F9FAFB] p-3.5 sm:p-4 space-y-1.5">
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#545454]">
               Password Requirements
             </p>
-            <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+            <ul className="space-y-1.5">
               {checks.map((c) => (
                 <li
                   key={c.label}
-                  className={`flex items-center gap-1.5 text-[11px] font-semibold ${
+                  className={`flex items-center gap-1.5 text-[11px] font-semibold break-words ${
                     c.ok ? 'text-[#057A70]' : 'text-[#6B7280]'
                   }`}
                 >
@@ -283,19 +274,19 @@ export const ChangePasswordPage: React.FC = () => {
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-2.5 pt-2">
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
             <button
               type="button"
               disabled={saving}
               onClick={() => navigate(-1)}
-              className="rounded-xl border border-[#EBEBEB] px-4 py-2 font-bold text-[#545454] hover:bg-[#F8F8F8] disabled:opacity-40 cursor-pointer"
+              className="w-full sm:w-auto rounded-xl border border-[#EBEBEB] px-4 py-2.5 sm:py-2 font-bold text-[#545454] hover:bg-[#F8F8F8] disabled:opacity-40 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[#3C9F89] px-5 py-2 font-extrabold text-white shadow-sm hover:bg-[#318572] disabled:opacity-60 cursor-pointer"
+              className="w-full sm:w-auto rounded-xl bg-[#3C9F89] px-5 py-2.5 sm:py-2 font-extrabold text-white shadow-sm hover:bg-[#318572] disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Updating...' : 'Save Changes'}
             </button>
