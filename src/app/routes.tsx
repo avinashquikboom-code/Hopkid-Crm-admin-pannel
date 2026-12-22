@@ -54,6 +54,7 @@ const ActivityLogsPage = page(() => import('@/features/settings/pages/ActivityLo
 const OnlineOrdersPage = page(() => import('@/features/online-orders/pages/OnlineOrdersPage'), 'OnlineOrdersPage');
 
 export const PosPage = page(() => import('@/features/pos/pages/PosPage'), 'PosPage');
+const PosOrdersPage = page(() => import('@/features/pos/pages/PosOrdersPage'), 'PosOrdersPage');
 
 export interface AppRoute {
   path: string;
@@ -101,7 +102,7 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/stock-transfer/approvals', element: <StockRequestsPage approvalMode /> },
 
   // POS and sales
-  { path: '/pos/orders', element: <SalesInvoicesPage title="POS Order List" /> },
+  { path: '/pos/orders', element: <PosOrdersPage title="POS Order List" /> },
   { path: '/pos/sales-register', element: <SalesRegisterPage /> },
   { path: '/pos/exchanges', element: <SalesExchangesPage /> },
   { path: '/sales/invoices', element: <SalesInvoicesPage title="Sales Invoices" /> },

@@ -46,6 +46,34 @@ export const posApi = {
   updateInvoice: (id: number, input: unknown) => http.patch(`/pos/invoices/${id}`, input),
   cancelInvoice: (id: number, reason: string) => http.post(`/pos/invoices/${id}/cancel`, { reason }),
 
+  listCombinedOrders: (query: Record<string, string | number | null | undefined>) => {
+    const qs = new URLSearchParams();
+    Object.entries(query).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    return apiRequest<{
+      success: boolean;
+      items: any[];
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+      authorizedBranchId: number | null;
+      summary: {
+        totalOrders: number;
+        posCount: number;
+        onlineCount: number;
+        totalAmount: number;
+        paidAmount: number;
+        dueAmount: number;
+        pendingOnlineCount: number;
+        inProgressOnlineCount: number;
+        readyOnlineCount: number;
+      };
+    }>(`/pos/orders?${qs.toString()}`);
+  },
+  getOnlineOrder: (id: number) =>
+    apiRequest<{ success: boolean; order: any; history: any[] }>(`/pos/online-orders/${id}`),
   listOnlineOrders: (query: { branchId?: number | string | null; status?: string }) =>
     http.get('/pos/online-orders', listOf(z.any()), query),
   updateOnlineOrderStatus: (id: number, input: { status: string; reason?: string; branchId?: number }) =>
