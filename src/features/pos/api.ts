@@ -30,6 +30,7 @@ export const posApi = {
     parseResponse(voucherCheckSchema, await http.post('/pos/validate-voucher', { code, billAmount }), '/pos/validate-voucher'),
 
   listRegisters: async () => (await http.get('/pos/sales-register', listOf(registerSchema))).items,
+  openRegister: (input: { branch_id: number; opening_cash: number }) => http.post('/pos/sales-register/open', input),
   closeRegister: (id: number, actual_cash: number) => http.post(`/pos/sales-register/${id}/close`, { actual_cash }),
   cashControl: (id: number, input: { type: 'CASH_IN' | 'CASH_OUT'; amount: number; notes: string }) =>
     http.post(`/pos/sales-register/${id}/cash-control`, input),

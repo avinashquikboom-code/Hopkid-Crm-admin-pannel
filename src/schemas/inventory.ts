@@ -47,17 +47,20 @@ export const productDetailSchema = z.looseObject({
 });
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 
+/** A select left on its empty option means "none", not id 0. */
+const optionalId = z.preprocess((v) => (v === '' || v === undefined || v === 0 ? null : v), z.coerce.number().int().nullable());
+
 /** Fields the product form edits. */
 export const productInputSchema = z.object({
   name: z.string().trim().min(1, 'Product name is required'),
   sku: z.string().trim().min(1, 'SKU is required'),
   barcode: z.string().trim().min(1, 'Barcode is required'),
-  brand_id: z.coerce.number().nullish(),
+  brand_id: optionalId,
   brand_name: text,
-  department_id: z.coerce.number().nullish(),
-  category_id: z.coerce.number().nullish(),
+  department_id: optionalId,
+  category_id: optionalId,
   category_name: text,
-  tax_group_id: z.coerce.number().nullish(),
+  tax_group_id: optionalId,
   hsn_code: text,
   mrp: z.coerce.number().min(0, 'MRP cannot be negative'),
   purchase_price: z.coerce.number().min(0, 'Purchase price cannot be negative'),

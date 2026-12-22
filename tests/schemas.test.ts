@@ -66,6 +66,11 @@ describe('response schemas', () => {
 });
 
 describe('product form', () => {
+  it('sends no id for a select left empty', () => {
+    const input = { name: 'A', sku: 'A', barcode: '1', mrp: 1, purchase_price: 1, selling_price: 1, tax_group_id: '', brand_id: '4' };
+    expect(productInputSchema.parse(input)).toMatchObject({ tax_group_id: null, category_id: null, brand_id: 4 });
+  });
+
   it('rejects a product without a name', () => {
     const result = productInputSchema.safeParse({ name: ' ', sku: 'A', barcode: '1', mrp: 1, purchase_price: 1, selling_price: 1 });
     expect(result.error?.issues[0].message).toBe('Product name is required');
