@@ -1,0 +1,1163 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  RiAddLine,
+  RiBarcodeLine,
+  RiCloseLine,
+  RiDeleteBinLine,
+  RiFullscreenExitLine,
+  RiFullscreenLine,
+  RiHome4Line,
+  RiInformationLine,
+  RiLogoutBoxRLine,
+  RiPrinterLine,
+  RiRefreshLine,
+  RiSearchLine,
+  RiSubtractLine,
+  RiVipCrownFill,
+  RiWifiLine,
+  RiWifiOffLine,
+} from '@/shared/components/FaIcons';
+import { formatCurrency } from '@/shared/lib/format';
+import { useAuth } from '@/features/auth/AuthContext';
+import { useToast } from '@/shared/context/ToastContext';
+import { SearchableSalesmanDropdown } from '@/features/pos/components/SearchableSalesmanDropdown';
+import { ThermalReceiptModal } from '@/features/pos/components/ThermalReceipt';
+import { PosOrderListModal } from '@/features/pos/components/PosOrderListModal';
+import { PosOnlineOrdersModal } from '@/features/pos/components/PosOnlineOrdersModal';
+import { contactsApi } from '@/features/contacts/api';
+import { inventoryApi } from '@/features/inventory/api';
+import { posApi } from '@/features/pos/api';
+
+interface BillItem {
+  variant_id: number;
+  item_code: string;
+  barcode: string;
+  product_name: string;
+  mrp: number;
+  unit_cost: number;
+  qty: number;
+  stock_qty: number;
+  discount_percent: number;
+  additional_discount_percent: number;
+  tax_rate: number;
+  salesman_id: number | '';
+}
+
+export const PosPage: React.FC = () => {
+  const { activeBranchId, branches, financialYear, logout } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const barcodeInputRef = useRef<HTMLInputElement>(null);
+
+  const [connectionStatus, setConnectionStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+  const [lastConnectedAt, setLastConnectedAt] = useState<string | null>(null);
+  const retryDelayRef = useRef<number>(5000);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [orderType, setOrderType] = useState<'WALK_IN' | 'ONLINE'>('WALK_IN');
+  const [salesmen, setSalesmen] = useState<any[]>([]);
+  const [salesmenLoading, setSalesmenLoading] = useState(false);
+  const [salesmenError, setSalesmenError] = useState<string | null>(null);
+  const [selectedSalesmanId, setSelectedSalesmanId] = useState<number | ''>('');
+  const [refNo, setRefNo] = useState('');
+  const [activeRegister, setActiveRegister] = useState<any>(null);
+
+  const [barcodeQuery, setBarcodeQuery] = useState('');
+  const [productQuery, setProductQuery] = useState('');
+  const [productResults, setProductResults] = useState<any[]>([]);
+  const [scanInvoiceNo, setScanInvoiceNo] = useState('');
+
+  const [customerMobile, setCustomerMobile] = useState('');
+  const [customer, setCustomer] = useState<any>(null);
+
+  const [billItems, setBillItems] = useState<BillItem[]>([]);
+  const [flatDiscount, setFlatDiscount] = useState(0);
+  const [additionalCharges, setAdditionalCharges] = useState(0);
+  const [couponCode, setCouponCode] = useState('');
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [voucherCode, setVoucherCode] = useState('');
+  const [voucherAmount, setVoucherAmount] = useState(0);
+  const [redeemedCredits, setRedeemedCredits] = useState(0);
+  const [redeemedLoyalty, setRedeemedLoyalty] = useState(0);
+
+  const [submitting, setSubmitting] = useState(false);
+  const [completedInvoice, setCompletedInvoice] = useState<any>(null);
+  const [orderListOpen, setOrderListOpen] = useState(false);
+  const [onlineOrdersOpen, setOnlineOrdersOpen] = useState(false);
+  const [orderListRefresh, setOrderListRefresh] = useState(0);
+  const [activeModal, setActiveModal] = useState<string | null>(null);
+  const [modalData, setModalData] = useState<any[]>([]);
+
+  // Split payment state
+  const [splitCash, setSplitCash] = useState(0);
+  const [splitUpi, setSplitUpi] = useState(0);
+  const [splitCard, setSplitCard] = useState(0);
+
+  // Cash control state
+  const [cashType, setCashType] = useState<'CASH_IN' | 'CASH_OUT'>('CASH_IN');
+  const [cashAmount, setCashAmount] = useState(0);
+  const [cashNotes, setCashNotes] = useState('');
+
+  const loadSalesmen = async () => {
+    setSalesmenLoading(true);
+    setSalesmenError(null);
+    try {
+      const sp = new URLSearchParams();
+      if (activeBranchId) sp.set('branchId', String(activeBranchId));
+      sp.set('limit', '50');
+      const res = await posApi.salesmen(sp);
+      const list = (res?.data?.salesmen || res?.salesmen || []).filter((s: any) => s.isActive !== false);
+      setSalesmen(list);
+      if (selectedSalesmanId && !list.some((s: any) => s.id === selectedSalesmanId)) {
+        setSelectedSalesmanId('');
+      }
+    } catch (err: any) {
+      setSalesmenError(err?.message || 'Unable to load salesmen');
+    } finally {
+      setSalesmenLoading(false);
+    }
+  };
+
+  const checkHealth = async (manual = false) => {
+    if (manual || connectionStatus !== 'online') {
+      setConnectionStatus('checking');
+    }
+    try {
+      const res = await posApi.health();
+      if (res?.success || res?.status === 'UP') {
+        setConnectionStatus('online');
+        setLastConnectedAt(
+          new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        );
+        retryDelayRef.current = 5000;
+        return true;
+      }
+      setConnectionStatus('offline');
+      return false;
+    } catch (err: any) {
+      const msg = String(err?.message || '').toLowerCase();
+      // Do not mark POS Offline merely because an API returned 401/403/404/500
+      if (
+        msg.includes('unable to reach') ||
+        msg.includes('timed out') ||
+        msg.includes('network') ||
+        msg.includes('failed to fetch')
+      ) {
+        setConnectionStatus('offline');
+        return false;
+      }
+      setConnectionStatus('online');
+      return true;
+    }
+  };
+
+  const loadContext = async () => {
+    await checkHealth(true);
+    try {
+      setActiveRegister(await posApi.context(activeBranchId));
+    } catch {
+      // Register context failure must not falsely flip server health Offline
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const scheduleNext = (isOnline: boolean) => {
+      if (cancelled) return;
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      const delay = isOnline ? 30000 : retryDelayRef.current;
+      if (!isOnline) {
+        retryDelayRef.current = Math.min(30000, retryDelayRef.current * 2);
+      }
+      retryTimerRef.current = setTimeout(async () => {
+        const ok = await checkHealth(false);
+        scheduleNext(ok);
+      }, delay);
+    };
+
+    const runInitial = async () => {
+      const ok = await checkHealth(true);
+      scheduleNext(ok);
+    };
+
+    runInitial();
+    loadSalesmen();
+    loadContext();
+
+    const onBrowserOnline = () => {
+      retryDelayRef.current = 5000;
+      checkHealth(true).then(scheduleNext);
+    };
+    const onBrowserOffline = () => {
+      setConnectionStatus('offline');
+    };
+
+    window.addEventListener('online', onBrowserOnline);
+    window.addEventListener('offline', onBrowserOffline);
+
+    return () => {
+      cancelled = true;
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      window.removeEventListener('online', onBrowserOnline);
+      window.removeEventListener('offline', onBrowserOffline);
+    };
+  }, [activeBranchId]);
+
+  useEffect(() => {
+    if (!productQuery.trim()) {
+      setProductResults([]);
+      return;
+    }
+    const t = setTimeout(() => {
+      inventoryApi
+        .listVariants(productQuery)
+        .then(({ items }) => setProductResults(items))
+        .catch(() => setProductResults([]));
+    }, 180);
+    return () => clearTimeout(t);
+  }, [productQuery]);
+
+  const addVariantToBill = (v: any) => {
+    if (v.stock_qty <= 0) {
+      showToast(`${v.product_name} (${v.item_code}) is out of stock`, 'error');
+      return;
+    }
+    setBillItems((prev) => {
+      const idx = prev.findIndex((i) => i.variant_id === v.id);
+      if (idx >= 0) {
+        const existing = prev[idx];
+        if (existing.qty + 1 > v.stock_qty) {
+          showToast(`Only ${v.stock_qty} units available`, 'error');
+          return prev;
+        }
+        const copy = [...prev];
+        copy[idx] = { ...existing, qty: existing.qty + 1 };
+        return copy;
+      }
+      return [
+        ...prev,
+        {
+          variant_id: v.id,
+          item_code: v.item_code,
+          barcode: v.barcode,
+          product_name: v.product_name,
+          mrp: Number(v.mrp),
+          unit_cost: Number(v.selling_price),
+          qty: 1,
+          stock_qty: Number(v.stock_qty),
+          discount_percent: 0,
+          additional_discount_percent: 0,
+          tax_rate: Number(v.tax_rate || 0),
+          salesman_id: selectedSalesmanId,
+        },
+      ];
+    });
+  };
+
+  const handleBarcodeScan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = barcodeQuery.trim();
+    if (!code) return;
+    try {
+      addVariantToBill(await inventoryApi.lookupBarcode(code));
+      setBarcodeQuery('');
+    } catch (err: any) {
+      showToast(err?.message || 'Barcode not found', 'error');
+    }
+  };
+
+  const lookupCustomer = async (mobile: string) => {
+    const clean = mobile.trim();
+    if (clean.length < 8) {
+      setCustomer(null);
+      return;
+    }
+    try {
+      const found = await contactsApi.findCustomerByMobile(clean);
+      setCustomer(found);
+      if (found) showToast(`Loaded customer: ${found.name}`);
+    } catch {
+      setCustomer(null);
+    }
+  };
+
+  const resetBill = () => {
+    setBillItems([]);
+    setFlatDiscount(0);
+    setAdditionalCharges(0);
+    setCouponCode('');
+    setCouponDiscount(0);
+    setVoucherCode('');
+    setVoucherAmount(0);
+    setRedeemedCredits(0);
+    setRedeemedLoyalty(0);
+    setRefNo('');
+    barcodeInputRef.current?.focus();
+  };
+
+  // Calculations
+  const totalQty = billItems.reduce((s, i) => s + i.qty, 0);
+  const mrpTotal = billItems.reduce((s, i) => s + i.qty * i.mrp, 0);
+  const lineNets = billItems.map((i) => {
+    const gross = i.qty * i.unit_cost;
+    const after1 = gross * (1 - i.discount_percent / 100);
+    const after2 = after1 * (1 - i.additional_discount_percent / 100);
+    return { gross, net: after2, tax: after2 - after2 / (1 + i.tax_rate / 100) };
+  });
+  const itemsNetSum = lineNets.reduce((s, l) => s + l.net, 0);
+  const itemsDiscountSum = lineNets.reduce((s, l) => s + (l.gross - l.net), 0);
+  const taxSum = lineNets.reduce((s, l) => s + l.tax, 0);
+  const totalDiscount = itemsDiscountSum + couponDiscount;
+
+  const preRoundTotal = Math.max(
+    0,
+    itemsNetSum + additionalCharges - flatDiscount - couponDiscount - redeemedCredits - redeemedLoyalty - voucherAmount
+  );
+  const finalTotal = Math.round(preRoundTotal);
+  const roundOff = Number((finalTotal - preRoundTotal).toFixed(2));
+
+  const performCheckout = async (
+    mode: string,
+    options?: { print?: boolean; hold?: boolean; payments?: Array<{ payment_mode: string; amount: number }> }
+  ) => {
+    if (billItems.length === 0) {
+      showToast('Add at least one product to the bill', 'error');
+      return;
+    }
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      const activeBranchObj = branches.find((b: any) => String(b.id) === String(activeBranchId)) as any;
+      const res = await posApi.checkout({
+        branch_id: activeBranchId || 1,
+        branch_name: activeBranchObj?.name || undefined,
+        financial_year: financialYear,
+        order_type: orderType,
+        customer_id: customer?.id || null,
+        customer_name: customer?.name || 'Walk-in Customer',
+        customer_mobile: customer?.mobile || customerMobile || null,
+        salesmanId: selectedSalesmanId || null,
+        salesman_id: selectedSalesmanId || null,
+        ref_no: refNo,
+        status: options?.hold ? 'HOLD' : 'COMPLETED',
+        payment_mode: mode,
+        payments: options?.payments,
+        flat_discount: flatDiscount,
+        additional_charges: additionalCharges,
+        coupon_code: couponCode,
+        coupon_discount: couponDiscount,
+        voucher_code: voucherCode,
+        voucher_amount: voucherAmount,
+        redeemed_credits: redeemedCredits,
+        redeemed_loyalty: redeemedLoyalty,
+        adjustments: {
+          additionalCharges,
+          flatDiscount,
+          couponDiscount,
+          redeemedCredits,
+          redeemedLoyalty,
+          voucherAmount,
+          roundOff,
+          refNo: refNo || undefined,
+          customerMobile: customer?.mobile || customerMobile || undefined,
+          splitPayment: mode === 'MULTIPLE' ? { cash: splitCash, upi: splitUpi, card: splitCard } : null,
+        },
+        items: billItems,
+      });
+      if (options?.hold) {
+        showToast(`Bill held as ${res.invoice.invoice_no}`);
+      } else {
+        showToast(`Invoice ${res.invoice.invoice_no} completed!`);
+        setCompletedInvoice(res);
+        setOrderListRefresh((n) => n + 1);
+        if (options?.print) {
+          setTimeout(() => window.print(), 250);
+        }
+      }
+      resetBill();
+      loadContext();
+    } catch (err: any) {
+      showToast(err?.message || 'Checkout failed', 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Keyboard shortcuts (F3-F12)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'F3') { e.preventDefault(); performCheckout('CARD'); }
+      else if (e.key === 'F4') { e.preventDefault(); performCheckout('CASH'); }
+      else if (e.key === 'F5') { e.preventDefault(); performCheckout('UPI'); }
+      else if (e.key === 'F6') { e.preventDefault(); performCheckout('HOLD', { hold: true }); }
+      else if (e.key === 'F8') { e.preventDefault(); performCheckout('CASH', { print: true }); }
+      else if (e.key === 'F9') { e.preventDefault(); performCheckout('CARD', { print: true }); }
+      else if (e.key === 'F10') { e.preventDefault(); performCheckout('UPI', { print: true }); }
+      else if (e.key === 'F11') { e.preventDefault(); performCheckout('PAY_LATER'); }
+      else if (e.key === 'F12') {
+        e.preventDefault();
+        setSplitCash(finalTotal);
+        setSplitUpi(0);
+        setSplitCard(0);
+        setActiveModal('MULTIPLE_PAYMENT');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+      setIsFullscreen(false);
+    }
+  };
+
+  const openActionModal = async (action: string) => {
+    if (action === 'ORDERS' || action === 'FIND_BILL') {
+      setOrderListOpen(true);
+      return;
+    }
+    if (action === 'ONLINE_ORDERS') {
+      setOnlineOrdersOpen(true);
+      return;
+    }
+    setActiveModal(action);
+    try {
+      if (action === 'HOLD_BILL') {
+        setModalData(await posApi.listHolds());
+      } else if (action === 'FIND_PRODUCT') {
+        setModalData((await inventoryApi.listVariants()).items);
+      } else if (action === 'CREDIT_NOTE') {
+        setModalData(await posApi.listCreditNotes());
+      }
+    } catch {
+      setModalData([]);
+    }
+  };
+
+  const resumeHeldBill = async (id: number) => {
+    try {
+      const hold = await posApi.getHold(id);
+      // Remove the hold before loading it, so the same bill cannot be resumed and billed twice.
+      await posApi.deleteHold(id);
+      setBillItems(
+        hold.items.map((i: any) => ({
+          variant_id: i.variant_id,
+          item_code: i.item_code,
+          barcode: i.barcode,
+          product_name: i.product_name,
+          mrp: i.mrp,
+          unit_cost: i.unit_cost,
+          qty: i.qty,
+          stock_qty: i.stock_qty,
+          discount_percent: i.discount_percent,
+          additional_discount_percent: i.additional_discount_percent,
+          tax_rate: Number(i.tax_rate ?? i.tax_percent ?? 0),
+          salesman_id: i.salesman_id || selectedSalesmanId,
+        }))
+      );
+      setActiveModal(null);
+      showToast('Held bill resumed');
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to resume bill', 'error');
+    }
+  };
+
+  const applyCouponCode = async () => {
+    try {
+      const res = await posApi.validateCoupon(couponCode, itemsNetSum);
+      setCouponDiscount(res.discountAmount || 0);
+      showToast(`Coupon ${res.coupon.code} applied (-${formatCurrency(res.discountAmount)})`);
+      setActiveModal(null);
+    } catch (err: any) {
+      showToast(err?.message || 'Invalid coupon', 'error');
+    }
+  };
+
+  const applyVoucherCode = async () => {
+    try {
+      const res = await posApi.validateVoucher(voucherCode, itemsNetSum);
+      setVoucherAmount(res.applicableAmount || 0);
+      showToast(`Voucher ${res.voucher.code} applied (-${formatCurrency(res.applicableAmount)})`);
+      setActiveModal(null);
+    } catch (err: any) {
+      showToast(err?.message || 'Invalid voucher', 'error');
+    }
+  };
+
+  const submitCashControl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeRegister) {
+      showToast('No open register found', 'error');
+      return;
+    }
+    try {
+      await posApi.cashControl(activeRegister.id, { type: cashType, amount: cashAmount, notes: cashNotes });
+      showToast(`${cashType === 'CASH_IN' ? 'Cash In' : 'Cash Out'} recorded`);
+      setCashAmount(0);
+      setCashNotes('');
+      setActiveModal(null);
+      loadContext();
+    } catch (err: any) {
+      showToast(err?.message || 'Cash control failed', 'error');
+    }
+  };
+
+  return (
+    <div className="font-body flex min-h-screen flex-col bg-[#F3F5F7] text-[#1F2937] lg:h-screen lg:overflow-hidden">
+      {/* Top POS Toolbar */}
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-4 py-2 shadow-2xs no-print">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center pr-3 border-r border-[#E5E7EB]">
+            <img src="/hopkid-wordmark.png" alt="Hopkid" className="h-8 sm:h-9 w-auto object-contain" />
+          </div>
+
+          <span className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-[11px] font-bold text-[#4B5563]">
+            {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+          </span>
+
+          <div className="flex rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-0.5 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => setOrderType('WALK_IN')}
+              className={`rounded-lg px-3 py-1 transition-all cursor-pointer ${orderType === 'WALK_IN' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
+            >
+              Walk In
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrderType('ONLINE')}
+              className={`rounded-lg px-3 py-1 transition-all cursor-pointer ${orderType === 'ONLINE' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
+            >
+              Online
+            </button>
+          </div>
+
+          <SearchableSalesmanDropdown
+            value={selectedSalesmanId}
+            branchId={activeBranchId}
+            initialOptions={salesmen}
+            onChange={(emp) => {
+              if (!emp) {
+                setSelectedSalesmanId('');
+                return;
+              }
+              setSelectedSalesmanId(emp.id);
+              setSalesmen((prev) =>
+                prev.some((s: any) => s.id === emp.id) ? prev : [emp, ...prev]
+              );
+            }}
+          />
+
+          <input
+            type="text"
+            value={refNo}
+            onChange={(e) => setRefNo(e.target.value)}
+            placeholder="Ref No..."
+            className="w-28 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs font-semibold text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => checkHealth(true)}
+            title={
+              connectionStatus === 'online'
+                ? `Backend connected${lastConnectedAt ? ` · Last verified ${lastConnectedAt}` : ''} (click to recheck)`
+                : connectionStatus === 'checking'
+                  ? 'Checking backend connectivity...'
+                  : `Backend unreachable${lastConnectedAt ? ` · Last seen ${lastConnectedAt}` : ''} (click to retry)`
+            }
+            className={`mr-1 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+              connectionStatus === 'online'
+                ? 'border-[#3BA38B]/30 bg-[#EBF7F4] text-[#057A70] hover:bg-[#DDF2EC]'
+                : connectionStatus === 'checking'
+                  ? 'border-amber-200 bg-amber-50 text-amber-700'
+                  : 'border-rose-200 bg-rose-50 text-[#DB1215] hover:bg-rose-100'
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                connectionStatus === 'online'
+                  ? 'bg-[#22C55E]'
+                  : connectionStatus === 'checking'
+                    ? 'animate-pulse bg-amber-500'
+                    : 'bg-[#DB1215]'
+              }`}
+            />
+            {connectionStatus === 'online' ? (
+              <RiWifiLine className="h-3.5 w-3.5" />
+            ) : connectionStatus === 'checking' ? (
+              <RiRefreshLine className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RiWifiOffLine className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {connectionStatus === 'online'
+                ? 'Online'
+                : connectionStatus === 'checking'
+                  ? 'Checking...'
+                  : 'Offline · Retry'}
+            </span>
+          </button>
+          <button type="button" onClick={() => setActiveModal('SHORTCUTS')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Keyboard Shortcuts">
+            <RiInformationLine className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={() => navigate('/Dashboard/Index')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Home">
+            <RiHome4Line className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={loadContext} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Refresh">
+            <RiRefreshLine className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={toggleFullscreen} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Full Screen">
+            {isFullscreen ? <RiFullscreenExitLine className="h-4 w-4" /> : <RiFullscreenLine className="h-4 w-4" />}
+          </button>
+          <button type="button" onClick={() => navigate('/pos/orders')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-rose-50 hover:text-[#DB1215] cursor-pointer" title="Close POS">
+            <RiCloseLine className="h-4 w-4" />
+          </button>
+          <button type="button" onClick={() => { logout(); navigate('/user/userlogin'); }} className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer" title="Logout">
+            <RiLogoutBoxRLine className="h-4 w-4" />
+          </button>
+        </div>
+      </header>
+
+      {/* Main POS Workspace */}
+      <div className="flex-1 grid grid-cols-1 gap-2.5 p-2.5 lg:grid-cols-12 lg:min-h-0 lg:overflow-hidden no-print">
+        {/* Left/Center Billing Workspace */}
+        <div className="flex flex-col gap-2.5 lg:col-span-9 lg:min-h-0 lg:overflow-hidden">
+          {/* Product Search Bar */}
+          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-2xs sm:grid-cols-12 items-center">
+            <form onSubmit={handleBarcodeScan} className="relative sm:col-span-3">
+              <RiBarcodeLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3BA38B]" />
+              <input
+                ref={barcodeInputRef}
+                value={barcodeQuery}
+                onChange={(e) => setBarcodeQuery(e.target.value)}
+                placeholder="Scan Barcode (Enter)..."
+                autoFocus
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-bold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
+              />
+            </form>
+
+            <div className="relative sm:col-span-5">
+              <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
+              <input
+                value={productQuery}
+                onChange={(e) => setProductQuery(e.target.value)}
+                placeholder="Search Product Name / SKU..."
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
+              />
+              {productResults.length > 0 && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl z-30">
+                  {productResults.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => {
+                        addVariantToBill(v);
+                        setProductQuery('');
+                        setProductResults([]);
+                      }}
+                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#EBF7F4] cursor-pointer"
+                    >
+                      <div>
+                        <p className="text-xs font-bold text-[#1F2937]">{v.product_name}</p>
+                        <p className="text-[11px] text-[#6B7280]">{v.item_code} · Stock: {v.stock_qty}</p>
+                      </div>
+                      <span className="text-xs font-extrabold tabular-nums text-[#057A70]">{formatCurrency(v.selling_price)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="sm:col-span-2">
+              <input
+                value={customerMobile}
+                onChange={(e) => setCustomerMobile(e.target.value)}
+                onBlur={() => lookupCustomer(customerMobile)}
+                onKeyDown={(e) => e.key === 'Enter' && lookupCustomer(customerMobile)}
+                placeholder="Customer Mobile..."
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <input
+                value={scanInvoiceNo}
+                onChange={(e) => setScanInvoiceNo(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && scanInvoiceNo.trim()) {
+                    openActionModal('FIND_BILL');
+                  }
+                }}
+                placeholder="Scan Invoice..."
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
+              />
+            </div>
+          </div>
+
+          {/* Billing Table */}
+          <div className="flex-1 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xs flex flex-col min-h-[260px] lg:min-h-0">
+            <div className="overflow-auto flex-1 flex flex-col">
+              <table className="w-full text-left text-xs">
+                <thead className="sticky top-0 z-10 bg-[#EBF7F4]/95 backdrop-blur-xs border-b border-[#D1EAE2] text-[#057A70]">
+                  <tr>
+                    <th className="px-3 py-2.5 font-extrabold">Sr.</th>
+                    <th className="px-3 py-2.5 font-extrabold">Item Code</th>
+                    <th className="px-3 py-2.5 font-extrabold">Product</th>
+                    <th className="px-3 py-2.5 font-extrabold">MRP</th>
+                    <th className="px-3 py-2.5 font-extrabold">Discount (%)</th>
+                    <th className="px-3 py-2.5 font-extrabold">Add. Disc (%)</th>
+                    <th className="px-3 py-2.5 font-extrabold">Unit Cost</th>
+                    <th className="px-3 py-2.5 font-extrabold">Net Amount</th>
+                    <th className="px-3 py-2.5 font-extrabold">Salesman</th>
+                    <th className="px-3 py-2.5 text-center font-extrabold">Action</th>
+                  </tr>
+                </thead>
+                {billItems.length > 0 && (
+                <tbody className="divide-y divide-[#F3F4F6]">
+                  {billItems.map((item, idx) => {
+                      const net =
+                        item.qty *
+                        item.unit_cost *
+                        (1 - item.discount_percent / 100) *
+                        (1 - item.additional_discount_percent / 100);
+                      return (
+                        <tr key={item.variant_id} className="transition-colors hover:bg-[#F9FAFB]">
+                          <td className="px-3 py-2.5 font-bold text-[#6B7280]">{idx + 1}</td>
+                          <td className="px-3 py-2.5 font-bold text-[#057A70]">{item.item_code}</td>
+                          <td className="px-3 py-2.5">
+                            <p className="font-bold text-[#1F2937]">{item.product_name}</p>
+                            <div className="mt-1 flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setBillItems((prev) =>
+                                    prev.map((x, i) =>
+                                      i === idx ? { ...x, qty: Math.max(1, x.qty - 1) } : x
+                                    )
+                                  )
+                                }
+                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer"
+                              >
+                                <RiSubtractLine className="h-3.5 w-3.5" />
+                              </button>
+                              <span className="font-extrabold tabular-nums px-1">{item.qty}</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setBillItems((prev) =>
+                                    prev.map((x, i) =>
+                                      i === idx && x.qty + 1 <= x.stock_qty
+                                        ? { ...x, qty: x.qty + 1 }
+                                        : x
+                                    )
+                                  )
+                                }
+                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer"
+                              >
+                                <RiAddLine className="h-3.5 w-3.5" />
+                              </button>
+                              <span className="text-[10px] font-medium text-[#6B7280]">(Avail: {item.stock_qty})</span>
+                            </div>
+                          </td>
+                          <td className="px-3 py-2.5 tabular-nums">{formatCurrency(item.mrp)}</td>
+                          <td className="px-3 py-2.5">
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              value={item.discount_percent}
+                              onChange={(e) =>
+                                setBillItems((prev) =>
+                                  prev.map((x, i) =>
+                                    i === idx ? { ...x, discount_percent: Number(e.target.value) } : x
+                                  )
+                                )
+                              }
+                              className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                            />
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <input
+                              type="number"
+                              min={0}
+                              max={100}
+                              value={item.additional_discount_percent}
+                              onChange={(e) =>
+                                setBillItems((prev) =>
+                                  prev.map((x, i) =>
+                                    i === idx ? { ...x, additional_discount_percent: Number(e.target.value) } : x
+                                  )
+                                )
+                              }
+                              className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                            />
+                          </td>
+                          <td className="px-3 py-2.5 font-bold tabular-nums">{formatCurrency(item.unit_cost)}</td>
+                          <td className="px-3 py-2.5 font-extrabold tabular-nums text-[#057A70]">{formatCurrency(net)}</td>
+                          <td className="px-3 py-2.5">
+                            <select
+                              value={item.salesman_id}
+                              onChange={(e) =>
+                                setBillItems((prev) =>
+                                  prev.map((x, i) =>
+                                    i === idx ? { ...x, salesman_id: e.target.value ? Number(e.target.value) : '' } : x
+                                  )
+                                )
+                              }
+                              className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-[11px] font-semibold focus:border-[#3BA38B] focus:outline-none"
+                            >
+                              <option value="">None</option>
+                              {salesmen.map((s) => (
+                                <option key={s.id} value={s.id}>
+                                  {s.name}{s.employeeCode ? ` (${s.employeeCode})` : ''}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="px-3 py-2.5 text-center">
+                            <button
+                              type="button"
+                              onClick={() => setBillItems((prev) => prev.filter((_, i) => i !== idx))}
+                              className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer"
+                            >
+                              <RiDeleteBinLine className="h-4 w-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+                )}
+              </table>
+              {billItems.length === 0 && (
+                <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+                  <img
+                    src="/empty-pos-cart.png"
+                    alt="No Products Scanned Yet"
+                    className="h-48 w-auto object-contain select-none"
+                  />
+                  <h3 className="mt-3 font-brand text-lg font-bold text-[#1F2937]">
+                    No Products Scanned Yet!
+                  </h3>
+                  <p className="mt-1 text-xs font-medium text-[#6B7280]">
+                    Scan a barcode or search a product above to start building this bill.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Payment Actions Bar */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-2xs space-y-2">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 md:grid-cols-7">
+              <button type="button" onClick={() => performCheckout('PAY_LATER')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Pay Later (F11)</button>
+              <button type="button" onClick={() => setActiveModal('COUPON')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Apply Coupon</button>
+              <button type="button" onClick={() => setActiveModal('REDEEM_CREDIT')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Redeem Credit</button>
+              <button type="button" onClick={() => performCheckout('ONLINE')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Online Payment</button>
+              <button type="button" onClick={() => performCheckout('HOLD', { hold: true })} className="rounded-xl bg-[#FABF14] py-2 px-2 text-[11px] font-extrabold text-[#1F2937] shadow-2xs transition-all hover:brightness-95 active:scale-[0.98] cursor-pointer">Hold (F6)</button>
+              <button type="button" onClick={() => performCheckout('UPI')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer">UPI (F5)</button>
+              <button type="button" onClick={() => performCheckout('CASH')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer">Cash (F4)</button>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-6">
+              <button type="button" onClick={() => performCheckout('CARD')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer">Card (F3)</button>
+              <button type="button" onClick={() => setActiveModal('VOUCHER')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Apply Voucher</button>
+              <button type="button" onClick={() => { setSplitCash(finalTotal); setSplitUpi(0); setSplitCard(0); setActiveModal('MULTIPLE_PAYMENT'); }} className="rounded-xl bg-[#A7144C] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer">Multiple (F12)</button>
+              <button type="button" onClick={() => performCheckout('UPI', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer">UPI & Print (F10)</button>
+              <button type="button" onClick={() => performCheckout('CARD', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer">Card & Print (F9)</button>
+              <button type="button" onClick={() => performCheckout('CASH', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer">Cash & Print (F8)</button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right-Side POS Action Panel + Customer + Billing Summary */}
+        <div className="flex flex-col gap-2 lg:col-span-3 lg:min-h-0 lg:overflow-y-auto">
+          {/* 12 Functional Action Buttons */}
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#E5E7EB] bg-white p-2 shadow-2xs shrink-0">
+            {[
+              { label: 'Hold Bill', key: 'HOLD_BILL' },
+              { label: 'Orders', key: 'ORDERS' },
+              { label: 'Add Payment', key: 'MULTIPLE_PAYMENT' },
+              { label: 'Cash Control', key: 'CASH_CONTROL' },
+              { label: 'Redeem Loyalty', key: 'REDEEM_LOYALTY' },
+              { label: 'Credit Note', key: 'CREDIT_NOTE' },
+              { label: 'Receive Amount', key: 'RECEIVE_AMOUNT' },
+              { label: 'Online Orders', key: 'ONLINE_ORDERS' },
+              { label: 'Stock Request', key: 'STOCK_REQUEST' },
+              { label: 'Sales Exchange', key: 'SALES_EXCHANGE' },
+              { label: 'Find Bill', key: 'FIND_BILL' },
+              { label: 'Find Product', key: 'FIND_PRODUCT' },
+            ].map((btn) => (
+              <button
+                key={btn.key}
+                type="button"
+                onClick={() => {
+                  if (btn.key === 'STOCK_REQUEST') navigate('/stock-transfer/requests');
+                  else if (btn.key === 'SALES_EXCHANGE') navigate('/pos/exchanges');
+                  else if (btn.key === 'RECEIVE_AMOUNT') navigate('/sales/invoices');
+                  else openActionModal(btn.key);
+                }}
+                className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-2 text-[11px] font-bold text-[#1F2937] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] active:scale-[0.98] cursor-pointer"
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Customer Details Panel */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 text-xs shadow-2xs space-y-1.5 shrink-0">
+            <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-1.5">
+              <span className="font-extrabold text-[#057A70]">Customer Details</span>
+              <span className="rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-extrabold text-[#057A70]">
+                {customer?.membership_tier || 'Walk-In'}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
+              <span className="text-[#6B7280]">Mobile:</span>
+              <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer?.mobile || '—'}</span>
+              <span className="text-[#6B7280]">Last Visited:</span>
+              <span className="font-bold text-right text-[#1F2937]">{customer?.last_visited || '—'}</span>
+              <span className="text-[#6B7280]">Last Bill No:</span>
+              <span className="font-bold text-right text-[#1F2937]">{customer?.last_bill_no || '—'}</span>
+              <span className="text-[#6B7280]">Last Bill Amt:</span>
+              <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer ? formatCurrency(customer.last_bill_amount) : '—'}</span>
+              <span className="text-[#6B7280]">Most Purchased:</span>
+              <span className="font-bold text-right truncate text-[#1F2937]">{customer?.most_purchased_item || '—'}</span>
+              <span className="text-[#6B7280]">Payment Mode:</span>
+              <span className="font-bold text-right text-[#1F2937]">{customer?.preferred_payment_mode || '—'}</span>
+              <span className="text-[#6B7280]">Due Payment:</span>
+              <span className="font-bold text-right tabular-nums text-[#DB1215]">{customer ? formatCurrency(customer.due_payment) : '₹0.00'}</span>
+              <span className="text-[#6B7280]">Total Purchase:</span>
+              <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer ? formatCurrency(customer.total_purchase) : '₹0.00'}</span>
+              <span className="text-[#6B7280]">Loyalty Points:</span>
+              <span className="font-extrabold text-right tabular-nums text-[#3BA38B]">{customer?.loyalty_points ?? 0}</span>
+              <span className="text-[#6B7280]">Credits:</span>
+              <span className="font-extrabold text-right tabular-nums text-[#057A70]">{customer ? formatCurrency(customer.credit_balance) : '₹0.00'}</span>
+            </div>
+          </div>
+
+          {/* Billing Summary */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 text-xs shadow-2xs space-y-1 flex-1 flex flex-col justify-between min-h-0">
+            <div className="space-y-1 text-[11px]">
+              <div className="flex justify-between"><span className="text-[#6B7280]">Quantity</span><span className="font-bold tabular-nums text-[#1F2937]">{totalQty}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">MRP</span><span className="font-bold tabular-nums text-[#1F2937]">{formatCurrency(mrpTotal)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Tax Amount</span><span className="font-bold tabular-nums text-[#1F2937]">{formatCurrency(taxSum)}</span></div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#6B7280]">Additional Charges</span>
+                <input type="number" min={0} value={additionalCharges} onChange={(e) => setAdditionalCharges(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none" />
+              </div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Discount</span><span className="font-bold tabular-nums text-[#22C55E]">-{formatCurrency(totalDiscount)}</span></div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#6B7280]">Flat Discount</span>
+                <input type="number" min={0} value={flatDiscount} onChange={(e) => setFlatDiscount(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none" />
+              </div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Redeemed Credits</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(redeemedCredits)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Redeemed Loyalty</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(redeemedLoyalty)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Gift Voucher</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(voucherAmount)}</span></div>
+              <div className="flex justify-between"><span className="text-[#6B7280]">Round Off</span><span className="font-bold tabular-nums text-[#1F2937]">{roundOff >= 0 ? `+${roundOff}` : roundOff}</span></div>
+            </div>
+
+            <div className="mt-2 flex items-center justify-between rounded-xl bg-gradient-to-r from-[#EBF7F4] to-[#DFF3ED] px-3.5 py-2.5 border border-[#3BA38B]/30">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#057A70]">Final Total</span>
+              <span className="text-lg font-extrabold tabular-nums text-[#057A70]">{formatCurrency(finalTotal)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Printable Thermal Receipt Preview Modal */}
+      {completedInvoice && (
+        <ThermalReceiptModal
+          data={{
+            invoice: completedInvoice.invoice,
+            items: completedInvoice.items || [],
+            branch:
+              (branches.find((b: any) => String(b.id) === String(activeBranchId)) as any) ||
+              (branches[0] as any) ||
+              null,
+            adjustments: {
+              additionalCharges,
+              flatDiscount,
+              couponDiscount,
+              redeemedCredits,
+              redeemedLoyalty,
+              voucherAmount,
+              roundOff,
+              refNo: refNo || undefined,
+              customerMobile: customer?.mobile || customerMobile || undefined,
+              splitPayment:
+                completedInvoice.invoice?.payment_mode === 'MULTIPLE'
+                  ? { cash: splitCash, upi: splitUpi, card: splitCard }
+                  : null,
+            },
+          }}
+          onClose={() => setCompletedInvoice(null)}
+        />
+      )}
+
+      {/* POS Order List Popup */}
+      <PosOrderListModal
+        isOpen={orderListOpen}
+        onClose={() => setOrderListOpen(false)}
+        defaultBranchId={null}
+        refreshSignal={orderListRefresh}
+      />
+
+      {/* Branch-Isolated POS Online Orders Popup */}
+      <PosOnlineOrdersModal
+        isOpen={onlineOrdersOpen}
+        onClose={() => setOnlineOrdersOpen(false)}
+        branchId={activeBranchId || null}
+        branchName={(branches.find((b: any) => String(b.id) === String(activeBranchId)) as any)?.name}
+      />
+
+      {/* Action Modals */}
+      {activeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 no-print">
+          <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-extrabold text-[#242424]">{activeModal.replace(/_/g, ' ')}</h3>
+              <button type="button" onClick={() => setActiveModal(null)} className="rounded-lg p-1 hover:bg-[#F8F8F8]"><RiCloseLine className="h-5 w-5" /></button>
+            </div>
+
+            {activeModal === 'SHORTCUTS' && (
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {[
+                  ['F3', 'Card Payment'], ['F4', 'Cash Payment'], ['F5', 'UPI Payment'], ['F6', 'Hold Bill'],
+                  ['F8', 'Cash & Print'], ['F9', 'Card & Print'], ['F10', 'UPI & Print'], ['F11', 'Pay Later'], ['F12', 'Multiple Payment'],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between rounded-xl bg-[#F8F8F8] px-3 py-2">
+                    <span className="font-extrabold text-[#057A70]">{k}</span>
+                    <span className="font-semibold">{v}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeModal === 'COUPON' && (
+              <div className="space-y-3">
+                <input value={couponCode} onChange={(e) => setCouponCode(e.target.value)} placeholder="Enter coupon (e.g. HOPKID10)" className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-bold uppercase" />
+                <button type="button" onClick={applyCouponCode} className="w-full rounded-xl bg-[#3BA38B] py-2 text-xs font-extrabold text-white">Apply Coupon</button>
+              </div>
+            )}
+
+            {activeModal === 'VOUCHER' && (
+              <div className="space-y-3">
+                <input value={voucherCode} onChange={(e) => setVoucherCode(e.target.value)} placeholder="Enter voucher code (e.g. HKGIFT500)" className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-bold uppercase" />
+                <button type="button" onClick={applyVoucherCode} className="w-full rounded-xl bg-[#3BA38B] py-2 text-xs font-extrabold text-white">Apply Gift Voucher</button>
+              </div>
+            )}
+
+            {activeModal === 'REDEEM_LOYALTY' && (
+              <div className="space-y-3 text-xs">
+                <p>Available Loyalty Points: <strong>{customer?.loyalty_points || 0}</strong></p>
+                <input type="number" max={customer?.loyalty_points || 0} value={redeemedLoyalty} onChange={(e) => setRedeemedLoyalty(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 font-bold" />
+                <button type="button" onClick={() => setActiveModal(null)} className="w-full rounded-xl bg-[#3BA38B] py-2 font-extrabold text-white">Apply Points</button>
+              </div>
+            )}
+
+            {activeModal === 'REDEEM_CREDIT' && (
+              <div className="space-y-3 text-xs">
+                <p>Available Customer Credits: <strong>{formatCurrency(customer?.credit_balance || 0)}</strong></p>
+                <input type="number" max={customer?.credit_balance || 0} value={redeemedCredits} onChange={(e) => setRedeemedCredits(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 font-bold" />
+                <button type="button" onClick={() => setActiveModal(null)} className="w-full rounded-xl bg-[#3BA38B] py-2 font-extrabold text-white">Apply Credits</button>
+              </div>
+            )}
+
+            {activeModal === 'MULTIPLE_PAYMENT' && (
+              <div className="space-y-3 text-xs">
+                <p className="font-bold">Final Total: <span className="text-[#057A70]">{formatCurrency(finalTotal)}</span></p>
+                <div><label className="block font-bold mb-1">Cash</label><input type="number" value={splitCash} onChange={(e) => setSplitCash(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2 font-bold" /></div>
+                <div><label className="block font-bold mb-1">UPI</label><input type="number" value={splitUpi} onChange={(e) => setSplitUpi(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2 font-bold" /></div>
+                <div><label className="block font-bold mb-1">Card</label><input type="number" value={splitCard} onChange={(e) => setSplitCard(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2 font-bold" /></div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const payments = [
+                      ...(splitCash > 0 ? [{ payment_mode: 'CASH', amount: splitCash }] : []),
+                      ...(splitUpi > 0 ? [{ payment_mode: 'UPI', amount: splitUpi }] : []),
+                      ...(splitCard > 0 ? [{ payment_mode: 'CARD', amount: splitCard }] : []),
+                    ];
+                    setActiveModal(null);
+                    performCheckout('MULTIPLE', { payments });
+                  }}
+                  className="w-full rounded-xl bg-[#3BA38B] py-2.5 font-extrabold text-white"
+                >
+                  Confirm Split Payment
+                </button>
+              </div>
+            )}
+
+            {activeModal === 'CASH_CONTROL' && (
+              <form onSubmit={submitCashControl} className="space-y-3 text-xs">
+                <select value={cashType} onChange={(e) => setCashType(e.target.value as any)} className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2 font-bold">
+                  <option value="CASH_IN">Cash In (Add Drawer Cash)</option>
+                  <option value="CASH_OUT">Cash Out (Petty Cash / Drop)</option>
+                </select>
+                <input type="number" min={1} value={cashAmount} onChange={(e) => setCashAmount(Number(e.target.value))} placeholder="Amount" className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2 font-bold" />
+                <input value={cashNotes} onChange={(e) => setCashNotes(e.target.value)} placeholder="Remarks..." className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2" />
+                <button type="submit" className="w-full rounded-xl bg-[#3BA38B] py-2 font-extrabold text-white">Save Cash Entry</button>
+              </form>
+            )}
+
+            {activeModal === 'HOLD_BILL' && (
+              <div className="space-y-2 text-xs">
+                {modalData.map((h: any) => (
+                  <div key={h.id} className="flex items-center justify-between rounded-xl border border-[#EBEBEB] p-3">
+                    <div>
+                      <p className="font-extrabold text-[#057A70]">{h.invoice_no}</p>
+                      <p className="text-[#545454]">{h.customer_name} · {formatCurrency(h.total_amount)}</p>
+                    </div>
+                    <button type="button" onClick={() => resumeHeldBill(h.id)} className="rounded-lg bg-[#3BA38B] px-3 py-1.5 font-bold text-white">Resume</button>
+                  </div>
+                ))}
+                {modalData.length === 0 && <p className="text-center py-4 text-[#545454]">No held bills.</p>}
+              </div>
+            )}
+
+            {activeModal === 'FIND_PRODUCT' && (
+              <div className="space-y-2 text-xs">
+                {modalData.map((v: any) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => { addVariantToBill(v); setActiveModal(null); }}
+                    className="flex w-full items-center justify-between rounded-xl border border-[#EBEBEB] p-2.5 text-left hover:bg-[#EBF7F4]"
+                  >
+                    <div>
+                      <p className="font-extrabold">{v.product_name}</p>
+                      <p className="text-[#545454]">{v.item_code} · Stock: {v.stock_qty}</p>
+                    </div>
+                    <span className="font-extrabold text-[#057A70]">{formatCurrency(v.selling_price)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {(activeModal === 'ONLINE_ORDERS' || activeModal === 'CREDIT_NOTE') && (
+              <div className="space-y-2 text-xs">
+                {modalData.map((r: any) => (
+                  <div key={r.id} className="flex items-center justify-between rounded-xl border border-[#EBEBEB] p-2.5">
+                    <span className="font-bold">{r.order_no || r.credit_note_no}</span>
+                    <span className="font-extrabold text-[#057A70]">{formatCurrency(r.total_amount ?? r.balance_amount)}</span>
+                  </div>
+                ))}
+                {modalData.length === 0 && <p className="text-center py-4 text-[#545454]">No records found.</p>}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

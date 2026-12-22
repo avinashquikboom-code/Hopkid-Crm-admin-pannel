@@ -1,0 +1,46 @@
+import { z } from 'zod';
+import { listOf, webhookLogSchema, webhookSchema } from '@/schemas';
+import { apiRequest } from '@/shared/api/client';
+import { http, parseResponse } from '@/shared/api/request';
+
+const settingSchema = z.looseObject({ key: z.string(), value: z.record(z.string(), z.any()).catch({}) });
+const deliverySchema = z.looseObject({
+  log: z.looseObject({ status: z.string(), response_status: z.number().nullish(), duration_ms: z.number().nullish() }),
+});
+
+export interface WebhookInput {
+  name: string;
+  event_type: string;
+  callback_url: string;
+  http_method: string;
+  auth_type: string;
+  auth_config_json: string;
+  headers_json: string;
+  payload_template_json: string;
+  secret_key: string;
+  active: number;
+}
+
+export const settingsApi = {
+  get: async (key: string) => (await http.get(`/settings/${key}`, settingSchema)).value,
+  save: (key: string, category: string, value: Record<string, any>) => http.put(`/settings/${key}`, { category, value }),
+};
+
+export const webhooksApi = {
+  list: async () => (await http.get('/webhooks', listOf(webhookSchema))).items,
+  listLogs: async () => (await http.get('/webhook-logs', listOf(webhookLogSchema))).items,
+  create: (input: WebhookInput) => http.post('/webhooks', input),
+  update: (id: number, input: WebhookInput) => http.put(`/webhooks/${id}`, input),
+  toggle: (id: number) => http.patch(`/webhooks/${id}/status`),
+  remove: (id: number) => http.delete(`/webhooks/${id}`),
+  test: async (id: number) => parseResponse(deliverySchema, await http.post(`/webhooks/${id}/test`, {}), '/webhooks/test').log,
+  retry: async (logId: number) =>
+    parseResponse(deliverySchema, await http.post(`/webhook-logs/${logId}/retry`), '/webhook-logs/retry').log,
+};
+
+/** `query` is an already encoded query string. */
+export const activityLogsApi = {
+  list: (query: string) => apiRequest(`/activity-logs?${query}`),
+  stats: (query: string) => apiRequest(`/activity-logs/stats?${query}`),
+  get: (id: number | string) => apiRequest(`/activity-logs/${id}`),
+};

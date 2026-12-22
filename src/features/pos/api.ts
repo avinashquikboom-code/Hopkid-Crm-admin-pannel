@@ -1,0 +1,54 @@
+import { z } from 'zod';
+import { exchangeSchema, invoiceDetailSchema, invoiceSchema, listOf, registerSchema } from '@/schemas';
+import { apiRequest, downloadFile } from '@/shared/api/client';
+import { http, parseResponse } from '@/shared/api/request';
+
+const contextSchema = z.looseObject({ activeRegister: registerSchema.nullish(), register: registerSchema.nullish() });
+const couponSchema = z.looseObject({ coupon: z.looseObject({ code: z.string() }), discountAmount: z.number() });
+const voucherCheckSchema = z.looseObject({ voucher: z.looseObject({ code: z.string() }), applicableAmount: z.number() });
+
+export const posApi = {
+  health: () => http.get('/health', z.looseObject({ success: z.boolean().optional(), status: z.string().optional() })),
+  context: async (branchId: number | null) => {
+    const res = await http.get('/pos/context', contextSchema, { branchId });
+    return res.activeRegister ?? res.register ?? null;
+  },
+  salesmen: (query: URLSearchParams) => http.get(`/pos/salesmen?${query}`, z.any()),
+  checkout: (input: Record<string, unknown>) => http.post('/pos/checkout', input),
+
+  listHolds: async () => (await http.get('/pos/holds', listOf(invoiceSchema))).items,
+  /** A held bill is stored as an invoice with status HOLD. */
+  getHold: (id: number) => http.get(`/pos/invoices/${id}`, invoiceDetailSchema),
+  deleteHold: (id: number) => http.delete(`/pos/holds/${id}`),
+
+  listCreditNotes: async () => (await http.get('/pos/credit-notes', listOf(z.any()))).items,
+  listExchanges: async () => (await http.get('/pos/exchanges', listOf(exchangeSchema))).items,
+
+  validateCoupon: async (code: string, billAmount: number) =>
+    parseResponse(couponSchema, await http.post('/pos/validate-coupon', { code, billAmount }), '/pos/validate-coupon'),
+  validateVoucher: async (code: string, billAmount: number) =>
+    parseResponse(voucherCheckSchema, await http.post('/pos/validate-voucher', { code, billAmount }), '/pos/validate-voucher'),
+
+  listRegisters: async () => (await http.get('/pos/sales-register', listOf(registerSchema))).items,
+  openRegister: (input: { branch_id: number; opening_cash: number }) => http.post('/pos/sales-register/open', input),
+  closeRegister: (id: number, actual_cash: number) => http.post(`/pos/sales-register/${id}/close`, { actual_cash }),
+  cashControl: (id: number, input: { type: 'CASH_IN' | 'CASH_OUT'; amount: number; notes: string }) =>
+    http.post(`/pos/sales-register/${id}/cash-control`, input),
+
+  searchInvoices: <T>(query: URLSearchParams) =>
+    apiRequest<{ items: T[]; total: number; totalPages: number; filters?: { createdByOptions?: string[] } }>(
+      `/pos/invoices?${query}`
+    ),
+  invoice: <T>(id: number) => apiRequest<{ invoice: T; items: any[]; branch: any }>(`/pos/invoices/${id}`),
+  printInvoice: <T>(id: number) =>
+    apiRequest<{ invoice: T; items: any[]; branch: any; adjustments?: any }>(`/pos/invoices/${id}/print`),
+  invoicePdf: (id: number) => downloadFile(`/pos/invoices/${id}/pdf`),
+  updateInvoice: (id: number, input: unknown) => http.patch(`/pos/invoices/${id}`, input),
+  cancelInvoice: (id: number, reason: string) => http.post(`/pos/invoices/${id}/cancel`, { reason }),
+
+  listOnlineOrders: (query: { branchId?: number | string | null; status?: string }) =>
+    http.get('/pos/online-orders', listOf(z.any()), query),
+  updateOnlineOrderStatus: (id: number, input: { status: string; reason?: string; branchId?: number }) =>
+    http.patch(`/pos/online-orders/${id}/status`, input),
+  handoverOnlineOrder: (id: number, agentName: string) => http.post(`/pos/online-orders/${id}/handover`, { agentName }),
+};
