@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { CRM_SESSION_EXPIRED_EVENT, CRM_SESSION_EXPIRED_REASON_KEY, CrmAuthError, getRefreshToken, getToken, refreshAccessToken, setToken } from '@/shared/api/client';
+import { apiRequest, CRM_SESSION_EXPIRED_EVENT, CRM_SESSION_EXPIRED_REASON_KEY, CrmAuthError, getRefreshToken, getToken, refreshAccessToken, setToken } from '@/shared/api/client';
 import type { BranchOption, CrmUser, PermissionSet } from '@/schemas';
 import { authApi } from './api';
 
@@ -19,6 +19,7 @@ interface AuthContextValue {
   authError: string | null;
   retryAuth: () => void;
   login: (username: string, password: string) => Promise<{ ok: boolean; error?: string; status?: number; requestId?: string }>;
+  storeLogin: (branchId: number, password: string) => Promise<{ ok: boolean; error?: string; status?: number; requestId?: string }>;
   logout: () => void;
   hasPermission: (module: string, action?: keyof PermissionSet) => boolean;
 }
@@ -131,6 +132,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const storeLogin = async (branchId: number, password: string) => {
+    try {
+      const res = await apiRequest<{
+        token: string;
+        refreshToken?: string;
+        user: CrmUser;
+        branches: BranchOption[];
+      }>('/auth/store-login', {
+        method: 'POST',
+        body: JSON.stringify({ branchId, password }),
+      });
+      setToken(res.token, res.refreshToken ?? null);
+      setUser(res.user);
+      setBranches(res.branches || []);
+      setActiveBranchId(branchId);
+      setAuthError(null);
+      clearSessionExpiredMessage();
+      return { ok: true };
+    } catch (err: any) {
+      return {
+        ok: false,
+        error: err?.message || 'Store sign in failed',
+        status: typeof err?.status === 'number' ? err.status : undefined,
+        requestId: err?.requestId,
+      };
+    }
+  };
+
   const logout = () => {
     const refreshToken = getRefreshToken();
     authApi.logout(refreshToken).catch(() => {});
@@ -165,6 +194,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         authError,
         retryAuth: bootstrapSession,
         login,
+        storeLogin,
         logout,
         hasPermission,
       }}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
   RiArrowRightLine,
@@ -16,6 +16,7 @@ import {
   RiVolumeUpLine,
 } from '@/shared/components/FaIcons';
 import { useAuth } from '@/features/auth/AuthContext';
+import { apiRequest } from '@/shared/api/client';
 
 function playLoginChime() {
   try {
@@ -135,23 +136,62 @@ function mapLoginError(rawError?: string, status?: number, requestId?: string): 
 }
 
 export const LoginPage: React.FC = () => {
-  const { isAuthenticated, login, soundEnabled, setSoundEnabled, sessionExpiredMessage, clearSessionExpiredMessage } = useAuth();
+  const { isAuthenticated, user, login, storeLogin, soundEnabled, setSoundEnabled, sessionExpiredMessage, clearSessionExpiredMessage } = useAuth();
   const navigate = useNavigate();
 
+  const [loginMode, setLoginMode] = useState<'user' | 'store'>('user');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<LoginErrorState | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const [stores, setStores] = useState<Array<{ id: number; code: string; name: string; city?: string }>>([]);
+  const [storeSearch, setStoreSearch] = useState('');
+  const [selectedStoreId, setSelectedStoreId] = useState<number | ''>('');
+  const [storesLoading, setStoresLoading] = useState(false);
+
+  useEffect(() => {
+    if (loginMode !== 'store') return;
+    setStoresLoading(true);
+    apiRequest<{ stores: Array<{ id: number; code: string; name: string; city?: string }> }>(
+      `/auth/stores${storeSearch.trim() ? `?search=${encodeURIComponent(storeSearch.trim())}` : ''}`
+    )
+      .then((res) => setStores(Array.isArray(res.stores) ? res.stores : []))
+      .catch(() => setStores([]))
+      .finally(() => setStoresLoading(false));
+  }, [loginMode, storeSearch]);
+
   if (isAuthenticated) {
-    return <Navigate to="/Dashboard/Index" replace />;
+    return <Navigate to={user?.roleName === 'Store POS' ? '/POS/Pos1' : '/Dashboard/Index'} replace />;
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loading) return;
     setError(null);
+
+    if (loginMode === 'store') {
+      if (!selectedStoreId) {
+        setError({ title: 'Store required', message: 'Please select an active store from the list.' });
+        return;
+      }
+      if (!password) {
+        setError({ title: 'Password required', message: 'Please enter the store POS password.' });
+        return;
+      }
+      setLoading(true);
+      clearSessionExpiredMessage();
+      const res = await storeLogin(Number(selectedStoreId), password);
+      setLoading(false);
+      if (!res.ok) {
+        setError(mapLoginError(res.error, res.status, res.requestId));
+        return;
+      }
+      if (soundEnabled) playLoginChime();
+      navigate('/POS/Pos1');
+      return;
+    }
 
     const trimmedUsername = username.trim();
     if (!trimmedUsername) {
@@ -222,6 +262,27 @@ export const LoginPage: React.FC = () => {
             </p>
           </div>
 
+          <div className="mb-4 grid grid-cols-2 rounded-xl bg-[#EBF7F4] p-1">
+            <button
+              type="button"
+              onClick={() => { setLoginMode('user'); setError(null); }}
+              className={`rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                loginMode === 'user' ? 'bg-[#3BA38B] text-white shadow-sm' : 'text-[#057A70]'
+              }`}
+            >
+              User Login
+            </button>
+            <button
+              type="button"
+              onClick={() => { setLoginMode('store'); setError(null); }}
+              className={`rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                loginMode === 'store' ? 'bg-[#3BA38B] text-white shadow-sm' : 'text-[#057A70]'
+              }`}
+            >
+              POS Store Login
+            </button>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {sessionExpiredMessage && !error && (
               <div
@@ -249,29 +310,65 @@ export const LoginPage: React.FC = () => {
               </div>
             )}
 
-            <div>
-              <label
-                htmlFor="crm-username"
-                className="mb-1.5 block text-xs font-semibold text-[#374151]"
-              >
-                Username or Email
-              </label>
-              <div className="relative">
-                <RiUserLine className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-                <input
-                  id="crm-username"
-                  type="text"
-                  value={username}
-                  onChange={(e) => {
-                    setUsername(e.target.value);
-                    if (error) setError(null);
-                  }}
-                  placeholder="Enter username or email"
-                  autoComplete="username"
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-3 pl-10 pr-4 text-sm font-medium text-[#111827] transition-all placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#3BA38B]/15"
-                />
+            {loginMode === 'user' ? (
+              <div>
+                <label
+                  htmlFor="crm-username"
+                  className="mb-1.5 block text-xs font-semibold text-[#374151]"
+                >
+                  Username or Email
+                </label>
+                <div className="relative">
+                  <RiUserLine className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+                  <input
+                    id="crm-username"
+                    type="text"
+                    value={username}
+                    onChange={(e) => {
+                      setUsername(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    placeholder="Enter username or email"
+                    autoComplete="username"
+                    className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-3 pl-10 pr-4 text-sm font-medium text-[#111827] transition-all placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#3BA38B]/15"
+                  />
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="space-y-2">
+                <label htmlFor="store-select" className="block text-xs font-semibold text-[#374151]">
+                  Select Active Store
+                </label>
+                <input
+                  type="text"
+                  value={storeSearch}
+                  onChange={(e) => setStoreSearch(e.target.value)}
+                  placeholder="Search store name or code..."
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2 text-xs font-medium text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+                />
+                <div className="relative">
+                  <RiStore2Line className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+                  <select
+                    id="store-select"
+                    value={selectedStoreId}
+                    onChange={(e) => {
+                      setSelectedStoreId(e.target.value ? Number(e.target.value) : '');
+                      if (error) setError(null);
+                    }}
+                    className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-3 pl-10 pr-4 text-sm font-medium text-[#111827] focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#3BA38B]/15"
+                  >
+                    <option value="">
+                      {storesLoading ? 'Loading stores...' : stores.length === 0 ? 'No POS-enabled stores found' : 'Choose your store'}
+                    </option>
+                    {stores.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({s.code}){s.city ? ` — ${s.city}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            )}
 
             <div>
               <label
