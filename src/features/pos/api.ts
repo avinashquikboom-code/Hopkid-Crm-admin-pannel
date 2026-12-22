@@ -123,7 +123,7 @@ export const posApi = {
   updateOnlineOrderStatus: (id: number, input: { status: string; reason?: string; branchId?: number }) =>
     http.patch(`/pos/online-orders/${id}/status`, input),
   handoverOnlineOrder: (id: number, agentName: string) => http.post(`/pos/online-orders/${id}/handover`, { agentName }),
-  collectOnlineOrderPayment: (id: number, input: { payment_mode: 'CASH' | 'UPI' | 'CARD'; amount?: number; branchId?: number }) =>
+  collectOnlineOrderPayment: (id: number, input: { payment_mode: 'ONLINE' | 'CASH' | 'UPI' | 'CARD'; amount?: number; branchId?: number }) =>
     apiRequest<{
       success: boolean;
       order: any;
