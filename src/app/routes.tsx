@@ -49,6 +49,7 @@ const VoucherStylesPage = page(() => import('@/features/gift-cards/pages/Voucher
 const UserCreationPage = page(() => import('@/features/users/pages/UserCreationPage'), 'UserCreationPage');
 const UserRightsPage = page(() => import('@/features/users/pages/UserRightsPage'), 'UserRightsPage');
 const SettingsConfigPage = page(() => import('@/features/settings/pages/SettingsConfigPage'), 'SettingsConfigPage');
+const ChangePasswordPage = page(() => import('@/features/settings/pages/ChangePasswordPage'), 'ChangePasswordPage');
 const WebhooksPage = page(() => import('@/features/settings/pages/WebhooksPage'), 'WebhooksPage');
 const ActivityLogsPage = page(() => import('@/features/settings/pages/ActivityLogsPage'), 'ActivityLogsPage');
 const OnlineOrdersPage = page(() => import('@/features/online-orders/pages/OnlineOrdersPage'), 'OnlineOrdersPage');
@@ -135,6 +136,7 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/settings/pos', element: <SettingsConfigPage settingKey="pos_settings" category="pos" title="POS Settings" subtitle="Configure negative stock rules, auto-print, round-off & loyalty" /> },
   { path: '/settings/webhooks', element: <WebhooksPage /> },
   { path: '/settings/activity-logs', element: <ActivityLogsPage /> },
+  { path: '/settings/change-password', element: <ChangePasswordPage /> },
   { path: '/activity-logs', element: <ActivityLogsPage /> },
   { path: '/Webhook/WebhookAdd', element: <WebhooksPage /> },
 

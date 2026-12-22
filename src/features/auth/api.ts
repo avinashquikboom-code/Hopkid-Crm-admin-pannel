@@ -28,6 +28,11 @@ export const authApi = {
       body: JSON.stringify({ refreshToken }),
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
     }),
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    apiRequest<{ success: boolean; message: string; requireRelogin?: boolean }>('/auth/change-password', {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    }),
   notifications: () => http.get('/auth/notifications', notificationsSchema),
   markNotificationsRead: () => http.post('/auth/notifications/read-all'),
 };
