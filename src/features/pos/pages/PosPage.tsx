@@ -623,7 +623,7 @@ export const PosPage: React.FC = () => {
           <button type="button" onClick={() => navigate('/pos/orders')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-rose-50 hover:text-[#DB1215] cursor-pointer" title="Close POS">
             <RiCloseLine className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => { logout(); navigate('/user/userlogin'); }} className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer" title="Logout">
+          <button type="button" onClick={() => { setActiveModal('NONE'); logout(); navigate('/user/userlogin', { replace: true }); }} className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer" title="Logout">
             <RiLogoutBoxRLine className="h-4 w-4" />
           </button>
         </div>

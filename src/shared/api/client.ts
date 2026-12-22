@@ -50,6 +50,10 @@ export function getRefreshToken(): string | null {
 }
 
 export function setToken(token: string | null, refreshToken?: string | null): void {
+  if (!token) {
+    // Invalidate any in-flight refresh so it cannot restore a cleared session.
+    sessionGeneration += 1;
+  }
   try {
     if (token) localStorage.setItem(TOKEN_KEY, token);
     else localStorage.removeItem(TOKEN_KEY);
@@ -67,7 +71,12 @@ type RefreshResult =
   | { status: 'expired' }
   | { status: 'error'; message: string };
 
+let sessionGeneration = 0;
 let refreshPromise: Promise<RefreshResult> | null = null;
+
+export function getSessionGeneration(): number {
+  return sessionGeneration;
+}
 
 function notifySessionExpired(reason = 'Your session has expired. Please log in again.'): void {
   setToken(null, null);
@@ -84,12 +93,16 @@ export async function refreshAccessToken(): Promise<RefreshResult> {
   if (!refreshToken) return { status: 'expired' };
 
   if (!refreshPromise) {
+    const gen = sessionGeneration;
     refreshPromise = fetch(`${CRM_API_BASE}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
     })
       .then(async (res): Promise<RefreshResult> => {
+        if (gen !== sessionGeneration) {
+          return { status: 'expired' };
+        }
         if (res.status === 400 || res.status === 401 || res.status === 403) {
           return { status: 'expired' };
         }
@@ -97,7 +110,7 @@ export async function refreshAccessToken(): Promise<RefreshResult> {
           return { status: 'error', message: `Session refresh unavailable (${res.status})` };
         }
         const data = await res.json().catch(() => null);
-        if (!data?.token) {
+        if (!data?.token || gen !== sessionGeneration) {
           return { status: 'expired' };
         }
         setToken(data.token, data.refreshToken ?? refreshToken);
