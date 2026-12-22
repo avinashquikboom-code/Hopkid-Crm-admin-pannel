@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { branchOptionSchema, sessionUserSchema } from '@/schemas';
+import { apiRequest } from '@/shared/api/client';
 import { http, parseResponse } from '@/shared/api/request';
 
 const sessionSchema = z.looseObject({
@@ -21,7 +22,12 @@ export const authApi = {
       await http.post('/auth/login', { identifier, username: identifier, password }),
       '/auth/login'
     ),
-  logout: (refreshToken: string | null) => http.post('/auth/logout', { refreshToken }),
+  logout: (refreshToken: string | null, accessToken?: string | null) =>
+    apiRequest('/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify({ refreshToken }),
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+    }),
   notifications: () => http.get('/auth/notifications', notificationsSchema),
   markNotificationsRead: () => http.post('/auth/notifications/read-all'),
 };

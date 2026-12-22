@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiRequest, CRM_SESSION_EXPIRED_EVENT, CRM_SESSION_EXPIRED_REASON_KEY, CrmAuthError, getRefreshToken, getToken, refreshAccessToken, setToken } from '@/shared/api/client';
+import { apiRequest, CRM_SESSION_EXPIRED_EVENT, CRM_SESSION_EXPIRED_REASON_KEY, CrmAuthError, getRefreshToken, getSessionGeneration, getToken, refreshAccessToken, setToken } from '@/shared/api/client';
 import type { BranchOption, CrmUser, PermissionSet } from '@/schemas';
 import { authApi } from './api';
 
@@ -51,7 +51,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  const clearAuthState = useCallback(() => {
+    setToken(null, null);
+    setUser(null);
+    setBranches([]);
+    setActiveBranchId(null);
+    setAuthError(null);
+  }, []);
+
   const bootstrapSession = useCallback(async () => {
+    const gen = getSessionGeneration();
     setLoading(true);
     setAuthError(null);
     let token = getToken();
@@ -64,9 +73,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (!token && refreshToken) {
       const refreshed = await refreshAccessToken();
+      if (gen !== getSessionGeneration()) return;
       if (refreshed.status === 'expired') {
-        setToken(null, null);
-        setUser(null);
+        clearAuthState();
         setSessionExpiredMessage('Your session has expired. Please log in again.');
         setLoading(false);
         return;
@@ -81,36 +90,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       const res = await authApi.me();
+      if (gen !== getSessionGeneration()) return;
       setUser(res.user);
       setBranches(res.branches || []);
       setActiveBranchId(res.user.branchId || res.branches?.[0]?.id || null);
       clearSessionExpiredMessage();
     } catch (err: any) {
+      if (gen !== getSessionGeneration()) return;
       if (err instanceof CrmAuthError || err?.isAuthError) {
-        setToken(null, null);
-        setUser(null);
+        clearAuthState();
         setSessionExpiredMessage(err.message || 'Your session has expired. Please log in again.');
       } else {
         setAuthError(err?.message || 'Unable to verify session. Please retry.');
       }
     } finally {
-      setLoading(false);
+      if (gen === getSessionGeneration()) setLoading(false);
     }
-  }, [clearSessionExpiredMessage]);
+  }, [clearAuthState, clearSessionExpiredMessage]);
 
   useEffect(() => {
     const onExpired = (event: Event) => {
       const detail = (event as CustomEvent<{ reason?: string }>)?.detail;
-      setToken(null, null);
-      setUser(null);
-      setBranches([]);
-      setActiveBranchId(null);
+      clearAuthState();
       setSessionExpiredMessage(detail?.reason || 'Your session has expired. Please log in again.');
     };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === 'hopkid_crm_token' && !event.newValue) {
+        clearAuthState();
+      }
+    };
     window.addEventListener(CRM_SESSION_EXPIRED_EVENT, onExpired);
+    window.addEventListener('storage', onStorage);
     bootstrapSession();
-    return () => window.removeEventListener(CRM_SESSION_EXPIRED_EVENT, onExpired);
-  }, [bootstrapSession]);
+    return () => {
+      window.removeEventListener(CRM_SESSION_EXPIRED_EVENT, onExpired);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [bootstrapSession, clearAuthState]);
 
   const login = async (identifier: string, password: string) => {
     try {
@@ -161,12 +177,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    const accessToken = getToken();
     const refreshToken = getRefreshToken();
-    authApi.logout(refreshToken).catch(() => {});
-    setToken(null, null);
-    setUser(null);
-    setBranches([]);
-    setActiveBranchId(null);
+    // Clear auth & store context synchronously so header never displays stale store info.
+    clearAuthState();
+    clearSessionExpiredMessage();
+    authApi.logout(refreshToken, accessToken).catch(() => {});
   };
 
   const hasPermission = (module: string, action: keyof PermissionSet = 'canView') => {

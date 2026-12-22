@@ -296,8 +296,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
               <button
                 type="button"
                 onClick={() => {
+                  setShowUserMenu(false);
+                  setShowNotifs(false);
                   logout();
-                  navigate('/user/userlogin');
+                  navigate('/user/userlogin', { replace: true });
                 }}
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-[#DB1215] hover:bg-rose-50"
               >
