@@ -100,6 +100,13 @@ export const PosPage: React.FC = () => {
   const [cashAmount, setCashAmount] = useState(0);
   const [cashNotes, setCashNotes] = useState('');
 
+  // Opening cash modal state (auto-opened when no active OPEN register exists)
+  const [openingCashModalOpen, setOpeningCashModalOpen] = useState(false);
+  const [openingCashInput, setOpeningCashInput] = useState('');
+  const [openingCashRemarks, setOpeningCashRemarks] = useState('');
+  const [openingCashError, setOpeningCashError] = useState<string | null>(null);
+  const [openingCashSaving, setOpeningCashSaving] = useState(false);
+
   const loadSalesmen = async () => {
     setSalesmenLoading(true);
     setSalesmenError(null);
@@ -156,7 +163,14 @@ export const PosPage: React.FC = () => {
   const loadContext = async () => {
     await checkHealth(true);
     try {
-      setActiveRegister(await posApi.context(activeBranchId));
+      const reg = await posApi.context(activeBranchId);
+      setActiveRegister(reg);
+      if (!reg) {
+        setOpeningCashError(null);
+        setOpeningCashModalOpen(true);
+      } else {
+        setOpeningCashModalOpen(false);
+      }
     } catch {
       // Register context failure must not falsely flip server health Offline
     }
@@ -328,6 +342,12 @@ export const PosPage: React.FC = () => {
       return;
     }
     if (submitting) return;
+    if (!options?.hold && !activeRegister) {
+      setOpeningCashError(null);
+      setOpeningCashModalOpen(true);
+      showToast('Please enter opening cash to start your POS session.', 'error');
+      return;
+    }
     setSubmitting(true);
     try {
       const activeBranchObj = branches.find((b: any) => String(b.id) === String(activeBranchId)) as any;
@@ -428,6 +448,11 @@ export const PosPage: React.FC = () => {
       setOnlineOrdersOpen(true);
       return;
     }
+    if (action === 'CASH_CONTROL' && !activeRegister) {
+      setOpeningCashError(null);
+      setOpeningCashModalOpen(true);
+      return;
+    }
     setActiveModal(action);
     try {
       if (action === 'HOLD_BILL') {
@@ -489,6 +514,46 @@ export const PosPage: React.FC = () => {
       setActiveModal(null);
     } catch (err: any) {
       showToast(err?.message || 'Invalid voucher', 'error');
+    }
+  };
+
+  const submitOpeningCash = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (openingCashSaving) return;
+    const raw = openingCashInput.trim();
+    if (raw === '') {
+      setOpeningCashError('Opening cash amount is required.');
+      return;
+    }
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      setOpeningCashError('Please enter a valid non-negative monetary amount.');
+      return;
+    }
+    setOpeningCashSaving(true);
+    setOpeningCashError(null);
+    try {
+      const res = await posApi.openRegister({
+        branch_id: activeBranchId || undefined,
+        opening_cash: Math.round(parsed * 100) / 100,
+        remarks: openingCashRemarks.trim() || undefined,
+      });
+      const created = (res as any)?.item || res;
+      setActiveRegister(created);
+      setOpeningCashModalOpen(false);
+      setOpeningCashInput('');
+      setOpeningCashRemarks('');
+      showToast('Opening cash saved. POS register is now open.');
+      await loadContext();
+    } catch (err: any) {
+      const msg = err?.message || 'Failed to save opening cash.';
+      setOpeningCashError(msg);
+      if (err?.status === 409) {
+        // Another tab may have already opened a register — refresh to sync state.
+        loadContext();
+      }
+    } finally {
+      setOpeningCashSaving(false);
     }
   };
 
@@ -1155,6 +1220,91 @@ export const PosPage: React.FC = () => {
                 {modalData.length === 0 && <p className="text-center py-4 text-[#545454]">No records found.</p>}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Automatic Opening Cash Popup */}
+      {openingCashModalOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 no-print">
+          <div className="w-full max-w-md rounded-2xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between border-b border-[#EBEBEB] pb-3">
+              <div>
+                <h2 className="text-base font-extrabold text-[#242424]">Opening Cash</h2>
+                <p className="mt-0.5 text-xs font-semibold text-[#545454]">
+                  Enter opening drawer cash to start a new POS session
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={openingCashSaving}
+                onClick={() => setOpeningCashModalOpen(false)}
+                className="rounded-lg p-1 text-[#545454] hover:bg-[#F3F4F6] disabled:opacity-40 cursor-pointer"
+                title="Cancel"
+              >
+                <RiCloseLine className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={submitOpeningCash} className="space-y-4 text-xs">
+              <div>
+                <label className="mb-1.5 block font-extrabold text-[#242424]">
+                  Opening Cash Amount (₹) <span className="text-[#DB1215]">*</span>
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  autoFocus
+                  value={openingCashInput}
+                  onChange={(e) => {
+                    setOpeningCashInput(e.target.value);
+                    if (openingCashError) setOpeningCashError(null);
+                  }}
+                  placeholder="Enter opening cash amount (e.g. 2000)"
+                  className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2.5 text-sm font-extrabold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-bold text-[#545454]">
+                  Remarks <span className="font-normal text-[#9CA3AF]">(Optional)</span>
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={500}
+                  value={openingCashRemarks}
+                  onChange={(e) => setOpeningCashRemarks(e.target.value)}
+                  placeholder="Add notes for this cash session..."
+                  className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
+                />
+              </div>
+
+              {openingCashError && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700">
+                  {openingCashError}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={openingCashSaving}
+                  onClick={() => setOpeningCashModalOpen(false)}
+                  className="rounded-xl border border-[#EBEBEB] px-4 py-2 font-bold text-[#545454] hover:bg-[#F8F8F8] disabled:opacity-40 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={openingCashSaving}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#3C9F89] px-5 py-2 font-extrabold text-white hover:bg-[#318572] disabled:opacity-60 cursor-pointer"
+                >
+                  {openingCashSaving ? 'Saving...' : 'Save Opening Cash'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
