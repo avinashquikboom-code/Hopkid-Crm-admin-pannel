@@ -25,6 +25,7 @@ import { SearchableSalesmanDropdown } from '@/features/pos/components/Searchable
 import { ThermalReceiptModal } from '@/features/pos/components/ThermalReceipt';
 import { PosOrderListModal } from '@/features/pos/components/PosOrderListModal';
 import { PosOnlineOrdersModal } from '@/features/pos/components/PosOnlineOrdersModal';
+import { CloseRegisterModal } from '@/features/pos/components/CloseRegisterModal';
 import { contactsApi } from '@/features/contacts/api';
 import { inventoryApi } from '@/features/inventory/api';
 import { posApi } from '@/features/pos/api';
@@ -86,6 +87,20 @@ export const PosPage: React.FC = () => {
   const [completedInvoice, setCompletedInvoice] = useState<any>(null);
   const [orderListOpen, setOrderListOpen] = useState(false);
   const [onlineOrdersOpen, setOnlineOrdersOpen] = useState(false);
+  const [closeRegisterOpen, setCloseRegisterOpen] = useState(false);
+  const [loadedOnlineOrder, setLoadedOnlineOrder] = useState<{
+    id: number;
+    order_no: string;
+    order_status: string;
+    payment_mode: string;
+    payment_status: string;
+    is_already_paid: boolean;
+    grand_total: number;
+    paid_amount: number;
+    due_amount: number;
+    payment_txn_id?: string | null;
+  } | null>(null);
+  const [updatingOnlineOrder, setUpdatingOnlineOrder] = useState(false);
   const [orderListRefresh, setOrderListRefresh] = useState(0);
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [modalData, setModalData] = useState<any[]>([]);
@@ -309,7 +324,85 @@ export const PosPage: React.FC = () => {
     setRedeemedCredits(0);
     setRedeemedLoyalty(0);
     setRefNo('');
+    setLoadedOnlineOrder(null);
     barcodeInputRef.current?.focus();
+  };
+
+  const handleLoadOnlineOrder = async (orderId: number, orderNo: string) => {
+    if (billItems.length > 0 && loadedOnlineOrder?.id !== orderId) {
+      const ok = window.confirm(
+        `Current POS cart has ${billItems.length} item(s). Replace them with online order ${orderNo}?`
+      );
+      if (!ok) return;
+    }
+    try {
+      const res = await posApi.loadOnlineOrder(orderId);
+      const { order, customer: canonicalCustomer, paymentSummary } = res;
+      const items: BillItem[] = (Array.isArray(order.items) ? order.items : []).map((it: any) => {
+        const qty = Math.max(1, Number(it.qty) || 1);
+        const unitPrice = Number(it.unit_price) || 0;
+        const mrp = Number(it.mrp) || unitPrice;
+        const discountAmt = Number(it.discount) || 0;
+        const gross = unitPrice * qty;
+        const discountPercent = gross > 0 ? Math.min(100, Math.round((discountAmt / gross) * 10000) / 100) : 0;
+        return {
+          variant_id: Number(it.variant_id) || 0,
+          item_code: String(it.sku || it.item_code || ''),
+          barcode: String(it.barcode || it.sku || ''),
+          product_name: String(it.product_name || 'Online Item'),
+          mrp,
+          unit_cost: unitPrice,
+          qty,
+          stock_qty: Number(it.stock_qty) || qty,
+          discount_percent: discountPercent,
+          additional_discount_percent: 0,
+          tax_rate: Number(it.tax_rate) || 0,
+          salesman_id: '',
+        };
+      });
+
+      setOnlineOrdersOpen(false);
+      setOrderType('ONLINE');
+      setRefNo(order.order_no);
+      setCustomer(canonicalCustomer);
+      setCustomerMobile(canonicalCustomer?.mobile || order.customer_mobile || '');
+      setBillItems(items);
+      // Preserve historical snapshot values without double-applying line discounts.
+      setAdditionalCharges(Number(order.shipping_charges) || 0);
+      setFlatDiscount(0);
+      setCouponCode(order.coupon_code || '');
+      setCouponDiscount(Number(order.coupon_discount) || 0);
+      setVoucherCode(order.voucher_code || '');
+      setVoucherAmount(Number(order.voucher_amount) || 0);
+      setRedeemedCredits(0);
+      setRedeemedLoyalty(0);
+      setLoadedOnlineOrder({
+        id: order.id,
+        order_no: order.order_no,
+        order_status: String(order.order_status || '').toUpperCase(),
+        ...paymentSummary,
+      });
+      showToast(`Loaded online order ${order.order_no} into POS.`);
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to load online order into POS.', 'error');
+    }
+  };
+
+  const advanceLoadedOnlineOrder = async (nextStatus: string) => {
+    if (!loadedOnlineOrder || updatingOnlineOrder) return;
+    setUpdatingOnlineOrder(true);
+    try {
+      await posApi.updateOnlineOrderStatus(loadedOnlineOrder.id, {
+        status: nextStatus,
+        branchId: activeBranchId || undefined,
+      });
+      setLoadedOnlineOrder({ ...loadedOnlineOrder, order_status: nextStatus });
+      showToast(`Order ${loadedOnlineOrder.order_no} updated to ${nextStatus.replace(/_/g, ' ')}.`);
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to update online order status.', 'error');
+    } finally {
+      setUpdatingOnlineOrder(false);
+    }
   };
 
   // Calculations
@@ -342,6 +435,13 @@ export const PosPage: React.FC = () => {
       return;
     }
     if (submitting) return;
+    if (loadedOnlineOrder && !options?.hold && loadedOnlineOrder.is_already_paid) {
+      showToast(
+        `Order ${loadedOnlineOrder.order_no} is already PAID (${loadedOnlineOrder.payment_mode}). Process it using the Online Order status buttons above to avoid duplicate billing.`,
+        'error'
+      );
+      return;
+    }
     if (!options?.hold && !activeRegister) {
       setOpeningCashError(null);
       setOpeningCashModalOpen(true);
@@ -685,7 +785,18 @@ export const PosPage: React.FC = () => {
           <button type="button" onClick={toggleFullscreen} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Full Screen">
             {isFullscreen ? <RiFullscreenExitLine className="h-4 w-4" /> : <RiFullscreenLine className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={() => navigate('/pos/orders')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-rose-50 hover:text-[#DB1215] cursor-pointer" title="Close POS">
+          <button
+            type="button"
+            onClick={() => {
+              if (activeRegister?.id) {
+                setCloseRegisterOpen(true);
+              } else {
+                navigate('/pos/orders');
+              }
+            }}
+            className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-rose-50 hover:text-[#DB1215] cursor-pointer"
+            title={activeRegister?.id ? 'Close Register' : 'Close POS'}
+          >
             <RiCloseLine className="h-4 w-4" />
           </button>
           <button type="button" onClick={() => { setActiveModal('NONE'); logout(); navigate('/user/userlogin', { replace: true }); }} className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer" title="Logout">
@@ -698,6 +809,81 @@ export const PosPage: React.FC = () => {
       <div className="flex-1 grid grid-cols-1 gap-2.5 p-2.5 lg:grid-cols-12 lg:min-h-0 lg:overflow-hidden no-print">
         {/* Left/Center Billing Workspace */}
         <div className="flex flex-col gap-2.5 lg:col-span-9 lg:min-h-0 lg:overflow-hidden">
+          {/* Loaded Online Order Banner */}
+          {loadedOnlineOrder && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#3C9F89]/40 bg-[#EBF7F4] px-3.5 py-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-[#3C9F89] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                  ONLINE ORDER
+                </span>
+                <span className="font-extrabold text-[#057A70]">{loadedOnlineOrder.order_no}</span>
+                <span className="rounded-full bg-white border border-[#3C9F89]/30 px-2 py-0.5 text-[10px] font-bold text-[#057A70]">
+                  {loadedOnlineOrder.order_status.replace(/_/g, ' ')}
+                </span>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                  loadedOnlineOrder.is_already_paid
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800'
+                }`}>
+                  {loadedOnlineOrder.payment_mode} · {loadedOnlineOrder.payment_status.replace(/_/g, ' ')}
+                  {!loadedOnlineOrder.is_already_paid && loadedOnlineOrder.due_amount > 0
+                    ? ` (Due ${formatCurrency(loadedOnlineOrder.due_amount)})`
+                    : ''}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {loadedOnlineOrder.order_status === 'ASSIGNED_TO_STORE' && (
+                  <button
+                    type="button"
+                    disabled={updatingOnlineOrder}
+                    onClick={() => advanceLoadedOnlineOrder('ACCEPTED_BY_STORE')}
+                    className="rounded-lg bg-[#3C9F89] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer disabled:opacity-50"
+                  >
+                    Accept Order
+                  </button>
+                )}
+                {loadedOnlineOrder.order_status === 'ACCEPTED_BY_STORE' && (
+                  <button
+                    type="button"
+                    disabled={updatingOnlineOrder}
+                    onClick={() => advanceLoadedOnlineOrder('PREPARING')}
+                    className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer disabled:opacity-50"
+                  >
+                    Mark Preparing
+                  </button>
+                )}
+                {loadedOnlineOrder.order_status === 'PREPARING' && (
+                  <button
+                    type="button"
+                    disabled={updatingOnlineOrder}
+                    onClick={() => advanceLoadedOnlineOrder('PACKED')}
+                    className="rounded-lg bg-purple-600 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer disabled:opacity-50"
+                  >
+                    Mark Packed
+                  </button>
+                )}
+                {loadedOnlineOrder.order_status === 'PACKED' && (
+                  <button
+                    type="button"
+                    disabled={updatingOnlineOrder}
+                    onClick={() => advanceLoadedOnlineOrder('READY_FOR_DISPATCH')}
+                    className="rounded-lg bg-cyan-600 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer disabled:opacity-50"
+                  >
+                    Ready for Dispatch
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => resetBill()}
+                  className="rounded-lg p-1 text-[#057A70] hover:bg-white cursor-pointer"
+                  title="Detach online order and clear cart"
+                >
+                  <RiCloseLine className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Product Search Bar */}
           <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-2xs sm:grid-cols-12 items-center">
             <form onSubmit={handleBarcodeScan} className="relative sm:col-span-3">
@@ -1084,6 +1270,7 @@ export const PosPage: React.FC = () => {
         onClose={() => setOnlineOrdersOpen(false)}
         branchId={activeBranchId || null}
         branchName={(branches.find((b: any) => String(b.id) === String(activeBranchId)) as any)?.name}
+        onLoadOrder={handleLoadOnlineOrder}
       />
 
       {/* Action Modals */}
@@ -1223,6 +1410,18 @@ export const PosPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Close Register Popup */}
+      <CloseRegisterModal
+        isOpen={closeRegisterOpen}
+        registerId={activeRegister?.id ?? null}
+        onCancel={() => setCloseRegisterOpen(false)}
+        onClosed={() => {
+          setCloseRegisterOpen(false);
+          setActiveRegister(null);
+          navigate('/pos/orders');
+        }}
+      />
 
       {/* Automatic Opening Cash Popup */}
       {openingCashModalOpen && (
