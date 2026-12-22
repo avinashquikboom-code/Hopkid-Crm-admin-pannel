@@ -16,6 +16,7 @@ import {
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/shared/context/ToastContext';
 import { formatNumber } from '@/shared/lib/format';
+import { apiRequest } from '@/shared/api/client';
 import { branchesApi } from '@/features/masters/api';
 
 interface BranchDependencies {
@@ -39,6 +40,9 @@ interface BranchRecord {
   is_default: number;
   active: number;
   status: 'ACTIVE' | 'INACTIVE';
+  pos_login_enabled?: boolean;
+  pos_last_login_at?: string | null;
+  hasPosPassword?: boolean;
   createdAt?: string;
   updatedAt?: string;
   dependencies?: BranchDependencies;
@@ -63,6 +67,9 @@ interface BranchFormState {
   city: string;
   state: string;
   gstin: string;
+  enablePosLogin: boolean;
+  posPassword: string;
+  posConfirmPassword: string;
 }
 
 const EMPTY_FORM: BranchFormState = {
@@ -76,6 +83,9 @@ const EMPTY_FORM: BranchFormState = {
   city: '',
   state: '',
   gstin: '',
+  enablePosLogin: false,
+  posPassword: '',
+  posConfirmPassword: '',
 };
 
 const GSTIN_RE = /^[0-9A-Z]{15}$/;
@@ -204,6 +214,9 @@ export const BranchesPage: React.FC = () => {
       city: branch.city || '',
       state: branch.state || '',
       gstin: branch.gstin || '',
+      enablePosLogin: Boolean(branch.pos_login_enabled),
+      posPassword: '',
+      posConfirmPassword: '',
     });
     setDirty(false);
     setFormError(null);
@@ -224,6 +237,9 @@ export const BranchesPage: React.FC = () => {
           city: d.city || '',
           state: d.state || '',
           gstin: d.gstin || '',
+          enablePosLogin: Boolean(d.pos_login_enabled),
+          posPassword: '',
+          posConfirmPassword: '',
         });
       }
     } catch {
@@ -285,6 +301,20 @@ export const BranchesPage: React.FC = () => {
       setFormError('GSTIN must be a valid 15-character alphanumeric code.');
       return;
     }
+    if (form.enablePosLogin) {
+      if (!editingId && form.posPassword.length < 6) {
+        setFormError('POS Login Password (min 6 characters) is required when POS Store Login is enabled.');
+        return;
+      }
+      if (form.posPassword && form.posPassword.length < 6) {
+        setFormError('POS Login Password must be at least 6 characters.');
+        return;
+      }
+      if (form.posPassword && form.posPassword !== form.posConfirmPassword) {
+        setFormError('POS Login Password and Confirm Password do not match.');
+        return;
+      }
+    }
 
     setSaving(true);
     setFormError(null);
@@ -300,10 +330,16 @@ export const BranchesPage: React.FC = () => {
         city: form.city.trim(),
         state: form.state.trim(),
         gstin,
+        ...(!editingId && form.enablePosLogin
+          ? { pos_login_enabled: true, pos_password: form.posPassword }
+          : {}),
       };
 
       if (editingId) {
-        await branchesApi.update(editingId, payload);
+        await apiRequest(`/branches/${editingId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
         showToast('Branch updated successfully');
       } else {
         await branchesApi.create(payload);
@@ -867,6 +903,55 @@ export const BranchesPage: React.FC = () => {
                     />
                   </div>
                 </div>
+
+                {/* POS Store Login Configuration */}
+                <div className="space-y-3 rounded-xl border border-[#3C9F89]/30 bg-[#EBF7F4]/50 p-3.5">
+                  <label className="flex cursor-pointer items-center justify-between gap-2">
+                    <div>
+                      <span className="block text-xs font-extrabold text-[#057A70]">
+                        Enable POS Store Login
+                      </span>
+                      <span className="block text-[11px] text-[#545454]">
+                        Allow this store to sign in directly on the POS screen.
+                      </span>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={form.enablePosLogin}
+                      onChange={(e) => updateField('enablePosLogin', e.target.checked as any)}
+                      className="h-4 w-4 accent-[#3C9F89]"
+                    />
+                  </label>
+
+                  {form.enablePosLogin && (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-[11px] font-bold text-[#242424]">
+                          {editingId ? 'New POS Password (optional)' : 'POS Login Password *'}
+                        </label>
+                        <input
+                          type="password"
+                          value={form.posPassword}
+                          onChange={(e) => updateField('posPassword', e.target.value)}
+                          placeholder="Min 6 characters"
+                          className="w-full rounded-xl border border-[#EBEBEB] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-bold text-[#242424]">
+                          Confirm Password
+                        </label>
+                        <input
+                          type="password"
+                          value={form.posConfirmPassword}
+                          onChange={(e) => updateField('posConfirmPassword', e.target.value)}
+                          placeholder="Re-enter password"
+                          className="w-full rounded-xl border border-[#EBEBEB] bg-white px-3 py-2 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 border-t border-[#EBEBEB] px-5 py-3.5 text-xs">
@@ -942,6 +1027,18 @@ export const BranchesPage: React.FC = () => {
                   <span className="text-[11px] font-semibold text-[#545454]">City / State</span>
                   <p className="mt-1 font-bold text-[#242424]">
                     {[viewBranch.city, viewBranch.state].filter(Boolean).join(', ') || '—'}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#F8FAFC] p-3">
+                  <span className="text-[11px] font-semibold text-[#545454]">POS Store Login</span>
+                  <p className={`mt-1 font-bold ${viewBranch.pos_login_enabled ? 'text-[#057A70]' : 'text-[#6B7280]'}`}>
+                    {viewBranch.pos_login_enabled ? 'Enabled' : 'Disabled'}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[#F8FAFC] p-3">
+                  <span className="text-[11px] font-semibold text-[#545454]">Last POS Login</span>
+                  <p className="mt-1 font-bold text-[#242424]">
+                    {viewBranch.pos_last_login_at ? formatDate(viewBranch.pos_last_login_at) : 'Never'}
                   </p>
                 </div>
                 <div className="rounded-xl bg-[#F8FAFC] p-3">
