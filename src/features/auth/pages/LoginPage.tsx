@@ -153,13 +153,31 @@ export const LoginPage: React.FC = () => {
 
   useEffect(() => {
     if (loginMode !== 'store') return;
+    let cancelled = false;
     setStoresLoading(true);
-    apiRequest<{ stores: Array<{ id: number; code: string; name: string; city?: string }> }>(
+    apiRequest<{ stores?: Array<{ id: number; code: string; name: string; city?: string }>; data?: { stores?: Array<{ id: number; code: string; name: string; city?: string }> } }>(
       `/auth/stores${storeSearch.trim() ? `?search=${encodeURIComponent(storeSearch.trim())}` : ''}`
     )
-      .then((res) => setStores(Array.isArray(res.stores) ? res.stores : []))
-      .catch(() => setStores([]))
-      .finally(() => setStoresLoading(false));
+      .then((res) => {
+        if (cancelled) return;
+        const list = Array.isArray(res.stores)
+          ? res.stores
+          : Array.isArray(res.data?.stores)
+          ? res.data.stores
+          : [];
+        setStores(list);
+      })
+      .catch((err: any) => {
+        if (cancelled) return;
+        setStores([]);
+        setError(mapLoginError(err?.message, err?.status, err?.requestId));
+      })
+      .finally(() => {
+        if (!cancelled) setStoresLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [loginMode, storeSearch]);
 
   if (isAuthenticated) {
