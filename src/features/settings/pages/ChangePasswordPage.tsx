@@ -108,7 +108,7 @@ export const ChangePasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-1 sm:px-0 space-y-4">
+    <div className="mx-auto w-full px-4 sm:px-0 md:w-[95%] lg:w-[90%] max-w-[1100px] space-y-4">
       <div>
         <h1 className="text-lg sm:text-xl font-extrabold text-[#242424]">Change Password</h1>
         <p className="mt-0.5 text-xs font-semibold text-[#545454] break-words">
@@ -124,18 +124,21 @@ export const ChangePasswordPage: React.FC = () => {
           <div className="min-w-0">
             <h2 className="text-sm font-extrabold text-[#242424]">Security &amp; Credentials</h2>
             <p className="text-[11px] font-medium text-[#545454]">
-              Changing your password signs out all active sessions for security.
+              Minimum 8 characters. Changing your password signs out all active sessions for security.
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6 text-xs">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 lg:p-8 text-xs">
           {error && (
-            <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 font-bold text-rose-700">
+            <div className="mb-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 font-bold text-rose-700">
               <RiErrorWarningLine className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-4 lg:col-span-7">
 
           {/* Current Password */}
           <div>
@@ -248,48 +251,54 @@ export const ChangePasswordPage: React.FC = () => {
               <p className="mt-1 text-[11px] font-bold text-rose-600">{fieldErrors.confirmPassword}</p>
             )}
           </div>
+            </div>
 
-          {/* Requirements Checklist */}
-          <div className="rounded-2xl border border-[#EBEBEB] bg-[#F9FAFB] p-3.5 sm:p-4 space-y-1.5">
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#545454]">
-              Password Requirements
-            </p>
-            <ul className="space-y-1.5">
-              {checks.map((c) => (
-                <li
-                  key={c.label}
-                  className={`flex items-center gap-1.5 text-[11px] font-semibold break-words ${
-                    c.ok ? 'text-[#057A70]' : 'text-[#6B7280]'
-                  }`}
-                >
-                  {c.ok ? (
-                    <RiCheckLine className="h-3.5 w-3.5 shrink-0 text-[#3C9F89]" />
-                  ) : (
-                    <RiCloseLine className="h-3.5 w-3.5 shrink-0 text-[#D1D5DB]" />
-                  )}
-                  <span>{c.label}</span>
-                </li>
-              ))}
-            </ul>
+          {/* Right Column: Password Requirements & Actions */}
+          <div className="space-y-4 lg:col-span-5">
+            <div className="rounded-2xl border border-[#EBEBEB] bg-[#F9FAFB] p-4 sm:p-5 space-y-2.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#545454]">
+                Password Requirements
+              </p>
+              <p className="text-[11px] text-[#6B7280]">
+                Any character combination is allowed (numbers, letters, or symbols).
+              </p>
+              <ul className="space-y-2 pt-1">
+                {checks.map((c) => (
+                  <li
+                    key={c.label}
+                    className={`flex items-center gap-2 text-xs font-semibold break-words ${
+                      c.ok ? 'text-[#057A70]' : 'text-[#6B7280]'
+                    }`}
+                  >
+                    {c.ok ? (
+                      <RiCheckLine className="h-4 w-4 shrink-0 text-[#3C9F89]" />
+                    ) : (
+                      <RiCloseLine className="h-4 w-4 shrink-0 text-[#D1D5DB]" />
+                    )}
+                    <span>{c.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => navigate(-1)}
+                className="w-full sm:w-auto rounded-xl border border-[#EBEBEB] px-5 py-2.5 font-bold text-[#545454] hover:bg-[#F8F8F8] disabled:opacity-40 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="w-full sm:w-auto rounded-xl bg-[#3C9F89] px-6 py-2.5 font-extrabold text-white shadow-sm hover:bg-[#318572] disabled:opacity-60 cursor-pointer"
+              >
+                {saving ? 'Updating...' : 'Save Changes'}
+              </button>
+            </div>
           </div>
-
-          {/* Actions */}
-          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => navigate(-1)}
-              className="w-full sm:w-auto rounded-xl border border-[#EBEBEB] px-4 py-2.5 sm:py-2 font-bold text-[#545454] hover:bg-[#F8F8F8] disabled:opacity-40 cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="w-full sm:w-auto rounded-xl bg-[#3C9F89] px-5 py-2.5 sm:py-2 font-extrabold text-white shadow-sm hover:bg-[#318572] disabled:opacity-60 cursor-pointer"
-            >
-              {saving ? 'Updating...' : 'Save Changes'}
-            </button>
           </div>
         </form>
       </div>
