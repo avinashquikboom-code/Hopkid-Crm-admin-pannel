@@ -30,9 +30,28 @@ export const posApi = {
     parseResponse(voucherCheckSchema, await http.post('/pos/validate-voucher', { code, billAmount }), '/pos/validate-voucher'),
 
   listRegisters: async () => (await http.get('/pos/sales-register', listOf(registerSchema))).items,
+  registerSummary: (id: number) =>
+    apiRequest<{
+      success: boolean;
+      register: any;
+      paymentSummary: Record<string, number>;
+      banks: Array<{ id: number; name: string; account_number?: string | null; ifsc?: string | null; current_balance?: number }>;
+      savedDraft?: {
+        denominations?: Record<string, number>;
+        counted_cash?: number;
+        physical_drawer_amount?: number;
+        bank_id?: number | null;
+        bank_transfer_amount?: number;
+        closing_note?: string | null;
+      } | null;
+    }>(`/pos/sales-register/${id}/summary`),
   openRegister: (input: { branch_id?: number; opening_cash: number; remarks?: string }) =>
     http.post('/pos/sales-register/open', input),
+  tempCloseRegister: (id: number, input: Record<string, unknown>) =>
+    http.post(`/pos/sales-register/${id}/temp-close`, input),
   closeRegister: (id: number, actual_cash: number) => http.post(`/pos/sales-register/${id}/close`, { actual_cash }),
+  closeRegisterFull: (id: number, input: Record<string, unknown>) =>
+    http.post(`/pos/sales-register/${id}/close`, input),
   cashControl: (id: number, input: { type: 'CASH_IN' | 'CASH_OUT'; amount: number; notes: string }) =>
     http.post(`/pos/sales-register/${id}/cash-control`, input),
 
@@ -75,6 +94,30 @@ export const posApi = {
   },
   getOnlineOrder: (id: number) =>
     apiRequest<{ success: boolean; order: any; history: any[] }>(`/pos/online-orders/${id}`),
+  loadOnlineOrder: (id: number) =>
+    apiRequest<{
+      success: boolean;
+      eligible: boolean;
+      order: any;
+      history: any[];
+      customer: {
+        id: number | null;
+        name: string;
+        mobile: string;
+        email?: string | null;
+        loyalty_points: number;
+        credit_balance: number;
+      };
+      paymentSummary: {
+        payment_mode: string;
+        payment_status: string;
+        is_already_paid: boolean;
+        grand_total: number;
+        paid_amount: number;
+        due_amount: number;
+        payment_txn_id?: string | null;
+      };
+    }>(`/pos/online-orders/${id}/load`),
   listOnlineOrders: (query: { branchId?: number | string | null; status?: string }) =>
     http.get('/pos/online-orders', listOf(z.any()), query),
   updateOnlineOrderStatus: (id: number, input: { status: string; reason?: string; branchId?: number }) =>

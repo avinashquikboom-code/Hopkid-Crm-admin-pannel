@@ -4,7 +4,9 @@ import { formatCurrency } from '@/shared/lib/format';
 import { useAuth } from '@/features/auth/AuthContext';
 import {
   RiCloseLine,
+  RiEditLine,
   RiRefreshLine,
+  RiSearchLine,
   RiShoppingBag3Line,
   RiStore2Line,
 } from '@/shared/components/FaIcons';
@@ -15,6 +17,7 @@ interface PosOnlineOrdersModalProps {
   onClose: () => void;
   branchId: number | string | null;
   branchName?: string;
+  onLoadOrder?: (orderId: number, orderNo: string) => Promise<void> | void;
 }
 
 const FILTER_TABS = [
@@ -35,6 +38,7 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
   onClose,
   branchId,
   branchName,
+  onLoadOrder,
 }) => {
   const { branches, user, hasPermission } = useAuth();
   const canAssignStore =
@@ -43,7 +47,15 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
 
   const [orders, setOrders] = useState<any[]>([]);
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [loadingOrderId, setLoadingOrderId] = useState<number | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<any | null>(null);
   const [rejectReason, setRejectReason] = useState('');
@@ -58,6 +70,14 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
     setTimeout(() => setToast(null), 3200);
   };
 
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
   const loadOrders = useCallback(async () => {
     if (!isOpen) return;
     setLoading(true);
@@ -65,14 +85,20 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
       const qs = new URLSearchParams();
       if (branchId) qs.set('branchId', String(branchId));
       if (statusFilter !== 'ALL') qs.set('status', statusFilter);
-      const res = await apiRequest<{ items: any[] }>(`/pos/online-orders?${qs.toString()}`);
-      setOrders(Array.isArray(res.items) ? res.items : []);
+      if (debouncedSearch) qs.set('search', debouncedSearch);
+      qs.set('page', String(page));
+      qs.set('limit', String(pageSize));
+      const res = await apiRequest<{ items: any[]; total?: number; totalPages?: number }>(`/pos/online-orders?${qs.toString()}`);
+      const list = Array.isArray(res.items) ? res.items : [];
+      setOrders(list);
+      setTotal(typeof res.total === 'number' ? res.total : list.length);
+      setTotalPages(typeof res.totalPages === 'number' ? Math.max(1, res.totalPages) : 1);
     } catch (err: any) {
       showToast(err?.message || 'Failed to load store online orders.');
     } finally {
       setLoading(false);
     }
-  }, [isOpen, branchId, statusFilter, canAssignStore]);
+  }, [isOpen, branchId, statusFilter, debouncedSearch, page, pageSize]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -80,6 +106,21 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
     const timer = setInterval(loadOrders, 15000);
     return () => clearInterval(timer);
   }, [isOpen, loadOrders]);
+
+  const handlePencilLoad = async (ord: any) => {
+    if (!onLoadOrder || loadingOrderId !== null) return;
+    setLoadError(null);
+    setLoadingOrderId(ord.id);
+    try {
+      await onLoadOrder(ord.id, ord.order_no);
+    } catch (err: any) {
+      const msg = err?.message || `Failed to load order ${ord.order_no} into POS.`;
+      setLoadError(msg);
+      showToast(msg);
+    } finally {
+      setLoadingOrderId(null);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -168,22 +209,53 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
           </div>
         </div>
 
-        <div className="flex gap-1.5 overflow-x-auto border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-2 shrink-0">
-          {visibleTabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              onClick={() => setStatusFilter(t.key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer ${
-                statusFilter === t.key ? 'bg-[#3C9F89] text-white' : 'bg-white border border-[#E5E7EB] text-[#4B5563]'
-              }`}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-[#F9FAFB] px-5 py-2 shrink-0">
+          <div className="flex gap-1.5 overflow-x-auto">
+            {visibleTabs.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => { setStatusFilter(t.key); setPage(1); }}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold whitespace-nowrap cursor-pointer ${
+                  statusFilter === t.key ? 'bg-[#3C9F89] text-white' : 'bg-white border border-[#E5E7EB] text-[#4B5563]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <RiSearchLine className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search order, customer, mobile..."
+                className="w-52 rounded-lg border border-[#E5E7EB] bg-white py-1.5 pl-8 pr-2.5 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+              />
+            </div>
+            <select
+              value={pageSize}
+              onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
+              className="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-xs font-bold"
+              title="Rows per page"
             >
-              {t.label}
-            </button>
-          ))}
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
         </div>
 
-        <div className="flex-1 overflow-auto p-4 space-y-2.5 text-xs">
+        <div className="flex-1 overflow-auto text-xs">
+          {loadError && (
+            <div className="mx-4 mt-3 flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700">
+              <span>{loadError}</span>
+              <button type="button" onClick={() => setLoadError(null)} className="rounded p-0.5 hover:bg-rose-100 cursor-pointer">
+                <RiCloseLine className="h-4 w-4" />
+              </button>
+            </div>
+          )}
           {orders.length === 0 ? (
             <div className="py-16 text-center text-[#6B7280]">
               <RiShoppingBag3Line className="mx-auto h-10 w-10 text-[#D1D5DB] mb-2" />
@@ -199,58 +271,128 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
               </p>
             </div>
           ) : (
-            orders.map((ord) => (
-              <div key={ord.id} className="rounded-xl border border-[#E5E7EB] bg-white p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-extrabold text-[#057A70] text-sm">{ord.order_no}</span>
-                    <span className="rounded-full bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-bold text-[#057A70]">{ord.order_status.replace(/_/g, ' ')}</span>
-                    <span className="rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[10px] font-bold">{ord.payment_mode} · {ord.payment_status}</span>
-                  </div>
-                  <p className="font-semibold text-[#1F2937]">{ord.customer_name} · {ord.customer_mobile || '—'}</p>
-                  <p className="text-[#6B7280]">
-                    {(ord.items || []).map((i: any) => `${i.product_name} × ${i.qty}`).join(', ')} · <strong className="text-[#1F2937]">{formatCurrency(ord.grand_total)}</strong>
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                  {ord.order_status === 'PENDING_STORE_ASSIGNMENT' && canAssignStore && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAssignTarget(ord);
-                        setAssignBranchId(branchId ? String(branchId) : String(branches[0]?.id || ''));
-                      }}
-                      className="rounded-lg bg-[#3C9F89] px-3 py-1.5 font-bold text-white cursor-pointer hover:bg-[#318572]"
-                    >
-                      Assign to Store
-                    </button>
-                  )}
-                  {ord.order_status === 'ASSIGNED_TO_STORE' && (
-                    <>
-                      <button type="button" onClick={() => updateStatus(ord.id, 'ACCEPTED_BY_STORE')} className="rounded-lg bg-[#3C9F89] px-3 py-1.5 font-bold text-white cursor-pointer">Accept</button>
-                      <button type="button" onClick={() => setRejectTarget(ord)} className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 font-bold text-rose-700 cursor-pointer">Reject</button>
-                    </>
-                  )}
-                  {ord.order_status === 'ACCEPTED_BY_STORE' && (
-                    <button type="button" onClick={() => updateStatus(ord.id, 'PREPARING')} className="rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white cursor-pointer">Start Preparing</button>
-                  )}
-                  {ord.order_status === 'PREPARING' && (
-                    <button type="button" onClick={() => updateStatus(ord.id, 'PACKED')} className="rounded-lg bg-purple-600 px-3 py-1.5 font-bold text-white cursor-pointer">Mark Packed</button>
-                  )}
-                  {ord.order_status === 'PACKED' && (
-                    <button type="button" onClick={() => updateStatus(ord.id, 'READY_FOR_DISPATCH')} className="rounded-lg bg-cyan-600 px-3 py-1.5 font-bold text-white cursor-pointer">Ready for Dispatch</button>
-                  )}
-                  {ord.order_status === 'READY_FOR_DISPATCH' && (
-                    <button type="button" onClick={() => setHandoverTarget(ord)} className="rounded-lg bg-blue-600 px-3 py-1.5 font-bold text-white cursor-pointer">Hand Over</button>
-                  )}
-                  {ord.order_status === 'DELIVERED' && (
-                    <button type="button" onClick={() => updateStatus(ord.id, 'COMPLETED')} className="rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white cursor-pointer">Mark Completed</button>
-                  )}
-                </div>
-              </div>
-            ))
+            <table className="w-full text-left text-xs">
+              <thead className="sticky top-0 border-b border-[#E5E7EB] bg-[#F8F8F8]">
+                <tr>
+                  <th className="px-4 py-2.5 font-extrabold">Order No</th>
+                  <th className="px-4 py-2.5 font-extrabold">Date</th>
+                  <th className="px-4 py-2.5 font-extrabold">Customer</th>
+                  <th className="px-4 py-2.5 font-extrabold">Mobile</th>
+                  <th className="px-4 py-2.5 font-extrabold">Total</th>
+                  <th className="px-4 py-2.5 font-extrabold">Payment</th>
+                  <th className="px-4 py-2.5 font-extrabold">Status</th>
+                  <th className="px-4 py-2.5 text-right font-extrabold">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EBEBEB]">
+                {orders.map((ord) => {
+                  const canLoad = onLoadOrder && ord.order_status !== 'CANCELLED' && ord.order_status !== 'REJECTED';
+                  const ordDate = ord.createdAt ? new Date(ord.createdAt).toISOString().slice(0, 10) : '—';
+                  return (
+                    <tr key={ord.id} className="hover:bg-[#F9FAFB]">
+                      <td className="px-4 py-2.5">
+                        <div className="font-extrabold text-[#057A70]">{ord.order_no}</div>
+                        <div className="text-[10px] text-[#6B7280]">{String(ord.source_channel || 'WEBSITE').replace(/_/g, ' ')}</div>
+                      </td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">{ordDate}</td>
+                      <td className="px-4 py-2.5 font-bold text-[#1F2937]">{ord.customer_name}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">{ord.customer_mobile || '—'}</td>
+                      <td className="px-4 py-2.5 font-extrabold whitespace-nowrap">{formatCurrency(ord.grand_total)}</td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <span className="rounded-full border border-[#E5E7EB] px-2 py-0.5 text-[10px] font-bold">
+                          {ord.payment_mode} · {ord.payment_status}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 whitespace-nowrap">
+                        <span className="rounded-full bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-bold text-[#057A70]">
+                          {String(ord.order_status || '').replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                          {canLoad && (
+                            <button
+                              type="button"
+                              disabled={loadingOrderId !== null}
+                              onClick={() => handlePencilLoad(ord)}
+                              className="inline-flex items-center justify-center rounded-lg border border-[#3C9F89]/40 bg-[#EBF7F4] p-1.5 text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white disabled:opacity-50 cursor-pointer"
+                              title="Load Order into POS"
+                              aria-label={`Load Order ${ord.order_no} into POS`}
+                            >
+                              {loadingOrderId === ord.id ? (
+                                <RiRefreshLine className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <RiEditLine className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          )}
+                          {ord.order_status === 'PENDING_STORE_ASSIGNMENT' && canAssignStore && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAssignTarget(ord);
+                                setAssignBranchId(branchId ? String(branchId) : String(branches[0]?.id || ''));
+                              }}
+                              className="rounded-lg bg-[#3C9F89] px-2.5 py-1 font-bold text-white cursor-pointer hover:bg-[#318572]"
+                            >
+                              Assign
+                            </button>
+                          )}
+                          {ord.order_status === 'ASSIGNED_TO_STORE' && (
+                            <>
+                              <button type="button" onClick={() => updateStatus(ord.id, 'ACCEPTED_BY_STORE')} className="rounded-lg bg-[#3C9F89] px-2.5 py-1 font-bold text-white cursor-pointer">Accept</button>
+                              <button type="button" onClick={() => setRejectTarget(ord)} className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 font-bold text-rose-700 cursor-pointer">Reject</button>
+                            </>
+                          )}
+                          {ord.order_status === 'ACCEPTED_BY_STORE' && (
+                            <button type="button" onClick={() => updateStatus(ord.id, 'PREPARING')} className="rounded-lg bg-indigo-600 px-2.5 py-1 font-bold text-white cursor-pointer">Preparing</button>
+                          )}
+                          {ord.order_status === 'PREPARING' && (
+                            <button type="button" onClick={() => updateStatus(ord.id, 'PACKED')} className="rounded-lg bg-purple-600 px-2.5 py-1 font-bold text-white cursor-pointer">Packed</button>
+                          )}
+                          {ord.order_status === 'PACKED' && (
+                            <button type="button" onClick={() => updateStatus(ord.id, 'READY_FOR_DISPATCH')} className="rounded-lg bg-cyan-600 px-2.5 py-1 font-bold text-white cursor-pointer">Ready</button>
+                          )}
+                          {ord.order_status === 'READY_FOR_DISPATCH' && (
+                            <button type="button" onClick={() => setHandoverTarget(ord)} className="rounded-lg bg-blue-600 px-2.5 py-1 font-bold text-white cursor-pointer">Hand Over</button>
+                          )}
+                          {ord.order_status === 'DELIVERED' && (
+                            <button type="button" onClick={() => updateStatus(ord.id, 'COMPLETED')} className="rounded-lg bg-emerald-600 px-2.5 py-1 font-bold text-white cursor-pointer">Complete</button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
+        </div>
+
+        {/* Pagination Footer */}
+        <div className="flex items-center justify-between border-t border-[#E5E7EB] bg-[#F9FAFB] px-5 py-2.5 text-xs shrink-0">
+          <span className="font-semibold text-[#6B7280]">
+            Showing {orders.length} of {total} orders
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 font-bold disabled:opacity-40 cursor-pointer"
+            >
+              Prev
+            </button>
+            <span className="font-bold text-[#1F2937]">Page {page} / {totalPages}</span>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 font-bold disabled:opacity-40 cursor-pointer"
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
 
