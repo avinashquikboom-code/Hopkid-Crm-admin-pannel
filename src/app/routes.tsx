@@ -1,0 +1,150 @@
+import { lazy, type ComponentType, type ReactElement } from 'react';
+
+/** `lazy` for modules that use named exports, so each feature becomes its own chunk. */
+function page<M extends Record<string, any>, K extends keyof M & string>(load: () => Promise<M>, name: K) {
+  return lazy(async () => ({ default: (await load())[name] as ComponentType<any> }));
+}
+
+const masterLists = () => import('@/features/masters/pages/MasterListPages');
+const TaxGroupsPage = page(masterLists, 'TaxGroupsPage');
+const CouponsPage = page(masterLists, 'CouponsPage');
+const LoyaltyRulesPage = page(masterLists, 'LoyaltyRulesPage');
+const ExpenseTypesPage = page(masterLists, 'ExpenseTypesPage');
+const AdditionalChargesPage = page(masterLists, 'AdditionalChargesPage');
+const BanksPage = page(masterLists, 'BanksPage');
+const BranchesPage = page(() => import('@/features/masters/pages/BranchesPage'), 'BranchesPage');
+const EmployeesPage = page(() => import('@/features/masters/pages/EmployeesPage'), 'EmployeesPage');
+
+const lookups = () => import('@/features/inventory/pages/InventoryLookupPages');
+const BrandsPage = page(lookups, 'BrandsPage');
+const DepartmentsPage = page(lookups, 'DepartmentsPage');
+const ColorsPage = page(lookups, 'ColorsPage');
+const SizesPage = page(lookups, 'SizesPage');
+const SizeGroupsPage = page(lookups, 'SizeGroupsPage');
+const CategoriesPage = page(lookups, 'CategoriesPage');
+const SubCategoriesPage = page(lookups, 'SubCategoriesPage');
+const NotFoundRegisterPage = page(lookups, 'NotFoundRegisterPage');
+const ProductsPage = page(() => import('@/features/inventory/pages/ProductsPage'), 'ProductsPage');
+const StockVerificationPage = page(() => import('@/features/inventory/pages/StockVerificationPage'), 'StockVerificationPage');
+const BarcodeUtilityPage = page(() => import('@/features/inventory/pages/BarcodeUtilityPage'), 'BarcodeUtilityPage');
+const ManageVariantOpsPage = page(() => import('@/features/inventory/pages/ManageVariantOpsPage'), 'ManageVariantOpsPage');
+
+const DashboardPage = page(() => import('@/features/dashboard/pages/DashboardPage'), 'DashboardPage');
+const CustomersPage = page(() => import('@/features/contacts/pages/CustomersPage'), 'CustomersPage');
+const SuppliersPage = page(() => import('@/features/contacts/pages/SuppliersPage'), 'SuppliersPage');
+const PurchaseListPage = page(() => import('@/features/purchase/pages/PurchaseListPage'), 'PurchaseListPage');
+const PurchaseReturnListPage = page(() => import('@/features/purchase/pages/PurchaseReturnListPage'), 'PurchaseReturnListPage');
+const StockTransferListPage = page(() => import('@/features/stock-transfer/pages/StockTransferListPage'), 'StockTransferListPage');
+const StockRequestsPage = page(() => import('@/features/stock-transfer/pages/StockRequestsPage'), 'StockRequestsPage');
+const SalesRegisterPage = page(() => import('@/features/pos/pages/SalesRegisterPage'), 'SalesRegisterPage');
+const SalesExchangesPage = page(() => import('@/features/pos/pages/SalesExchangesPage'), 'SalesExchangesPage');
+const SalesInvoicesPage = page(() => import('@/features/sales/pages/SalesInvoicesPage'), 'SalesInvoicesPage');
+const PaymentTransactionsPage = page(() => import('@/features/payments/pages/PaymentTransactionsPage'), 'PaymentTransactionsPage');
+const ExpensesPage = page(() => import('@/features/payments/pages/ExpensesPage'), 'ExpensesPage');
+const ReportsPage = page(() => import('@/features/reports/pages/ReportsPage'), 'ReportsPage');
+const VariantStockLevelsPage = page(() => import('@/features/crm/pages/VariantStockLevelsPage'), 'VariantStockLevelsPage');
+const CrmDiscountsPage = page(() => import('@/features/crm/pages/CrmDiscountsPage'), 'CrmDiscountsPage');
+const VouchersPage = page(() => import('@/features/gift-cards/pages/VouchersPage'), 'VouchersPage');
+const VoucherStylesPage = page(() => import('@/features/gift-cards/pages/VoucherStylesPage'), 'VoucherStylesPage');
+const UserCreationPage = page(() => import('@/features/users/pages/UserCreationPage'), 'UserCreationPage');
+const UserRightsPage = page(() => import('@/features/users/pages/UserRightsPage'), 'UserRightsPage');
+const SettingsConfigPage = page(() => import('@/features/settings/pages/SettingsConfigPage'), 'SettingsConfigPage');
+const WebhooksPage = page(() => import('@/features/settings/pages/WebhooksPage'), 'WebhooksPage');
+const ActivityLogsPage = page(() => import('@/features/settings/pages/ActivityLogsPage'), 'ActivityLogsPage');
+const OnlineOrdersPage = page(() => import('@/features/online-orders/pages/OnlineOrdersPage'), 'OnlineOrdersPage');
+
+export const PosPage = page(() => import('@/features/pos/pages/PosPage'), 'PosPage');
+
+export interface AppRoute {
+  path: string;
+  element: ReactElement;
+}
+
+/** Routes rendered inside the sidebar shell. Paths are matched without regard to case. */
+export const SHELL_ROUTES: AppRoute[] = [
+  { path: '/', element: <DashboardPage /> },
+  { path: '/Dashboard/Index', element: <DashboardPage /> },
+
+  // Masters
+  { path: '/masters/branches', element: <BranchesPage /> },
+  { path: '/masters/employees', element: <EmployeesPage /> },
+  { path: '/masters/tax-groups', element: <TaxGroupsPage /> },
+  { path: '/masters/coupons', element: <CouponsPage /> },
+  { path: '/masters/loyalty-rules', element: <LoyaltyRulesPage /> },
+  { path: '/masters/expense-types', element: <ExpenseTypesPage /> },
+  { path: '/masters/additional-charges', element: <AdditionalChargesPage /> },
+  { path: '/masters/banks', element: <BanksPage /> },
+
+  // Inventory
+  { path: '/inventory/brands', element: <BrandsPage /> },
+  { path: '/inventory/departments', element: <DepartmentsPage /> },
+  { path: '/inventory/colors', element: <ColorsPage /> },
+  { path: '/inventory/sizes', element: <SizesPage /> },
+  { path: '/inventory/size-groups', element: <SizeGroupsPage /> },
+  { path: '/inventory/categories', element: <CategoriesPage /> },
+  { path: '/inventory/sub-categories', element: <SubCategoriesPage /> },
+  { path: '/inventory/products', element: <ProductsPage /> },
+  { path: '/inventory/stock-verification', element: <StockVerificationPage /> },
+  { path: '/inventory/not-found-register', element: <NotFoundRegisterPage /> },
+
+  // Contacts
+  { path: '/contacts/suppliers', element: <SuppliersPage /> },
+  { path: '/contacts/customers', element: <CustomersPage /> },
+
+  // Purchase
+  { path: '/purchase/list', element: <PurchaseListPage /> },
+  { path: '/purchase/returns', element: <PurchaseReturnListPage /> },
+
+  // Stock transfer
+  { path: '/stock-transfer/list', element: <StockTransferListPage /> },
+  { path: '/stock-transfer/requests', element: <StockRequestsPage /> },
+  { path: '/stock-transfer/approvals', element: <StockRequestsPage approvalMode /> },
+
+  // POS and sales
+  { path: '/pos/orders', element: <SalesInvoicesPage title="POS Order List" /> },
+  { path: '/pos/sales-register', element: <SalesRegisterPage /> },
+  { path: '/pos/exchanges', element: <SalesExchangesPage /> },
+  { path: '/sales/invoices', element: <SalesInvoicesPage title="Sales Invoices" /> },
+
+  // Payments
+  { path: '/payments/add-money', element: <PaymentTransactionsPage txnType="ADD_MONEY" title="Add Money" subtitle="Record bank or cash deposits" /> },
+  { path: '/payments/take-money-out', element: <PaymentTransactionsPage txnType="TAKE_MONEY_OUT" title="Take Money Out" subtitle="Record vendor payouts and withdrawals" /> },
+  { path: '/payments/advance-payment', element: <PaymentTransactionsPage txnType="ADVANCE_PAYMENT" title="Advance Payment" subtitle="Record customer or supplier advances" /> },
+  { path: '/payments/payment-received', element: <PaymentTransactionsPage txnType="PAYMENT_RECEIVED" title="Payment Received" subtitle="Track customer collections and dues" /> },
+  { path: '/payments/opening-balance', element: <PaymentTransactionsPage txnType="OPENING_BALANCE" title="Opening Balance" subtitle="Manage cash & bank opening balances" /> },
+  { path: '/payments/expenses', element: <ExpensesPage /> },
+
+  // Reports, CRM, gift cards, utilities
+  { path: '/reports', element: <ReportsPage /> },
+  { path: '/crm/variant-stock', element: <VariantStockLevelsPage /> },
+  { path: '/crm/discounts', element: <CrmDiscountsPage /> },
+  { path: '/gift-cards/vouchers', element: <VouchersPage /> },
+  { path: '/gift-cards/styles', element: <VoucherStylesPage /> },
+  { path: '/utilities/barcode', element: <BarcodeUtilityPage /> },
+
+  // Users
+  { path: '/users/rights', element: <UserRightsPage /> },
+  { path: '/users/create', element: <UserCreationPage /> },
+
+  // Settings
+  { path: '/settings/whatsapp', element: <SettingsConfigPage settingKey="whatsapp_config" category="whatsapp" title="WhatsApp Configuration" subtitle="Configure Meta WhatsApp Business API & automated invoice alerts" /> },
+  { path: '/settings/integration', element: <SettingsConfigPage settingKey="integrations" category="integration" title="Integrations" subtitle="Manage HK E-Commerce, HRM Commission, and Barcode sync" /> },
+  { path: '/settings/email', element: <SettingsConfigPage settingKey="email_config" category="email" title="Email Configuration" subtitle="Configure SMTP server and sender settings" /> },
+  { path: '/settings/scheduler', element: <SettingsConfigPage settingKey="report_scheduler" category="scheduler" title="Report Scheduler" subtitle="Automate daily sales summary emails" /> },
+  { path: '/settings/pos', element: <SettingsConfigPage settingKey="pos_settings" category="pos" title="POS Settings" subtitle="Configure negative stock rules, auto-print, round-off & loyalty" /> },
+  { path: '/settings/webhooks', element: <WebhooksPage /> },
+  { path: '/settings/activity-logs', element: <ActivityLogsPage /> },
+  { path: '/activity-logs', element: <ActivityLogsPage /> },
+  { path: '/Webhook/WebhookAdd', element: <WebhooksPage /> },
+
+  // Online orders
+  { path: '/ecommerce/orders', element: <OnlineOrdersPage /> },
+  { path: '/orders/online', element: <OnlineOrdersPage /> },
+  { path: '/ecommerce/live-products', element: <ProductsPage /> },
+
+  // Manage
+  { path: '/manage/manual-barcode', element: <ManageVariantOpsPage mode="barcode" title="Manual Barcode Entry" subtitle="Assign or update variant barcodes" /> },
+  { path: '/manage/manual-product', element: <ProductsPage /> },
+  { path: '/manage/mrp-change', element: <ManageVariantOpsPage mode="mrp" title="MRP & Price Change" subtitle="Update variant MRP and selling prices" /> },
+  { path: '/manage/barcode-commission', element: <ManageVariantOpsPage mode="commission" title="Barcode Commission" subtitle="Configure product commission percentages" /> },
+];
