@@ -11,6 +11,11 @@ export const contactsApi = {
     const { items } = await http.get('/contacts/customers', listOf(customerSchema), { search: mobile });
     return items.find((c) => digits(c.mobile) === digits(mobile)) ?? null;
   },
+  searchCustomers: async (search: string, limit = 10) => {
+    const qs = new URLSearchParams({ search: search.trim(), limit: String(limit) });
+    const res = await apiRequest<{ items?: any[] }>(`/contacts/customers?${qs.toString()}`);
+    return Array.isArray(res?.items) ? res.items : [];
+  },
   /** Exact lookup via canonical backend endpoint. Returns found/not-found; throws on network/server errors. */
   lookupCustomerByMobile: async (mobile: string): Promise<{ found: true; customer: any } | { found: false }> => {
     const clean = digits(mobile).slice(-10);
