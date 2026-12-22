@@ -25,6 +25,7 @@ export interface ThermalInvoiceData {
     roundOff?: number;
     refNo?: string;
     customerMobile?: string;
+    customerGstin?: string;
     splitPayment?: { cash?: number; upi?: number; card?: number } | null;
   };
   isReprint?: boolean;
@@ -272,6 +273,9 @@ export const ThermalReceiptModal: React.FC<ThermalReceiptModalProps> = ({ data, 
                 <span>Customer: {invoice.customer_name || 'Walk-in Customer'}</span>
               </div>
               {adjustments?.customerMobile && <p>Mobile: {adjustments.customerMobile}</p>}
+              {(invoice.customer_gstin || adjustments?.customerGstin) && (
+                <p>GSTIN: {invoice.customer_gstin || adjustments?.customerGstin}</p>
+              )}
               {invoice.salesman_name && <p>Salesman: {invoice.salesman_name}</p>}
               {adjustments?.refNo && <p>Ref / Txn: {adjustments.refNo}</p>}
             </div>
