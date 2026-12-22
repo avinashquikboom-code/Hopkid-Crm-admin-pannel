@@ -607,14 +607,17 @@ export const PosPage: React.FC = () => {
         }
         setSubmitting(true);
         try {
+          const idempotencyKey = `pos-onl-${loadedOnlineOrder.id}-${Math.round(loadedOnlineOrder.due_amount * 100)}`;
           const res = await posApi.collectOnlineOrderPayment(loadedOnlineOrder.id, {
             payment_mode: 'ONLINE',
             amount: loadedOnlineOrder.due_amount,
             branchId: activeBranchId || undefined,
+            idempotencyKey,
           });
           setLoadedOnlineOrder({ ...loadedOnlineOrder, ...res.paymentSummary });
+          setOrderListRefresh((n) => n + 1);
           showToast(
-            `Recorded Online Payment of ${formatCurrency(loadedOnlineOrder.due_amount)} for ${loadedOnlineOrder.order_no}.`
+            `Payment ${res.paymentSummary.payment_status}: ${formatCurrency(loadedOnlineOrder.due_amount)} for ${loadedOnlineOrder.order_no}.`
           );
           loadContext();
         } catch (err: any) {
