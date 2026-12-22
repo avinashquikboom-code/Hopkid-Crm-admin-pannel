@@ -457,7 +457,19 @@ export const PosPage: React.FC = () => {
   };
 
   const isOnlineOrderMode = Boolean(loadedOnlineOrder);
+  const isOnlineFullyPaid = Boolean(
+    loadedOnlineOrder && (loadedOnlineOrder.is_already_paid || loadedOnlineOrder.due_amount <= 0)
+  );
+  const canCollectOnlinePayment = Boolean(isOnlineOrderMode && !isOnlineFullyPaid && loadedOnlineOrder!.due_amount > 0);
+  const ONLINE_EDIT_TOOLTIP = 'Protected Ecommerce order data cannot be modified in POS.';
+  const ONLINE_PAID_TOOLTIP = 'This online order is already fully paid.';
   const ONLINE_DISABLED_TOOLTIP = 'Payment and discounts are managed through the original E-commerce order.';
+  const paymentButtonsDisabled = isOnlineOrderMode && !canCollectOnlinePayment;
+  const paymentButtonTooltip = isOnlineOrderMode
+    ? isOnlineFullyPaid
+      ? ONLINE_PAID_TOOLTIP
+      : `Collect due balance (${formatCurrency(loadedOnlineOrder!.due_amount)})`
+    : undefined;
 
   const resetBill = () => {
     setBillItems([]);
@@ -585,7 +597,35 @@ export const PosPage: React.FC = () => {
     }
     if (submitting) return;
     if (isOnlineOrderMode) {
-      showToast(ONLINE_DISABLED_TOOLTIP, 'error');
+      if (options?.hold || mode === 'PAY_LATER' || mode === 'ONLINE' || mode === 'MULTIPLE') {
+        showToast(ONLINE_DISABLED_TOOLTIP, 'error');
+        return;
+      }
+      if (!canCollectOnlinePayment || !loadedOnlineOrder) {
+        showToast(ONLINE_PAID_TOOLTIP, 'error');
+        return;
+      }
+      if (!['CASH', 'UPI', 'CARD'].includes(mode)) {
+        showToast('Select Cash, UPI, or Card to collect online order payment.', 'error');
+        return;
+      }
+      setSubmitting(true);
+      try {
+        const res = await posApi.collectOnlineOrderPayment(loadedOnlineOrder.id, {
+          payment_mode: mode as 'CASH' | 'UPI' | 'CARD',
+          amount: loadedOnlineOrder.due_amount,
+          branchId: activeBranchId || undefined,
+        });
+        setLoadedOnlineOrder({ ...loadedOnlineOrder, ...res.paymentSummary });
+        showToast(
+          `Collected ${formatCurrency(loadedOnlineOrder.due_amount)} via ${mode} for ${loadedOnlineOrder.order_no}.`
+        );
+        loadContext();
+      } catch (err: any) {
+        showToast(err?.message || 'Failed to collect online order payment.', 'error');
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
     if (!options?.hold && !activeRegister) {
@@ -657,9 +697,14 @@ export const PosPage: React.FC = () => {
   // Keyboard shortcuts (F3-F12)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isOnlineOrderMode && ['F3', 'F4', 'F5', 'F6', 'F8', 'F9', 'F10', 'F11', 'F12'].includes(e.key)) {
+      if (isOnlineOrderMode && ['F6', 'F11', 'F12'].includes(e.key)) {
         e.preventDefault();
         showToast(ONLINE_DISABLED_TOOLTIP, 'error');
+        return;
+      }
+      if (isOnlineOrderMode && !canCollectOnlinePayment && ['F3', 'F4', 'F5', 'F8', 'F9', 'F10'].includes(e.key)) {
+        e.preventDefault();
+        showToast(ONLINE_PAID_TOOLTIP, 'error');
         return;
       }
       if (e.key === 'F3') { e.preventDefault(); performCheckout('CARD'); }
@@ -848,15 +893,19 @@ export const PosPage: React.FC = () => {
           <div className="flex rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-0.5 text-[11px] font-bold">
             <button
               type="button"
-              onClick={() => setOrderType('WALK_IN')}
-              className={`rounded-lg px-3 py-1 transition-all cursor-pointer ${orderType === 'WALK_IN' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
+              disabled={isOnlineOrderMode}
+              title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : undefined}
+              onClick={() => !isOnlineOrderMode && setOrderType('WALK_IN')}
+              className={`rounded-lg px-3 py-1 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${orderType === 'WALK_IN' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
             >
               Walk In
             </button>
             <button
               type="button"
-              onClick={() => setOrderType('ONLINE')}
-              className={`rounded-lg px-3 py-1 transition-all cursor-pointer ${orderType === 'ONLINE' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
+              disabled={isOnlineOrderMode}
+              title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : undefined}
+              onClick={() => !isOnlineOrderMode && setOrderType('ONLINE')}
+              className={`rounded-lg px-3 py-1 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${orderType === 'ONLINE' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
             >
               Online
             </button>
@@ -880,10 +929,12 @@ export const PosPage: React.FC = () => {
 
           <input
             type="text"
+            disabled={isOnlineOrderMode}
+            title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : undefined}
             value={refNo}
             onChange={(e) => setRefNo(e.target.value)}
             placeholder="Ref No..."
-            className="w-28 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs font-semibold text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
+            className="w-28 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs font-semibold text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-55 disabled:cursor-not-allowed"
           />
         </div>
 
@@ -1048,10 +1099,12 @@ export const PosPage: React.FC = () => {
               <input
                 ref={barcodeInputRef}
                 value={barcodeQuery}
+                disabled={isOnlineOrderMode}
+                title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : undefined}
                 onChange={(e) => setBarcodeQuery(e.target.value)}
                 placeholder="Scan Barcode (Enter)..."
                 autoFocus
-                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-bold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-bold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15 disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </form>
 
@@ -1059,9 +1112,11 @@ export const PosPage: React.FC = () => {
               <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
               <input
                 value={productQuery}
+                disabled={isOnlineOrderMode}
+                title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : undefined}
                 onChange={(e) => setProductQuery(e.target.value)}
                 placeholder="Search Product Name / SKU..."
-                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {productResults.length > 0 && (
                 <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl z-30">
@@ -1090,14 +1145,16 @@ export const PosPage: React.FC = () => {
             <div className="sm:col-span-2 relative">
               <input
                 value={customerMobile}
+                disabled={isOnlineOrderMode}
+                title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : undefined}
                 onChange={(e) => {
                   setCustomerMobile(e.target.value);
                   setCustomerLookupError(null);
                 }}
-                onBlur={() => lookupCustomer(customerMobile)}
-                onKeyDown={(e) => e.key === 'Enter' && lookupCustomer(customerMobile, true)}
+                onBlur={() => !isOnlineOrderMode && lookupCustomer(customerMobile)}
+                onKeyDown={(e) => e.key === 'Enter' && !isOnlineOrderMode && lookupCustomer(customerMobile, true)}
                 placeholder="Customer Mobile..."
-                className={`w-full rounded-xl border bg-[#F9FAFB] px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:bg-white focus:outline-none focus:ring-2 ${
+                className={`w-full rounded-xl border bg-[#F9FAFB] px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:bg-white focus:outline-none focus:ring-2 disabled:opacity-55 disabled:cursor-not-allowed ${
                   customer?.mobile
                     ? 'border-[#3C9F89] focus:border-[#3C9F89] focus:ring-[#3C9F89]/15'
                     : customerLookupError
@@ -1169,21 +1226,27 @@ export const PosPage: React.FC = () => {
                             <div className="mt-1 flex items-center gap-1.5">
                               <button
                                 type="button"
+                                disabled={isOnlineOrderMode}
+                                title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : undefined}
                                 onClick={() =>
+                                  !isOnlineOrderMode &&
                                   setBillItems((prev) =>
                                     prev.map((x, i) =>
                                       i === idx ? { ...x, qty: Math.max(1, x.qty - 1) } : x
                                     )
                                   )
                                 }
-                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer"
+                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                               >
                                 <RiSubtractLine className="h-3.5 w-3.5" />
                               </button>
                               <span className="font-extrabold tabular-nums px-1">{item.qty}</span>
                               <button
                                 type="button"
+                                disabled={isOnlineOrderMode}
+                                title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : undefined}
                                 onClick={() =>
+                                  !isOnlineOrderMode &&
                                   setBillItems((prev) =>
                                     prev.map((x, i) =>
                                       i === idx && x.qty + 1 <= x.stock_qty
@@ -1192,7 +1255,7 @@ export const PosPage: React.FC = () => {
                                     )
                                   )
                                 }
-                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer"
+                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                               >
                                 <RiAddLine className="h-3.5 w-3.5" />
                               </button>
@@ -1261,8 +1324,10 @@ export const PosPage: React.FC = () => {
                           <td className="px-3 py-2.5 text-center">
                             <button
                               type="button"
-                              onClick={() => setBillItems((prev) => prev.filter((_, i) => i !== idx))}
-                              className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer"
+                              disabled={isOnlineOrderMode}
+                              title={isOnlineOrderMode ? ONLINE_EDIT_TOOLTIP : 'Remove item'}
+                              onClick={() => !isOnlineOrderMode && setBillItems((prev) => prev.filter((_, i) => i !== idx))}
+                              className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               <RiDeleteBinLine className="h-4 w-4" />
                             </button>
@@ -1299,16 +1364,16 @@ export const PosPage: React.FC = () => {
               <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && setActiveModal('REDEEM_CREDIT')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Redeem Credit</button>
               <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('ONLINE')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Online Payment</button>
               <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('HOLD', { hold: true })} className="rounded-xl bg-[#FABF14] py-2 px-2 text-[11px] font-extrabold text-[#1F2937] shadow-2xs transition-all hover:brightness-95 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Hold (F6)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('UPI')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">UPI (F5)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('CASH')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Cash (F4)</button>
+              <button type="button" disabled={paymentButtonsDisabled} title={paymentButtonTooltip} onClick={() => !paymentButtonsDisabled && performCheckout('UPI')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">UPI (F5)</button>
+              <button type="button" disabled={paymentButtonsDisabled} title={paymentButtonTooltip} onClick={() => !paymentButtonsDisabled && performCheckout('CASH')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Cash (F4)</button>
             </div>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-6">
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('CARD')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Card (F3)</button>
+              <button type="button" disabled={paymentButtonsDisabled} title={paymentButtonTooltip} onClick={() => !paymentButtonsDisabled && performCheckout('CARD')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Card (F3)</button>
               <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && setActiveModal('VOUCHER')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Apply Voucher</button>
               <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => { if (!isOnlineOrderMode) { setSplitCash(finalTotal); setSplitUpi(0); setSplitCard(0); setActiveModal('MULTIPLE_PAYMENT'); } }} className="rounded-xl bg-[#A7144C] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Multiple (F12)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('UPI', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">UPI & Print (F10)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('CARD', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Card & Print (F9)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('CASH', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Cash & Print (F8)</button>
+              <button type="button" disabled={paymentButtonsDisabled} title={paymentButtonTooltip} onClick={() => !paymentButtonsDisabled && performCheckout('UPI', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">UPI & Print (F10)</button>
+              <button type="button" disabled={paymentButtonsDisabled} title={paymentButtonTooltip} onClick={() => !paymentButtonsDisabled && performCheckout('CARD', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Card & Print (F9)</button>
+              <button type="button" disabled={paymentButtonsDisabled} title={paymentButtonTooltip} onClick={() => !paymentButtonsDisabled && performCheckout('CASH', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Cash & Print (F8)</button>
             </div>
           </div>
         </div>
