@@ -6,6 +6,7 @@ import {
   RiEyeLine,
   RiSearchLine,
 } from '@/shared/components/FaIcons';
+import { RiFileExcel2Line } from '@remixicon/react';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/shared/context/ToastContext';
 import { z } from 'zod';
@@ -176,16 +177,46 @@ export const CrudModulePage: React.FC<CrudModulePageProps> = ({
           <h1 className="text-xl font-extrabold text-[#242424]">{title}</h1>
           <p className="text-xs font-semibold text-[#545454]">{subtitle}</p>
         </div>
-        {canCreate && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={openCreate}
-            className="flex items-center gap-1.5 rounded-xl bg-[#3BA38B] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#057A70] transition-colors cursor-pointer"
+            disabled={items.length === 0}
+            onClick={() => {
+              const csvCell = (val: any) => {
+                const s = val === null || val === undefined ? '' : String(val);
+                return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+              };
+              const header = [...columns.map((c) => c.label), 'Status'];
+              const lines = [header.map(csvCell).join(',')];
+              for (const row of items) {
+                lines.push([...columns.map((c) => row[c.key] ?? ''), Number(row.active) === 1 ? 'Active' : 'Inactive'].map(csvCell).join(','));
+              }
+              const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `hopkid-${title.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().slice(0, 10)}.csv`;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              URL.revokeObjectURL(url);
+            }}
+            className="flex items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-white px-3.5 py-2 text-xs font-bold text-[#057A70] hover:bg-[#EBF7F4] disabled:opacity-50 cursor-pointer"
           >
-            <RiAddLine className="h-4 w-4" />
-            Add {title}
+            <RiFileExcel2Line className="h-4 w-4" />
+            Export Excel
           </button>
-        )}
+          {canCreate && (
+            <button
+              type="button"
+              onClick={openCreate}
+              className="flex items-center gap-1.5 rounded-xl bg-[#3BA38B] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#057A70] transition-colors cursor-pointer"
+            >
+              <RiAddLine className="h-4 w-4" />
+              Add {title}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Filters */}

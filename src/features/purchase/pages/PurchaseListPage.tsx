@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { RiAddLine, RiEyeLine, RiSearchLine } from '@/shared/components/FaIcons';
+import { useNavigate } from 'react-router-dom';
+import { RiAddLine, RiDeleteBinLine, RiEyeLine, RiFileExcel2Line, RiSearchLine } from '@remixicon/react';
 import { formatCurrency } from '@/shared/lib/format';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/shared/context/ToastContext';
@@ -9,6 +10,7 @@ import { purchaseApi } from '@/features/purchase/api';
 import type { Purchase, PurchaseDetail, Supplier, Variant } from '@/schemas';
 
 export const PurchaseListPage: React.FC = () => {
+  const navigate = useNavigate();
   const { activeBranchId, financialYear } = useAuth();
   const { showToast } = useToast();
   const [items, setItems] = useState<Purchase[]>([]);
@@ -93,17 +95,29 @@ export const PurchaseListPage: React.FC = () => {
           <h1 className="text-xl font-extrabold text-[#242424]">Purchase List</h1>
           <p className="text-xs font-semibold text-[#545454]">Manage supplier purchase bills and stock inward</p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setPaidAmount(qty * unitCost);
-            setShowCreate(true);
-          }}
-          className="flex items-center gap-1.5 rounded-xl bg-[#3BA38B] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#057A70]"
-        >
-          <RiAddLine className="h-4 w-4" />
-          New Purchase
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              purchaseApi
+                .exportCsv({ search: search.trim(), branchId: activeBranchId })
+                .then(() => showToast('Purchases exported'))
+                .catch((err: any) => showToast(err?.message || 'Export failed', 'error'))
+            }
+            className="flex items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-white px-3.5 py-2 text-xs font-bold text-[#057A70] hover:bg-[#EBF7F4]"
+          >
+            <RiFileExcel2Line className="h-4 w-4" />
+            Export Excel
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/purchase/new')}
+            className="flex items-center gap-1.5 rounded-xl bg-[#3BA38B] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#057A70]"
+          >
+            <RiAddLine className="h-4 w-4" />
+            New Purchase
+          </button>
+        </div>
       </div>
 
       <div className="rounded-2xl border border-[#EBEBEB] bg-white p-3.5">
@@ -146,9 +160,28 @@ export const PurchaseListPage: React.FC = () => {
                     <span className="rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[11px] font-extrabold text-[#057A70]">{p.payment_status}</span>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button type="button" onClick={() => openDetails(p.id)} className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70]">
-                      <RiEyeLine className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center justify-end gap-1">
+                      <button type="button" onClick={() => openDetails(p.id)} title="View" className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70]">
+                        <RiEyeLine className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Cancel & Reverse Stock"
+                        onClick={async () => {
+                          if (!window.confirm(`Cancel purchase "${p.bill_no}" and reverse its stock?`)) return;
+                          try {
+                            await purchaseApi.remove(p.id);
+                            showToast('Purchase cancelled & stock reversed');
+                            load();
+                          } catch (err: any) {
+                            showToast(err?.message || 'Cannot cancel purchase', 'error');
+                          }
+                        }}
+                        className="rounded-lg p-1.5 text-[#A7144C] hover:bg-[#FFF2F6]"
+                      >
+                        <RiDeleteBinLine className="h-4 w-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
