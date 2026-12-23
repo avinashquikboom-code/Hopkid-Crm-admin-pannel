@@ -28,6 +28,9 @@ import { PosOrderListModal } from '@/features/pos/components/PosOrderListModal';
 import { PosOnlineOrdersModal } from '@/features/pos/components/PosOnlineOrdersModal';
 import { CloseRegisterModal } from '@/features/pos/components/CloseRegisterModal';
 import { CustomerAutocomplete } from '@/features/pos/components/CustomerAutocomplete';
+import { OrderSoundToggle } from '@/features/pos/components/OrderSoundToggle';
+import { OrderNotificationToast } from '@/features/pos/components/OrderNotificationToast';
+import { useOrderNotifications } from '@/features/pos/hooks/useOrderNotifications';
 import { contactsApi } from '@/features/contacts/api';
 import { inventoryApi } from '@/features/inventory/api';
 import { posApi } from '@/features/pos/api';
@@ -48,11 +51,19 @@ interface BillItem {
 }
 
 export const PosPage: React.FC = () => {
-  const { activeBranchId, branches, financialYear, logout } = useAuth();
+  const { user, activeBranchId, branches, financialYear, logout } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
+  const activeBranchInfo = branches.find((b: any) => String(b.id) === String(activeBranchId)) as any;
+  const orderAlerts = useOrderNotifications({
+    userId: user?.id,
+    branchId: activeBranchId,
+    branchName: activeBranchInfo?.name || 'POS Store',
+  });
+
   const barcodeInputRef = useRef<HTMLInputElement>(null);
+  const lastResetKeyRef = useRef<string | null>(null);
 
   const [connectionStatus, setConnectionStatus] = useState<'checking' | 'online' | 'offline'>('checking');
   const [lastConnectedAt, setLastConnectedAt] = useState<string | null>(null);
@@ -473,10 +484,28 @@ export const PosPage: React.FC = () => {
         ? `Collect outstanding balance (${formatCurrency(loadedOnlineOrder!.due_amount)})`
         : undefined;
 
-  const resetBill = () => {
+  /**
+   * Centralized POS transaction reset.
+   * Pass a unique `resetKey` (e.g. invoice_no) after backend-confirmed completion
+   * so duplicate calls/retries never reset more than once per completed bill.
+   */
+  const resetPOSAfterSuccessfulBill = (resetKey?: string) => {
+    if (resetKey) {
+      if (lastResetKeyRef.current === resetKey) return;
+      lastResetKeyRef.current = resetKey;
+    } else {
+      lastResetKeyRef.current = null;
+    }
     setBillItems([]);
+    setBarcodeQuery('');
+    setProductQuery('');
+    setProductResults([]);
+    setScanInvoiceNo('');
     setCustomer(null);
     setCustomerMobile('');
+    setCustomerLookupError(null);
+    lastLookedUpMobileRef.current = '';
+    setSelectedSalesmanId('');
     setFlatDiscount(0);
     setAdditionalCharges(0);
     setCouponCode('');
@@ -485,11 +514,20 @@ export const PosPage: React.FC = () => {
     setVoucherAmount(0);
     setRedeemedCredits(0);
     setRedeemedLoyalty(0);
+    setSplitCash(0);
+    setSplitUpi(0);
+    setSplitCard(0);
+    setActiveModal(null);
     setRefNo('');
     setLoadedOnlineOrder(null);
     setOrderType('WALK_IN');
-    barcodeInputRef.current?.focus();
+    // Wait for React to commit the cleared/enabled state before focusing the barcode scanner input
+    requestAnimationFrame(() => {
+      barcodeInputRef.current?.focus();
+    });
   };
+
+  const resetBill = () => resetPOSAfterSuccessfulBill();
 
   const handleLoadOnlineOrder = async (orderId: number, orderNo: string) => {
     if (billItems.length > 0 && loadedOnlineOrder?.id !== orderId) {
@@ -614,11 +652,16 @@ export const PosPage: React.FC = () => {
             branchId: activeBranchId || undefined,
             idempotencyKey,
           });
-          setLoadedOnlineOrder({ ...loadedOnlineOrder, ...res.paymentSummary });
+          const ps = res.paymentSummary;
           setOrderListRefresh((n) => n + 1);
           showToast(
-            `Payment ${res.paymentSummary.payment_status}: ${formatCurrency(loadedOnlineOrder.due_amount)} for ${loadedOnlineOrder.order_no}.`
+            `Payment ${ps.payment_status}: ${formatCurrency(loadedOnlineOrder.due_amount)} for ${loadedOnlineOrder.order_no}.`
           );
+          if (ps.payment_status === 'PAID' || Number(ps.due_amount ?? 0) <= 0) {
+            resetPOSAfterSuccessfulBill(`onl-paid-${loadedOnlineOrder.id}-${ps.payment_txn_id || 'done'}`);
+          } else {
+            setLoadedOnlineOrder({ ...loadedOnlineOrder, ...ps });
+          }
           loadContext();
         } catch (err: any) {
           showToast(err?.message || 'Failed to record online order payment.', 'error');
@@ -686,8 +729,13 @@ export const PosPage: React.FC = () => {
         },
         items: billItems,
       });
+      if (!res?.invoice?.invoice_no) {
+        throw new Error('Bill generation could not be confirmed by server.');
+      }
       if (options?.hold) {
         showToast(`Bill held as ${res.invoice.invoice_no}`);
+        setOrderListRefresh((n) => n + 1);
+        resetPOSAfterSuccessfulBill(`hold-${res.invoice.invoice_no}`);
       } else {
         showToast(`Invoice ${res.invoice.invoice_no} completed!`);
         setCompletedInvoice(res);
@@ -696,8 +744,8 @@ export const PosPage: React.FC = () => {
         if (options?.print) {
           setTimeout(() => window.print(), 250);
         }
+        resetPOSAfterSuccessfulBill(`inv-${res.invoice.invoice_no}`);
       }
-      resetBill();
       loadContext();
     } catch (err: any) {
       showToast(err?.message || 'Checkout failed', 'error');
@@ -989,6 +1037,13 @@ export const PosPage: React.FC = () => {
                   : 'Offline · Retry'}
             </span>
           </button>
+          <OrderSoundToggle
+            enabled={orderAlerts.soundEnabled}
+            onToggle={orderAlerts.toggleSound}
+            volume={orderAlerts.volume}
+            onVolumeChange={orderAlerts.setVolume}
+            onTestSound={orderAlerts.testSound}
+          />
           <button type="button" onClick={() => setActiveModal('SHORTCUTS')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Keyboard Shortcuts">
             <RiInformationLine className="h-4 w-4" />
           </button>
@@ -1542,6 +1597,22 @@ export const PosPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <OrderNotificationToast
+        orders={orderAlerts.incomingOrders}
+        audioBlocked={orderAlerts.audioBlocked}
+        onDismiss={orderAlerts.dismissOrder}
+        onEnableAudio={() => {
+          void orderAlerts.testSound();
+        }}
+        onViewOrder={(order) => {
+          if (order.id > 0) {
+            void handleLoadOnlineOrder(order.id, order.orderNo);
+          } else {
+            setOnlineOrdersOpen(true);
+          }
+        }}
+      />
 
       {/* Printable Thermal Receipt Preview Modal */}
       {completedInvoice && (
