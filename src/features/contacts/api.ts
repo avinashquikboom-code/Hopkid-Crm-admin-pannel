@@ -33,5 +33,10 @@ export const contactsApi = {
       body: JSON.stringify(input),
     }),
   listSuppliers: async () => (await http.get('/contacts/suppliers', listOf(supplierSchema))).items,
+  getSupplier: (id: number) => apiRequest<{ item: Record<string, any> }>(`/contacts/suppliers/${id}`),
+  createSupplier: (input: Record<string, any>) =>
+    apiRequest<{ item: Record<string, any> }>('/contacts/suppliers', { method: 'POST', body: JSON.stringify(input) }),
+  updateSupplier: (id: number, input: Record<string, any>) =>
+    apiRequest<{ item: Record<string, any> }>(`/contacts/suppliers/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
   supplierLedger: (id: number) => http.get(`/contacts/suppliers/${id}/ledger`, supplierLedgerSchema),
 };
