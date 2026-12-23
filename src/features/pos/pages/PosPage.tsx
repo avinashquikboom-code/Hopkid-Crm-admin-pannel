@@ -757,6 +757,11 @@ export const PosPage: React.FC = () => {
   // Keyboard shortcuts (F3-F12)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Do not trigger POS shortcuts while typing in forms/textareas or when a modal/popup is open
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (activeModal || addCustomerOpen || closeRegisterOpen || openingCashModalOpen || orderListOpen || onlineOrdersOpen) return;
+      if (!['F3', 'F4', 'F5', 'F6', 'F8', 'F9', 'F10', 'F11', 'F12'].includes(e.key)) return;
       // In Online mode, F6 (Hold) remains enabled; F3, F4, F5, F8, F9, F10, F11, F12 are disabled.
       if (isOnlineOrderMode && ['F3', 'F4', 'F5', 'F8', 'F9', 'F10', 'F11', 'F12'].includes(e.key)) {
         e.preventDefault();
@@ -1268,6 +1273,7 @@ export const PosPage: React.FC = () => {
                     <th className="px-3 py-2.5 font-extrabold">Sr.</th>
                     <th className="px-3 py-2.5 font-extrabold">Item Code</th>
                     <th className="px-3 py-2.5 font-extrabold">Product</th>
+                    <th className="px-3 py-2.5 text-center font-extrabold">Quantity</th>
                     <th className="px-3 py-2.5 font-extrabold">MRP</th>
                     <th className="px-3 py-2.5 font-extrabold">Discount (%)</th>
                     <th className="px-3 py-2.5 font-extrabold">Add. Disc (%)</th>
@@ -1285,49 +1291,77 @@ export const PosPage: React.FC = () => {
                         item.unit_cost *
                         (1 - item.discount_percent / 100) *
                         (1 - item.additional_discount_percent / 100);
+                      const updateItemQty = (rawVal: number) => {
+                        if (isOnlineOrder) return;
+                        if (!Number.isFinite(rawVal) || rawVal < 1) {
+                          setBillItems((prev) =>
+                            prev.map((x, i) => (i === idx ? { ...x, qty: 1 } : x))
+                          );
+                          return;
+                        }
+                        const clamped = Math.floor(rawVal);
+                        if (item.stock_qty > 0 && clamped > item.stock_qty) {
+                          showToast(`Only ${item.stock_qty} unit(s) available in stock for ${item.product_name}.`, 'error');
+                          setBillItems((prev) =>
+                            prev.map((x, i) => (i === idx ? { ...x, qty: x.stock_qty } : x))
+                          );
+                          return;
+                        }
+                        setBillItems((prev) =>
+                          prev.map((x, i) => (i === idx ? { ...x, qty: clamped } : x))
+                        );
+                      };
                       return (
                         <tr key={item.variant_id} className="transition-colors hover:bg-[#F9FAFB]">
                           <td className="px-3 py-2.5 font-bold text-[#6B7280]">{idx + 1}</td>
                           <td className="px-3 py-2.5 font-bold text-[#057A70]">{item.item_code}</td>
                           <td className="px-3 py-2.5">
                             <p className="font-bold text-[#1F2937]">{item.product_name}</p>
-                            <div className="mt-1 flex items-center gap-1.5">
+                            <p className="mt-0.5 text-[10px] font-medium text-[#6B7280]">Avail: {item.stock_qty}</p>
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <div className="mx-auto inline-flex items-center overflow-hidden rounded-lg border border-[#3C9F89]/40 bg-white shadow-2xs">
                               <button
                                 type="button"
-                                disabled={isOnlineOrder}
-                                title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
-                                onClick={() =>
-                                  !isOnlineOrder &&
-                                  setBillItems((prev) =>
-                                    prev.map((x, i) =>
-                                      i === idx ? { ...x, qty: Math.max(1, x.qty - 1) } : x
-                                    )
-                                  )
-                                }
-                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                                disabled={isOnlineOrder || item.qty <= 1}
+                                title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Decrease quantity'}
+                                onClick={() => updateItemQty(item.qty - 1)}
+                                className="flex h-7 w-7 items-center justify-center bg-[#EBF7F4]/70 text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                aria-label="Decrease quantity"
                               >
                                 <RiSubtractLine className="h-3.5 w-3.5" />
                               </button>
-                              <span className="font-extrabold tabular-nums px-1">{item.qty}</span>
+                              <input
+                                type="number"
+                                min={1}
+                                max={item.stock_qty > 0 ? item.stock_qty : undefined}
+                                step={1}
+                                disabled={isOnlineOrder}
+                                title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Enter quantity'}
+                                aria-label={`Quantity for ${item.product_name}`}
+                                value={item.qty}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value);
+                                  if (e.target.value === '') return;
+                                  updateItemQty(val);
+                                }}
+                                onBlur={(e) => {
+                                  if (!e.target.value || Number(e.target.value) < 1) {
+                                    updateItemQty(1);
+                                  }
+                                }}
+                                className="h-7 w-11 border-x border-[#3C9F89]/25 bg-white text-center text-xs font-extrabold tabular-nums text-[#242424] outline-none focus:bg-[#EBF7F4]/30 disabled:bg-[#F3F4F6] disabled:text-[#6B7280] disabled:cursor-not-allowed [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                              />
                               <button
                                 type="button"
-                                disabled={isOnlineOrder}
-                                title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
-                                onClick={() =>
-                                  !isOnlineOrder &&
-                                  setBillItems((prev) =>
-                                    prev.map((x, i) =>
-                                      i === idx && x.qty + 1 <= x.stock_qty
-                                        ? { ...x, qty: x.qty + 1 }
-                                        : x
-                                    )
-                                  )
-                                }
-                                className="rounded-md bg-[#F3F4F6] p-0.5 border border-[#E5E7EB] hover:bg-[#EBF7F4] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                                disabled={isOnlineOrder || (item.stock_qty > 0 && item.qty >= item.stock_qty)}
+                                title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Increase quantity'}
+                                onClick={() => updateItemQty(item.qty + 1)}
+                                className="flex h-7 w-7 items-center justify-center bg-[#EBF7F4]/70 text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                aria-label="Increase quantity"
                               >
                                 <RiAddLine className="h-3.5 w-3.5" />
                               </button>
-                              <span className="text-[10px] font-medium text-[#6B7280]">(Avail: {item.stock_qty})</span>
                             </div>
                           </td>
                           <td className="px-3 py-2.5 tabular-nums">{formatCurrency(item.mrp)}</td>
