@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   RiAddLine,
   RiDeleteBinLine,
@@ -16,6 +17,7 @@ import { validate } from '@/shared/lib/validate';
 const nameOf = (records: MasterRecord[], id: unknown) => records.find((r) => r.id === Number(id))?.name;
 
 export const ProductsPage: React.FC = () => {
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
@@ -79,31 +81,11 @@ export const ProductsPage: React.FC = () => {
   }, []);
 
   const openCreate = () => {
-    setEditingId(null);
-    setForm({
-      name: '',
-      sku: `HK-${Date.now().toString().slice(-4)}`,
-      barcode: `8901001${Date.now().toString().slice(-5)}`,
-      brand_id: brands[0]?.id || '',
-      department_id: departments[0]?.id || '',
-      category_id: categories[0]?.id || '',
-      tax_group_id: taxGroups[0]?.id || '',
-      hsn_code: '6109',
-      mrp: 999,
-      purchase_price: 450,
-      selling_price: 899,
-      stock_qty: 20,
-      commission_percent: 2.5,
-      description: '',
-      active: 1,
-    });
-    setShowModal(true);
+    navigate('/inventory/products/new');
   };
 
   const openEdit = (p: any) => {
-    setEditingId(p.id);
-    setForm({ ...p });
-    setShowModal(true);
+    navigate(`/inventory/products/${p.id}/edit`);
   };
 
   const openDetails = async (p: any) => {
