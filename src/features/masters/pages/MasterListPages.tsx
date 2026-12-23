@@ -62,20 +62,21 @@ export const LoyaltyRulesPage: React.FC = () => (
     endpoint={masterEndpoint(MASTER_COLLECTIONS.loyaltyRules)}
     permissionModule="masters"
     columns={[
-      { key: 'name', label: 'Rule Name' },
-      { key: 'tier_name', label: 'Tier' },
-      { key: 'points_per_100', label: 'Pts / ₹100' },
-      { key: 'redeem_value_per_point', label: '₹ / Pt' },
-      { key: 'min_redeem_points', label: 'Min Points' },
-      { key: 'max_redeem_percent', label: 'Max Redeem %', render: (r) => `${r.max_redeem_percent}%` },
+      { key: 'amount', label: 'Points Per Amount', render: (r) => formatCurrency(r.amount ?? 100) },
+      { key: 'count_points', label: 'Count Point', render: (r) => r.count_points ?? r.points_per_100 ?? 0 },
+      { key: 'redeem_points', label: 'Redeem Points', render: (r) => r.redeem_points ?? r.min_redeem_points ?? 0 },
+      { key: 'discount_value', label: 'Discount Value', render: (r) => formatCurrency(r.discount_value ?? r.redeem_value_per_point ?? 0) },
+      { key: 'remark', label: 'Remarks', render: (r) => r.remark || r.tier_name || '—' },
+      { key: 'description', label: 'Description', render: (r) => r.description || '—' },
     ]}
     fields={[
       { key: 'name', label: 'Rule Name', required: true },
-      { key: 'tier_name', label: 'Tier Name', defaultValue: 'Standard' },
-      { key: 'points_per_100', label: 'Points per ₹100', type: 'number', defaultValue: 2 },
-      { key: 'redeem_value_per_point', label: 'Redeem Value per Point (₹)', type: 'number', defaultValue: 1 },
-      { key: 'min_redeem_points', label: 'Min Redeem Points', type: 'number', defaultValue: 20 },
-      { key: 'max_redeem_percent', label: 'Max Bill Redeem (%)', type: 'number', defaultValue: 40 },
+      { key: 'amount', label: 'Amount (Points Per Amount)', type: 'number', required: true, defaultValue: 100 },
+      { key: 'count_points', label: 'Count Points', type: 'number', required: true, defaultValue: 1 },
+      { key: 'redeem_points', label: 'Redeem Points', type: 'number', required: true, defaultValue: 10 },
+      { key: 'discount_value', label: 'Discount Value (₹)', type: 'number', required: true, defaultValue: 10 },
+      { key: 'remark', label: 'Remark' },
+      { key: 'description', label: 'Description', type: 'textarea' },
     ]}
   />
 );
@@ -88,8 +89,8 @@ export const ExpenseTypesPage: React.FC = () => (
     permissionModule="masters"
     columns={[
       { key: 'name', label: 'Expense Type' },
-      { key: 'category', label: 'Category' },
-      { key: 'description', label: 'Description' },
+      { key: 'category', label: 'Category', render: (r) => r.category || 'Operational' },
+      { key: 'description', label: 'Description', render: (r) => r.description || '—' },
     ]}
     fields={[
       { key: 'name', label: 'Expense Type Name', required: true },
@@ -101,17 +102,17 @@ export const ExpenseTypesPage: React.FC = () => (
 
 export const AdditionalChargesPage: React.FC = () => (
   <CrudModulePage
-    title="Additional Charges"
+    title="Additional Charge Type"
     subtitle="Gift wrapping, alterations, and extra billing charges"
     endpoint={masterEndpoint(MASTER_COLLECTIONS.additionalCharges)}
     permissionModule="masters"
     columns={[
-      { key: 'name', label: 'Charge Name' },
+      { key: 'name', label: 'Additional Charge Type' },
       { key: 'charge_type', label: 'Type' },
       { key: 'amount', label: 'Amount', render: (r) => formatCurrency(r.amount) },
     ]}
     fields={[
-      { key: 'name', label: 'Charge Name', required: true },
+      { key: 'name', label: 'Additional Charge Type Name', required: true },
       { key: 'charge_type', label: 'Charge Type', type: 'select', options: [{ label: 'FIXED', value: 'FIXED' }, { label: 'PERCENT', value: 'PERCENT' }], defaultValue: 'FIXED' },
       { key: 'amount', label: 'Amount', type: 'number', required: true },
     ]}

@@ -11,7 +11,8 @@ const CouponsPage = page(masterLists, 'CouponsPage');
 const LoyaltyRulesPage = page(masterLists, 'LoyaltyRulesPage');
 const ExpenseTypesPage = page(masterLists, 'ExpenseTypesPage');
 const AdditionalChargesPage = page(masterLists, 'AdditionalChargesPage');
-const BanksPage = page(masterLists, 'BanksPage');
+const BanksPage = page(() => import('@/features/masters/pages/BanksPage'), 'BanksPage');
+const BankMasterFormPage = page(() => import('@/features/masters/pages/BankMasterFormPage'), 'BankMasterFormPage');
 const BranchesPage = page(() => import('@/features/masters/pages/BranchesPage'), 'BranchesPage');
 const BranchMasterFormPage = page(() => import('@/features/masters/pages/BranchMasterFormPage'), 'BranchMasterFormPage');
 const EmployeesPage = page(() => import('@/features/masters/pages/EmployeesPage'), 'EmployeesPage');
@@ -38,9 +39,12 @@ const DashboardPage = page(() => import('@/features/dashboard/pages/DashboardPag
 const CustomersPage = page(() => import('@/features/contacts/pages/CustomersPage'), 'CustomersPage');
 const SuppliersPage = page(() => import('@/features/contacts/pages/SuppliersPage'), 'SuppliersPage');
 const PurchaseListPage = page(() => import('@/features/purchase/pages/PurchaseListPage'), 'PurchaseListPage');
+const PurchaseFormPage = page(() => import('@/features/purchase/pages/PurchaseFormPage'), 'PurchaseFormPage');
 const PurchaseReturnListPage = page(() => import('@/features/purchase/pages/PurchaseReturnListPage'), 'PurchaseReturnListPage');
+const PurchaseReturnFormPage = page(() => import('@/features/purchase/pages/PurchaseReturnFormPage'), 'PurchaseReturnFormPage');
 const StockTransferListPage = page(() => import('@/features/stock-transfer/pages/StockTransferListPage'), 'StockTransferListPage');
 const StockRequestsPage = page(() => import('@/features/stock-transfer/pages/StockRequestsPage'), 'StockRequestsPage');
+const StockRequestFormPage = page(() => import('@/features/stock-transfer/pages/StockRequestFormPage'), 'StockRequestFormPage');
 const SalesRegisterPage = page(() => import('@/features/pos/pages/SalesRegisterPage'), 'SalesRegisterPage');
 const SalesExchangesPage = page(() => import('@/features/pos/pages/SalesExchangesPage'), 'SalesExchangesPage');
 const SalesInvoicesPage = page(() => import('@/features/sales/pages/SalesInvoicesPage'), 'SalesInvoicesPage');
@@ -88,6 +92,10 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/masters/expense-types', element: <ExpenseTypesPage /> },
   { path: '/masters/additional-charges', element: <AdditionalChargesPage /> },
   { path: '/masters/banks', element: <BanksPage /> },
+  { path: '/masters/banks/new', element: <BankMasterFormPage /> },
+  { path: '/masters/banks/:id/edit', element: <BankMasterFormPage /> },
+  { path: '/Bank/AddBank', element: <BankMasterFormPage /> },
+  { path: '/Bank/BankList', element: <BanksPage /> },
 
   // Inventory
   { path: '/inventory/brands', element: <BrandsPage /> },
@@ -124,12 +132,22 @@ export const SHELL_ROUTES: AppRoute[] = [
 
   // Purchase
   { path: '/purchase/list', element: <PurchaseListPage /> },
+  { path: '/purchase/new', element: <PurchaseFormPage /> },
+  { path: '/Purchase/PurchaseAdd', element: <PurchaseFormPage /> },
   { path: '/purchase/returns', element: <PurchaseReturnListPage /> },
+  { path: '/purchase/returns/new', element: <PurchaseReturnFormPage /> },
+  { path: '/purchase/returns/:id/edit', element: <PurchaseReturnFormPage /> },
+  { path: '/Product/PurchaseReturnList', element: <PurchaseReturnListPage /> },
+  { path: '/Product/PurchaseReturn', element: <PurchaseReturnFormPage /> },
 
   // Stock transfer
   { path: '/stock-transfer/list', element: <StockTransferListPage /> },
   { path: '/stock-transfer/requests', element: <StockRequestsPage /> },
   { path: '/stock-transfer/approvals', element: <StockRequestsPage approvalMode /> },
+  { path: '/StockRequest/StockRequest', element: <StockRequestFormPage /> },
+  { path: '/StockRequest/StockRequestlist', element: <StockRequestsPage /> },
+  { path: '/StockRequest/StockRequestApprovelist', element: <StockRequestsPage approvalMode /> },
+  { path: '/StockTransfer/StockTransferList', element: <StockTransferListPage /> },
 
   // POS and sales
   { path: '/pos/orders', element: <PosOrdersPage title="POS Order List" /> },
