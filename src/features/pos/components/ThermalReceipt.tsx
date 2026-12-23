@@ -131,7 +131,7 @@ interface ThermalReceiptModalProps {
 }
 
 export const ThermalReceiptModal: React.FC<ThermalReceiptModalProps> = ({ data, onClose }) => {
-  const [paperWidth, setPaperWidth] = useState<'58mm' | '80mm'>('80mm');
+  const [paperWidth, setPaperWidth] = useState<'58mm' | '80mm' | 'A4'>('80mm');
   const { invoice, items, branch, adjustments, isReprint } = data;
 
   const totalQty = items.reduce((s, it) => s + Number(it.qty || 1), 0);
@@ -199,7 +199,7 @@ export const ThermalReceiptModal: React.FC<ThermalReceiptModalProps> = ({ data, 
               Thermal Receipt Preview
             </span>
             <div className="inline-flex rounded-lg border border-[#E5E7EB] bg-white p-0.5 text-[11px] font-bold">
-              {(['58mm', '80mm'] as const).map((w) => (
+              {(['58mm', '80mm', 'A4'] as const).map((w) => (
                 <button
                   key={w}
                   type="button"
@@ -240,10 +240,11 @@ export const ThermalReceiptModal: React.FC<ThermalReceiptModalProps> = ({ data, 
             data-paper={paperWidth}
             className="thermal-receipt-print bg-white text-black font-mono shadow-sm border border-[#E5E7EB]"
             style={{
-              width: paperWidth === '58mm' ? '58mm' : '80mm',
-              padding: paperWidth === '58mm' ? '3mm' : '4mm',
-              fontSize: paperWidth === '58mm' ? '9.5px' : '10.5px',
-              lineHeight: 1.35,
+              width: paperWidth === '58mm' ? '58mm' : paperWidth === 'A4' ? '210mm' : '80mm',
+              maxWidth: '100%',
+              padding: paperWidth === '58mm' ? '3mm' : paperWidth === 'A4' ? '12mm' : '4mm',
+              fontSize: paperWidth === '58mm' ? '9.5px' : paperWidth === 'A4' ? '12px' : '10.5px',
+              lineHeight: paperWidth === 'A4' ? 1.5 : 1.35,
             }}
           >
             {/* A. Business Header */}

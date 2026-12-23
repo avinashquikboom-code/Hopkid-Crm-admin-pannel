@@ -23,6 +23,30 @@ export const posApi = {
 
   listCreditNotes: async () => (await http.get('/pos/credit-notes', listOf(z.any()))).items,
   listExchanges: async () => (await http.get('/pos/exchanges', listOf(exchangeSchema))).items,
+  lookupExchangeInvoices: (params: { q?: string; date?: string }) => {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set('q', params.q);
+    if (params.date) qs.set('date', params.date);
+    return apiRequest<{ success: boolean; items: any[] }>(`/pos/exchanges/lookup?${qs.toString()}`);
+  },
+  listExchangesFull: (params: Record<string, string | number | undefined>) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    return apiRequest<{ success: boolean; items: any[]; total: number; pagination: any }>(`/pos/exchanges?${qs.toString()}`);
+  },
+  getExchange: (id: number) => apiRequest<{ success: boolean; item: any }>(`/pos/exchanges/${id}`),
+  createExchange: (payload: Record<string, unknown>) =>
+    apiRequest<{ success: boolean; duplicate?: boolean; item: any }>('/pos/exchanges', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateExchangeRefund: (id: number, payload: { refund_status: string; refund_reference?: string }) =>
+    apiRequest<{ success: boolean; item: any }>(`/pos/exchanges/${id}/refund`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
 
   validateCoupon: async (code: string, billAmount: number) =>
     parseResponse(couponSchema, await http.post('/pos/validate-coupon', { code, billAmount }), '/pos/validate-coupon'),
