@@ -25,9 +25,11 @@ const makeFa = (faClass: string): RemixiconComponentType => {
 
 export const RiAddLine = makeFa('fa-solid fa-plus');
 export const RiArrowDownSLine = makeFa('fa-solid fa-chevron-down');
+export const RiArrowLeftLine = makeFa('fa-solid fa-arrow-left');
 export const RiArrowRightLine = makeFa('fa-solid fa-arrow-right');
 export const RiArrowRightSLine = makeFa('fa-solid fa-chevron-right');
 export const RiArrowRightUpLine = makeFa('fa-solid fa-arrow-up-right-from-square');
+export const RiArrowUpSLine = makeFa('fa-solid fa-chevron-up');
 export const RiBarChartBoxLine = makeFa('fa-solid fa-chart-column');
 export const RiBarcodeLine = makeFa('fa-solid fa-barcode');
 export const RiCalendarLine = makeFa('fa-regular fa-calendar');
@@ -52,6 +54,7 @@ export const RiFullscreenLine = makeFa('fa-solid fa-expand');
 export const RiGiftLine = makeFa('fa-solid fa-gift');
 export const RiHistoryLine = makeFa('fa-solid fa-clock-rotate-left');
 export const RiHome4Line = makeFa('fa-solid fa-house');
+export const RiImageAddLine = makeFa('fa-regular fa-image');
 export const RiInformationLine = makeFa('fa-solid fa-circle-info');
 export const RiLockLine = makeFa('fa-solid fa-lock');
 export const RiLogoutBoxRLine = makeFa('fa-solid fa-right-from-bracket');
