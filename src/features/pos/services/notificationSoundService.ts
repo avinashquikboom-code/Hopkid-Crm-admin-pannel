@@ -67,9 +67,17 @@ export function writeSoundVolume(volume: number): void {
   }
 }
 
+export function canPlayOrderSound(
+  userId?: number | string | null,
+  branchId?: number | string | null
+): boolean {
+  return readSoundEnabled(userId, branchId) === true;
+}
+
 class NotificationSoundService {
   private ctx: AudioContext | null = null;
   private unlocked = false;
+  private activeOscillators = new Set<OscillatorNode>();
 
   private getContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -79,6 +87,19 @@ class NotificationSoundService {
       this.ctx = new AudioCtx();
     }
     return this.ctx;
+  }
+
+  /** Immediately stops any currently playing notification bell chime. */
+  public stopAll(): void {
+    for (const osc of this.activeOscillators) {
+      try {
+        osc.stop();
+        osc.disconnect();
+      } catch {
+        // Ignore already-stopped oscillator
+      }
+    }
+    this.activeOscillators.clear();
   }
 
   /** Call from a user gesture (click/keydown) to unlock browser audio playback. */
@@ -91,14 +112,30 @@ class NotificationSoundService {
     this.unlocked = true;
   }
 
-  /** Plays a short, pleasant two-tone desk-bell notification chime once. */
-  public async playBell(volume = readSoundVolume()): Promise<{ played: boolean; blocked: boolean }> {
+  /**
+   * Plays a short, pleasant two-tone desk-bell notification chime once.
+   * Strictly checks `canPlayOrderSound()` inside playback so no caller can bypass OFF.
+   */
+  public async playBell(
+    volume = readSoundVolume(),
+    scope?: { userId?: number | string | null; branchId?: number | string | null }
+  ): Promise<{ played: boolean; blocked: boolean }> {
+    if (!canPlayOrderSound(scope?.userId, scope?.branchId)) {
+      this.stopAll();
+      return { played: false, blocked: false };
+    }
+
     const ctx = this.getContext();
     if (!ctx) return { played: false, blocked: true };
 
     try {
       if (ctx.state === 'suspended') {
         await ctx.resume();
+      }
+      // Re-check preference after async resume in case user turned sound OFF mid-flight
+      if (!canPlayOrderSound(scope?.userId, scope?.branchId)) {
+        this.stopAll();
+        return { played: false, blocked: false };
       }
       if (ctx.state !== 'running') {
         return { played: false, blocked: true };
@@ -126,6 +163,10 @@ class NotificationSoundService {
 
         osc.connect(gain);
         gain.connect(ctx.destination);
+        this.activeOscillators.add(osc);
+        osc.onended = () => {
+          this.activeOscillators.delete(osc);
+        };
         osc.start(now + note.start);
         osc.stop(now + note.start + note.dur + 0.02);
       }
