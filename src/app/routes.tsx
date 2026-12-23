@@ -15,6 +15,7 @@ const BanksPage = page(masterLists, 'BanksPage');
 const BranchesPage = page(() => import('@/features/masters/pages/BranchesPage'), 'BranchesPage');
 const BranchMasterFormPage = page(() => import('@/features/masters/pages/BranchMasterFormPage'), 'BranchMasterFormPage');
 const EmployeesPage = page(() => import('@/features/masters/pages/EmployeesPage'), 'EmployeesPage');
+const EmployeeMasterFormPage = page(() => import('@/features/masters/pages/EmployeeMasterFormPage'), 'EmployeeMasterFormPage');
 
 const lookups = () => import('@/features/inventory/pages/InventoryLookupPages');
 const BrandsPage = page(lookups, 'BrandsPage');
@@ -26,6 +27,7 @@ const CategoriesPage = page(lookups, 'CategoriesPage');
 const SubCategoriesPage = page(lookups, 'SubCategoriesPage');
 const NotFoundRegisterPage = page(lookups, 'NotFoundRegisterPage');
 const ProductsPage = page(() => import('@/features/inventory/pages/ProductsPage'), 'ProductsPage');
+const ProductMasterFormPage = page(() => import('@/features/inventory/pages/ProductMasterFormPage'), 'ProductMasterFormPage');
 const StockVerificationPage = page(() => import('@/features/inventory/pages/StockVerificationPage'), 'StockVerificationPage');
 const BarcodeUtilityPage = page(() => import('@/features/inventory/pages/BarcodeUtilityPage'), 'BarcodeUtilityPage');
 const ManageVariantOpsPage = page(() => import('@/features/inventory/pages/ManageVariantOpsPage'), 'ManageVariantOpsPage');
@@ -73,6 +75,8 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/masters/branches/new', element: <BranchMasterFormPage /> },
   { path: '/masters/branches/:id/edit', element: <BranchMasterFormPage /> },
   { path: '/masters/employees', element: <EmployeesPage /> },
+  { path: '/masters/employees/new', element: <EmployeeMasterFormPage /> },
+  { path: '/masters/employees/:id/edit', element: <EmployeeMasterFormPage /> },
   { path: '/masters/tax-groups', element: <TaxGroupsPage /> },
   { path: '/masters/coupons', element: <CouponsPage /> },
   { path: '/masters/loyalty-rules', element: <LoyaltyRulesPage /> },
@@ -89,6 +93,8 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/inventory/categories', element: <CategoriesPage /> },
   { path: '/inventory/sub-categories', element: <SubCategoriesPage /> },
   { path: '/inventory/products', element: <ProductsPage /> },
+  { path: '/inventory/products/new', element: <ProductMasterFormPage /> },
+  { path: '/inventory/products/:id/edit', element: <ProductMasterFormPage /> },
   { path: '/inventory/stock-verification', element: <StockVerificationPage /> },
   { path: '/inventory/not-found-register', element: <NotFoundRegisterPage /> },
 

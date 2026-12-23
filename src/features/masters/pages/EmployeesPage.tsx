@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   RiAddLine,
+  RiArrowDownSLine,
   RiArrowRightSLine,
+  RiArrowUpSLine,
   RiCheckLine,
   RiCloseLine,
   RiEditLine,
@@ -20,15 +23,23 @@ interface EmployeeRecord {
   id: number;
   employeeCode: string;
   name: string;
+  employeeName?: string;
   designation: string;
   phone: string;
+  mobileNumber?: string;
+  alternativeMobile?: string;
   email?: string;
   branchId: number | null;
   branchName: string;
+  branchCode?: string;
+  dateOfBirth?: string | null;
+  joiningDate: string | null;
+  dateOfJoining?: string | null;
+  gender?: string;
+  address?: string;
   commissionPercentage: number;
   salary: number | null;
   salaryRestricted?: boolean;
-  joiningDate: string | null;
   status: 'ACTIVE' | 'INACTIVE';
   isActive: boolean;
   createdAt?: string;
@@ -41,31 +52,20 @@ interface EmployeeStats {
   inactive: number;
 }
 
-interface EmployeeFormState {
-  employeeCode: string;
-  name: string;
-  designation: string;
-  phone: string;
-  branchId: string;
-  joiningDate: string;
-  commissionPercentage: string;
-  salary: string;
-  status: 'ACTIVE' | 'INACTIVE';
-}
-
-const EMPTY_FORM: EmployeeFormState = {
-  employeeCode: '',
-  name: '',
-  designation: 'Sales Executive',
-  phone: '',
-  branchId: '',
-  joiningDate: '',
-  commissionPercentage: '2',
-  salary: '20000',
-  status: 'ACTIVE',
-};
+type SortField =
+  | 'employeeCode'
+  | 'name'
+  | 'mobileNumber'
+  | 'email'
+  | 'joiningDate'
+  | 'salary'
+  | 'commissionPercentage'
+  | 'gender'
+  | 'status'
+  | 'createdAt';
 
 export const EmployeesPage: React.FC = () => {
+  const navigate = useNavigate();
   const { branches, hasPermission } = useAuth();
   const { showToast } = useToast();
 
@@ -73,7 +73,6 @@ export const EmployeesPage: React.FC = () => {
   const canEdit = hasPermission('masters', 'canEdit');
 
   const [employees, setEmployees] = useState<EmployeeRecord[]>([]);
-  const [designations, setDesignations] = useState<string[]>([]);
   const [stats, setStats] = useState<EmployeeStats>({ total: 0, active: 0, inactive: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -86,17 +85,14 @@ export const EmployeesPage: React.FC = () => {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL');
   const [branchFilter, setBranchFilter] = useState('');
-  const [designationFilter, setDesignationFilter] = useState('');
-
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [nextCodePreview, setNextCodePreview] = useState('');
-  const [form, setForm] = useState<EmployeeFormState>(EMPTY_FORM);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const [sortBy, setSortBy] = useState<SortField>('createdAt');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
   const [viewEmployee, setViewEmployee] = useState<EmployeeRecord | null>(null);
-  const [confirmToggle, setConfirmToggle] = useState<{ employee: EmployeeRecord; nextStatus: 'ACTIVE' | 'INACTIVE' } | null>(null);
+  const [confirmToggle, setConfirmToggle] = useState<{
+    employee: EmployeeRecord;
+    nextStatus: 'ACTIVE' | 'INACTIVE';
+  } | null>(null);
   const [togglingId, setTogglingId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -113,14 +109,13 @@ export const EmployeesPage: React.FC = () => {
     try {
       const qs = new URLSearchParams({
         page: String(page),
-        limit: '20',
+        limit: '10',
         status: statusFilter,
-        sortBy: 'createdAt',
-        sortOrder: 'desc',
+        sortBy,
+        sortOrder,
       });
       if (debouncedSearch) qs.set('search', debouncedSearch);
       if (branchFilter) qs.set('branchId', branchFilter);
-      if (designationFilter) qs.set('designation', designationFilter);
 
       const [listRes, statsRes] = await Promise.all([
         employeesApi.list(qs),
@@ -132,7 +127,6 @@ export const EmployeesPage: React.FC = () => {
       setEmployees(listData.employees || []);
       setTotal(Number(listData.pagination?.total || 0));
       setTotalPages(Number(listData.pagination?.totalPages || 1));
-      setDesignations(listData.filterOptions?.designations || []);
       setStats({
         total: Number(statsData.total || 0),
         active: Number(statsData.active || 0),
@@ -143,75 +137,37 @@ export const EmployeesPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, statusFilter, debouncedSearch, branchFilter, designationFilter]);
+  }, [page, statusFilter, debouncedSearch, branchFilter, sortBy, sortOrder]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const handleSort = (field: SortField) => {
+    if (sortBy === field) {
+      setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(field);
+      setSortOrder('asc');
+    }
+    setPage(1);
+  };
+
+  const renderSortIcon = (field: SortField) => {
+    if (sortBy !== field) return null;
+    return sortOrder === 'asc' ? (
+      <RiArrowUpSLine className="inline h-3.5 w-3.5 text-[#057A70]" />
+    ) : (
+      <RiArrowDownSLine className="inline h-3.5 w-3.5 text-[#057A70]" />
+    );
+  };
 
   const clearFilters = () => {
     setSearchInput('');
     setDebouncedSearch('');
     setStatusFilter('ALL');
     setBranchFilter('');
-    setDesignationFilter('');
     setPage(1);
-  };
-
-  const openAddDrawer = () => {
-    setEditingId(null);
-    setForm({
-      ...EMPTY_FORM,
-      branchId: branches[0]?.id ? String(branches[0].id) : '',
-    });
-    setFormError(null);
-    setNextCodePreview('');
-    setDrawerOpen(true);
-
-    employeesApi
-      .nextCode()
-      .then((res) => {
-        const preview = res.nextCode || res.data?.nextCode || '';
-        if (preview) setNextCodePreview(preview);
-      })
-      .catch(() => setNextCodePreview(''));
-  };
-
-  const openEditDrawer = async (emp: EmployeeRecord) => {
-    setEditingId(emp.id);
-    setFormError(null);
-    setForm({
-      employeeCode: emp.employeeCode,
-      name: emp.name,
-      designation: emp.designation === '—' ? '' : emp.designation,
-      phone: emp.phone || '',
-      branchId: emp.branchId ? String(emp.branchId) : '',
-      joiningDate: emp.joiningDate || '',
-      commissionPercentage: String(emp.commissionPercentage ?? 0),
-      salary: emp.salary !== null ? String(emp.salary) : '',
-      status: emp.isActive ? 'ACTIVE' : 'INACTIVE',
-    });
-    setDrawerOpen(true);
-
-    try {
-      const res = await employeesApi.get(emp.id);
-      const d: EmployeeRecord | undefined = res.data || res.employee;
-      if (d) {
-        setForm({
-          employeeCode: d.employeeCode,
-          name: d.name,
-          designation: d.designation === '—' ? '' : d.designation,
-          phone: d.phone || '',
-          branchId: d.branchId ? String(d.branchId) : '',
-          joiningDate: d.joiningDate || '',
-          commissionPercentage: String(d.commissionPercentage ?? 0),
-          salary: d.salary !== null ? String(d.salary) : '',
-          status: d.isActive ? 'ACTIVE' : 'INACTIVE',
-        });
-      }
-    } catch {
-      // Keep row snapshot if refresh fails
-    }
   };
 
   const handleViewEmployee = async (emp: EmployeeRecord) => {
@@ -225,67 +181,6 @@ export const EmployeesPage: React.FC = () => {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (saving) return;
-
-    if (!form.name.trim()) {
-      setFormError('Full name is required.');
-      return;
-    }
-    if (form.phone.trim() && !/^[0-9+\-\s()]{7,20}$/.test(form.phone.trim())) {
-      setFormError('Please enter a valid phone number.');
-      return;
-    }
-    const commVal = Number(form.commissionPercentage || 0);
-    if (!Number.isFinite(commVal) || commVal < 0 || commVal > 100) {
-      setFormError('Commission percentage must be between 0 and 100.');
-      return;
-    }
-    if (form.salary !== '') {
-      const salVal = Number(form.salary);
-      if (!Number.isFinite(salVal) || salVal < 0) {
-        setFormError('Monthly salary must be a non-negative number.');
-        return;
-      }
-    }
-
-    setSaving(true);
-    setFormError(null);
-    try {
-      const payload = {
-        name: form.name.trim(),
-        designation: form.designation.trim() || 'Sales Executive',
-        phone: form.phone.trim(),
-        branchId: form.branchId ? Number(form.branchId) : null,
-        joiningDate: form.joiningDate || null,
-        commissionPercentage: commVal,
-        ...(form.salary !== '' ? { salary: Number(form.salary) } : {}),
-        status: form.status.toLowerCase(),
-      };
-
-      if (editingId) {
-        await employeesApi.update(editingId, payload);
-        showToast('Employee updated successfully');
-      } else {
-        const res = await employeesApi.create(payload);
-        const createdCode = res.data?.employeeCode || res.employee?.employeeCode;
-        showToast(
-          createdCode
-            ? `Employee created successfully (${createdCode})`
-            : 'Employee created successfully'
-        );
-      }
-
-      setDrawerOpen(false);
-      loadData();
-    } catch (err: any) {
-      setFormError(err?.message || 'Failed to save employee');
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const handleConfirmToggle = async () => {
     if (!confirmToggle) return;
     const { employee, nextStatus } = confirmToggle;
@@ -295,7 +190,7 @@ export const EmployeesPage: React.FC = () => {
       showToast(
         nextStatus === 'ACTIVE'
           ? `${employee.name} activated successfully`
-          : `${employee.name} deactivated successfully`
+          : `${employee.name} deactivated safely (history preserved)`
       );
       setConfirmToggle(null);
       loadData();
@@ -313,7 +208,7 @@ export const EmployeesPage: React.FC = () => {
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   };
 
-  const hasFilters = Boolean(debouncedSearch) || statusFilter !== 'ALL' || Boolean(branchFilter) || Boolean(designationFilter);
+  const hasFilters = Boolean(debouncedSearch) || statusFilter !== 'ALL' || Boolean(branchFilter);
 
   return (
     <div className="space-y-5">
@@ -321,10 +216,10 @@ export const EmployeesPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#242424]">
-            Employee Management
+            Employee Master Records
           </h1>
           <p className="text-xs sm:text-sm font-semibold text-[#545454]">
-            Manage employee lifecycle, status, branch assignments, and POS eligibility
+            Manage employee profiles, branch assignments, salaries, commissions, and status.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -340,8 +235,8 @@ export const EmployeesPage: React.FC = () => {
           {canCreate && (
             <button
               type="button"
-              onClick={openAddDrawer}
-              className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#057A70] cursor-pointer"
+              onClick={() => navigate('/masters/employees/new')}
+              className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#057A70]"
             >
               <RiAddLine className="h-4 w-4" />
               Add Employee
@@ -380,30 +275,17 @@ export const EmployeesPage: React.FC = () => {
 
       {/* Filters */}
       <div className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative lg:col-span-2">
             <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search by employee name, code, or phone..."
+              placeholder="Search by employee name, code, or mobile number..."
               className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] py-2 pl-9 pr-3 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
             />
           </div>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value as 'ALL' | 'ACTIVE' | 'INACTIVE');
-              setPage(1);
-            }}
-            className="rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89]"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select>
 
           <select
             value={branchFilter}
@@ -423,19 +305,16 @@ export const EmployeesPage: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <select
-              value={designationFilter}
+              value={statusFilter}
               onChange={(e) => {
-                setDesignationFilter(e.target.value);
+                setStatusFilter(e.target.value as 'ALL' | 'ACTIVE' | 'INACTIVE');
                 setPage(1);
               }}
               className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89]"
             >
-              <option value="">All Designations</option>
-              {designations.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
+              <option value="ALL">All Statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
             </select>
             {hasFilters && (
               <button
@@ -450,7 +329,7 @@ export const EmployeesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Error */}
+      {/* Error State */}
       {error && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F3B8CC] bg-[#FFF2F6] px-4 py-3 text-xs font-semibold text-[#A7144C]">
           <div className="flex items-center gap-2">
@@ -467,69 +346,111 @@ export const EmployeesPage: React.FC = () => {
         </div>
       )}
 
-      {/* Table */}
+      {/* Responsive Table */}
       <div className="rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-xs">
+          <table className="w-full min-w-[1080px] text-left text-xs">
             <thead>
               <tr className="border-b border-[#EBEBEB] text-[11px] font-extrabold uppercase text-[#545454]">
-                <th className="py-2.5 pr-3">Code</th>
-                <th className="py-2.5 px-3">Employee Name</th>
-                <th className="py-2.5 px-3">Designation</th>
-                <th className="py-2.5 px-3">Phone</th>
+                <th className="cursor-pointer py-2.5 pr-3 hover:text-[#057A70]" onClick={() => handleSort('employeeCode')}>
+                  Employee Code {renderSortIcon('employeeCode')}
+                </th>
+                <th className="cursor-pointer py-2.5 px-3 hover:text-[#057A70]" onClick={() => handleSort('name')}>
+                  Employee Name {renderSortIcon('name')}
+                </th>
                 <th className="py-2.5 px-3">Branch</th>
-                <th className="py-2.5 px-3">Commission %</th>
-                <th className="py-2.5 px-3">Salary</th>
-                <th className="py-2.5 px-3">Status</th>
+                <th className="cursor-pointer py-2.5 px-3 hover:text-[#057A70]" onClick={() => handleSort('mobileNumber')}>
+                  Mobile Number {renderSortIcon('mobileNumber')}
+                </th>
+                <th className="cursor-pointer py-2.5 px-3 hover:text-[#057A70]" onClick={() => handleSort('email')}>
+                  Email {renderSortIcon('email')}
+                </th>
+                <th className="cursor-pointer py-2.5 px-3 hover:text-[#057A70]" onClick={() => handleSort('joiningDate')}>
+                  Date of Joining {renderSortIcon('joiningDate')}
+                </th>
+                <th className="cursor-pointer py-2.5 px-3 text-right hover:text-[#057A70]" onClick={() => handleSort('salary')}>
+                  Salary {renderSortIcon('salary')}
+                </th>
+                <th className="cursor-pointer py-2.5 px-3 text-right hover:text-[#057A70]" onClick={() => handleSort('commissionPercentage')}>
+                  Comm % {renderSortIcon('commissionPercentage')}
+                </th>
+                <th className="cursor-pointer py-2.5 px-3 hover:text-[#057A70]" onClick={() => handleSort('gender')}>
+                  Gender {renderSortIcon('gender')}
+                </th>
+                <th className="cursor-pointer py-2.5 px-3 hover:text-[#057A70]" onClick={() => handleSort('status')}>
+                  Status {renderSortIcon('status')}
+                </th>
                 <th className="py-2.5 pl-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EBEBEB]">
               {loading && employees.length === 0 ? (
-                Array.from({ length: 6 }).map((_, idx) => (
+                Array.from({ length: 5 }).map((_, idx) => (
                   <tr key={idx}>
-                    <td colSpan={9} className="py-3">
+                    <td colSpan={11} className="py-3">
                       <div className="h-6 animate-pulse rounded-lg bg-[#F1F5F9]" />
                     </td>
                   </tr>
                 ))
               ) : employees.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-12 text-center">
-                    <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EBF7F4] text-[#3C9F89]">
-                      <RiUser3Line className="h-5 w-5" />
-                    </div>
-                    <p className="mt-3 text-xs font-semibold text-[#545454]">
-                      {hasFilters ? 'No employees match your filters.' : 'No employees found.'}
+                  <td colSpan={11} className="py-10 text-center">
+                    <p className="text-xs font-semibold text-[#545454]">
+                      {hasFilters
+                        ? 'No employees match your search or filter criteria.'
+                        : 'No employees created yet.'}
                     </p>
+                    {!hasFilters && canCreate && (
+                      <button
+                        type="button"
+                        onClick={() => navigate('/masters/employees/new')}
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#057A70]"
+                      >
+                        <RiAddLine className="h-3.5 w-3.5" />
+                        Add Employee
+                      </button>
+                    )}
                   </td>
                 </tr>
               ) : (
                 employees.map((emp) => (
                   <tr key={emp.id} className="transition-colors hover:bg-[#F8FAFC]">
-                    <td className="py-3 pr-3 font-extrabold text-[#057A70]">{emp.employeeCode}</td>
-                    <td className="py-3 px-3 font-bold text-[#242424]">{emp.name}</td>
-                    <td className="py-3 px-3 font-semibold text-[#545454]">{emp.designation}</td>
-                    <td className="py-3 px-3 font-semibold text-[#545454]">{emp.phone || '—'}</td>
+                    <td className="py-3 pr-3 font-mono font-extrabold text-[#057A70]">
+                      {emp.employeeCode}
+                    </td>
+                    <td className="py-3 px-3">
+                      <div className="flex items-center gap-2 font-bold text-[#242424]">
+                        <RiUser3Line className="h-3.5 w-3.5 shrink-0 text-[#3C9F89]" />
+                        <span>{emp.name}</span>
+                      </div>
+                    </td>
                     <td className="py-3 px-3 font-semibold text-[#545454]">
-                      {emp.branchName || 'Unassigned'}
+                      {emp.branchName || '—'}
                     </td>
-                    <td className="py-3 px-3 font-bold text-[#242424] tabular-nums">
-                      {Number(emp.commissionPercentage || 0).toFixed(1)}%
+                    <td className="py-3 px-3 font-semibold text-[#545454]">
+                      {emp.phone || '—'}
                     </td>
-                    <td className="py-3 px-3 font-bold text-[#242424] tabular-nums">
-                      {emp.salaryRestricted || emp.salary === null ? (
-                        <span className="rounded-lg bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-bold text-[#64748B]">
-                          Restricted
-                        </span>
-                      ) : (
-                        formatCurrency(emp.salary)
-                      )}
+                    <td className="py-3 px-3 font-semibold text-[#545454]">
+                      {emp.email || '—'}
+                    </td>
+                    <td className="py-3 px-3 font-semibold text-[#545454]">
+                      {formatDate(emp.joiningDate)}
+                    </td>
+                    <td className="py-3 px-3 text-right font-semibold tabular-nums text-[#242424]">
+                      {emp.salaryRestricted || emp.salary === null ? '—' : formatCurrency(emp.salary)}
+                    </td>
+                    <td className="py-3 px-3 text-right font-bold tabular-nums text-[#057A70]">
+                      {emp.commissionPercentage}%
+                    </td>
+                    <td className="py-3 px-3 font-semibold text-[#545454]">
+                      {emp.gender || '—'}
                     </td>
                     <td className="py-3 px-3">
                       <span
                         className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
-                          emp.isActive ? 'bg-[#EBF7F4] text-[#057A70]' : 'bg-[#FFF2F6] text-[#A7144C]'
+                          emp.isActive
+                            ? 'bg-[#EBF7F4] text-[#057A70]'
+                            : 'bg-[#FFF2F6] text-[#A7144C]'
                         }`}
                       >
                         {emp.status}
@@ -540,46 +461,44 @@ export const EmployeesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleViewEmployee(emp)}
-                          title="View Employee"
-                          className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer"
+                          title="View Details"
+                          className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70]"
                         >
                           <RiEyeLine className="h-3.5 w-3.5" />
                         </button>
                         {canEdit && (
-                          <button
-                            type="button"
-                            onClick={() => openEditDrawer(emp)}
-                            title="Edit Employee"
-                            className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer"
-                          >
-                            <RiEditLine className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                        {canEdit && (
-                          <button
-                            type="button"
-                            disabled={togglingId === emp.id}
-                            onClick={() =>
-                              setConfirmToggle({
-                                employee: emp,
-                                nextStatus: emp.isActive ? 'INACTIVE' : 'ACTIVE',
-                              })
-                            }
-                            className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
-                              emp.isActive
-                                ? 'border-rose-200 bg-rose-50 text-[#A7144C] hover:bg-rose-100'
-                                : 'border-[#3C9F89]/30 bg-[#EBF7F4] text-[#057A70] hover:bg-[#DDF2EC]'
-                            }`}
-                          >
-                            {emp.isActive ? (
-                              <>Deactivate</>
-                            ) : (
-                              <>
-                                <RiCheckLine className="h-3 w-3" />
-                                Activate
-                              </>
-                            )}
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/masters/employees/${emp.id}/edit`)}
+                              title="Edit Employee"
+                              className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70]"
+                            >
+                              <RiEditLine className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={togglingId === emp.id}
+                              onClick={() =>
+                                setConfirmToggle({
+                                  employee: emp,
+                                  nextStatus: emp.isActive ? 'INACTIVE' : 'ACTIVE',
+                                })
+                              }
+                              title={emp.isActive ? 'Deactivate Employee' : 'Activate Employee'}
+                              className={`rounded-lg p-1.5 ${
+                                emp.isActive
+                                  ? 'text-[#A7144C] hover:bg-[#FFF2F6]'
+                                  : 'text-[#057A70] hover:bg-[#EBF7F4]'
+                              }`}
+                            >
+                              {emp.isActive ? (
+                                <RiCloseLine className="h-3.5 w-3.5" />
+                              ) : (
+                                <RiCheckLine className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </>
                         )}
                       </div>
                     </td>
@@ -617,7 +536,7 @@ export const EmployeesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* View Employee Details Right-Side Drawer */}
+      {/* View Employee Drawer */}
       {viewEmployee && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-black/40"
@@ -632,8 +551,8 @@ export const EmployeesPage: React.FC = () => {
                 <h3 className="font-brand text-lg font-extrabold text-[#242424]">
                   {viewEmployee.name}
                 </h3>
-                <p className="text-xs font-semibold text-[#057A70]">
-                  Code: {viewEmployee.employeeCode} · {viewEmployee.designation}
+                <p className="font-mono text-xs font-bold text-[#057A70]">
+                  Code: {viewEmployee.employeeCode} · {viewEmployee.status}
                 </p>
               </div>
               <button
@@ -645,235 +564,75 @@ export const EmployeesPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+            <div className="flex-1 space-y-3 overflow-y-auto p-5 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-[#F8FAFC] p-3">
-                  <span className="text-[11px] font-semibold text-[#545454]">Employee Code</span>
-                  <p className="mt-1 font-extrabold text-[#057A70]">{viewEmployee.employeeCode}</p>
+                  <span className="text-[11px] font-semibold text-[#545454]">Branch</span>
+                  <p className="mt-1 font-bold text-[#242424]">{viewEmployee.branchName || '—'}</p>
                 </div>
                 <div className="rounded-xl bg-[#F8FAFC] p-3">
-                  <span className="text-[11px] font-semibold text-[#545454]">Status</span>
-                  <p className="mt-1 font-bold text-[#242424]">{viewEmployee.status}</p>
+                  <span className="text-[11px] font-semibold text-[#545454]">Designation</span>
+                  <p className="mt-1 font-bold text-[#242424]">{viewEmployee.designation || '—'}</p>
                 </div>
                 <div className="rounded-xl bg-[#F8FAFC] p-3">
-                  <span className="text-[11px] font-semibold text-[#545454]">Phone</span>
+                  <span className="text-[11px] font-semibold text-[#545454]">Mobile Number</span>
                   <p className="mt-1 font-bold text-[#242424]">{viewEmployee.phone || '—'}</p>
                 </div>
                 <div className="rounded-xl bg-[#F8FAFC] p-3">
-                  <span className="text-[11px] font-semibold text-[#545454]">Branch</span>
-                  <p className="mt-1 font-bold text-[#242424]">
-                    {viewEmployee.branchName || 'Unassigned'}
-                  </p>
+                  <span className="text-[11px] font-semibold text-[#545454]">Alt. Mobile</span>
+                  <p className="mt-1 font-bold text-[#242424]">{viewEmployee.alternativeMobile || '—'}</p>
+                </div>
+                <div className="col-span-2 rounded-xl bg-[#F8FAFC] p-3">
+                  <span className="text-[11px] font-semibold text-[#545454]">Email</span>
+                  <p className="mt-1 font-bold text-[#242424]">{viewEmployee.email || '—'}</p>
                 </div>
                 <div className="rounded-xl bg-[#F8FAFC] p-3">
-                  <span className="text-[11px] font-semibold text-[#545454]">Joining Date</span>
+                  <span className="text-[11px] font-semibold text-[#545454]">Date of Birth</span>
+                  <p className="mt-1 font-bold text-[#242424]">{formatDate(viewEmployee.dateOfBirth)}</p>
+                </div>
+                <div className="rounded-xl bg-[#F8FAFC] p-3">
+                  <span className="text-[11px] font-semibold text-[#545454]">Date of Joining</span>
                   <p className="mt-1 font-bold text-[#242424]">{formatDate(viewEmployee.joiningDate)}</p>
                 </div>
                 <div className="rounded-xl bg-[#F8FAFC] p-3">
-                  <span className="text-[11px] font-semibold text-[#545454]">Commission %</span>
-                  <p className="mt-1 font-bold text-[#057A70]">
-                    {Number(viewEmployee.commissionPercentage || 0).toFixed(1)}%
-                  </p>
+                  <span className="text-[11px] font-semibold text-[#545454]">Gender</span>
+                  <p className="mt-1 font-bold text-[#242424]">{viewEmployee.gender || '—'}</p>
                 </div>
-                <div className="rounded-xl bg-[#F8FAFC] p-3 col-span-2">
-                  <span className="text-[11px] font-semibold text-[#545454]">Monthly Salary</span>
+                <div className="rounded-xl bg-[#F8FAFC] p-3">
+                  <span className="text-[11px] font-semibold text-[#545454]">Commission %</span>
+                  <p className="mt-1 font-bold text-[#057A70]">{viewEmployee.commissionPercentage}%</p>
+                </div>
+                <div className="col-span-2 rounded-xl bg-[#F8FAFC] p-3">
+                  <span className="text-[11px] font-semibold text-[#545454]">Salary</span>
                   <p className="mt-1 font-bold text-[#242424]">
                     {viewEmployee.salaryRestricted || viewEmployee.salary === null
                       ? 'Restricted'
                       : formatCurrency(viewEmployee.salary)}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#EBEBEB] p-3">
-                  <span className="text-[11px] font-semibold text-[#545454]">Created Date</span>
-                  <p className="mt-1 font-bold text-[#242424]">{formatDate(viewEmployee.createdAt)}</p>
-                </div>
-                <div className="rounded-xl border border-[#EBEBEB] p-3">
-                  <span className="text-[11px] font-semibold text-[#545454]">Last Updated</span>
-                  <p className="mt-1 font-bold text-[#242424]">{formatDate(viewEmployee.updatedAt)}</p>
-                </div>
+              </div>
+              <div className="rounded-xl border border-[#EBEBEB] p-3">
+                <span className="text-[11px] font-bold uppercase text-[#545454]">Address</span>
+                <p className="mt-1 font-semibold text-[#242424]">{viewEmployee.address || '—'}</p>
               </div>
             </div>
-          </div>
-        </div>
-      )}
 
-      {/* Add / Edit Employee Right-Side Drawer */}
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/40"
-          onClick={() => !saving && setDrawerOpen(false)}
-        >
-          <div
-            className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-[#EBEBEB] px-5 py-4">
-              <div>
-                <h3 className="font-brand text-lg font-extrabold text-[#242424]">
-                  {editingId ? 'Edit Employee' : 'Add Employee'}
-                </h3>
-                <p className="text-xs font-semibold text-[#545454]">
-                  {editingId
-                    ? 'Employee code is read-only and cannot be changed'
-                    : 'Employee code will be generated automatically'}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => setDrawerOpen(false)}
-                className="rounded-lg p-1.5 text-[#545454] hover:bg-[#F8FAFC]"
-              >
-                <RiCloseLine className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
-              <div className="flex-1 space-y-3.5 overflow-y-auto p-5 text-xs">
-                {formError && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 font-semibold text-rose-800"
-                  >
-                    <RiErrorWarningLine className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-                    <span>{formError}</span>
-                  </div>
-                )}
-
-                <div>
-                  <label className="mb-1 block font-bold text-[#545454]">Employee Code</label>
-                  <input
-                    value={
-                      editingId
-                        ? form.employeeCode
-                        : nextCodePreview || 'Auto-generated on creation'
-                    }
-                    readOnly
-                    disabled
-                    className="w-full cursor-not-allowed rounded-xl border border-[#EBEBEB] bg-[#EBF7F4]/60 px-3 py-2 font-bold text-[#057A70] outline-none"
-                  />
-                  {!editingId && (
-                    <p className="mt-1 text-[10px] font-semibold text-[#6B7280]">
-                      Employee code will be generated automatically.
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-bold text-[#545454]">Full Name *</label>
-                  <input
-                    value={form.name}
-                    onChange={(e) => {
-                      setForm({ ...form, name: e.target.value });
-                      if (formError) setFormError(null);
-                    }}
-                    placeholder="Aarav Sharma"
-                    className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block font-bold text-[#545454]">Designation</label>
-                    <input
-                      value={form.designation}
-                      onChange={(e) => setForm({ ...form, designation: e.target.value })}
-                      placeholder="Sales Executive"
-                      className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-[#545454]">Phone</label>
-                    <input
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      placeholder="9820112233"
-                      className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block font-bold text-[#545454]">Branch</label>
-                    <select
-                      value={form.branchId}
-                      onChange={(e) => setForm({ ...form, branchId: e.target.value })}
-                      className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 font-semibold text-[#242424] outline-none focus:border-[#3C9F89]"
-                    >
-                      <option value="">Unassigned / All</option>
-                      {branches.map((b) => (
-                        <option key={b.id} value={String(b.id)}>
-                          {b.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-[#545454]">Joining Date</label>
-                    <input
-                      type="date"
-                      value={form.joiningDate}
-                      onChange={(e) => setForm({ ...form, joiningDate: e.target.value })}
-                      className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 font-semibold text-[#242424] outline-none focus:border-[#3C9F89]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1 block font-bold text-[#545454]">Commission %</label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={form.commissionPercentage}
-                      onChange={(e) => setForm({ ...form, commissionPercentage: e.target.value })}
-                      className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 font-semibold text-[#242424] outline-none focus:border-[#3C9F89]"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-[#545454]">Monthly Salary</label>
-                    <input
-                      type="number"
-                      value={form.salary}
-                      onChange={(e) => setForm({ ...form, salary: e.target.value })}
-                      className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 font-semibold text-[#242424] outline-none focus:border-[#3C9F89]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-bold text-[#545454]">Status</label>
-                  <select
-                    value={form.status}
-                    onChange={(e) => setForm({ ...form, status: e.target.value as 'ACTIVE' | 'INACTIVE' })}
-                    className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 font-semibold text-[#242424] outline-none focus:border-[#3C9F89]"
-                  >
-                    <option value="ACTIVE">Active</option>
-                    <option value="INACTIVE">Inactive</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 border-t border-[#EBEBEB] px-5 py-3.5 text-xs">
+            {canEdit && (
+              <div className="flex justify-end border-t border-[#EBEBEB] px-5 py-3">
                 <button
                   type="button"
-                  disabled={saving}
-                  onClick={() => setDrawerOpen(false)}
-                  className="rounded-xl border border-[#EBEBEB] bg-white px-4 py-2 font-bold text-[#545454] hover:bg-[#F8FAFC]"
+                  onClick={() => {
+                    const empId = viewEmployee.id;
+                    setViewEmployee(null);
+                    navigate(`/masters/employees/${empId}/edit`);
+                  }}
+                  className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-bold text-white hover:bg-[#057A70]"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 py-2 font-bold text-white hover:bg-[#057A70] disabled:opacity-60 cursor-pointer"
-                >
-                  {saving && <RiRefreshLine className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{saving ? 'Saving...' : editingId ? 'Update Employee' : 'Create Employee'}</span>
+                  <RiEditLine className="h-3.5 w-3.5" />
+                  Edit Employee
                 </button>
               </div>
-            </form>
+            )}
           </div>
         </div>
       )}
@@ -882,24 +641,22 @@ export const EmployeesPage: React.FC = () => {
       {confirmToggle && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => !togglingId && setConfirmToggle(null)}
+          onClick={() => setConfirmToggle(null)}
         >
           <div
             className="w-full max-w-sm rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 className="font-brand text-base font-extrabold text-[#242424]">
-              {confirmToggle.nextStatus === 'INACTIVE' ? 'Deactivate Employee?' : 'Activate Employee?'}
+              {confirmToggle.nextStatus === 'ACTIVE' ? 'Activate Employee?' : 'Deactivate Employee?'}
             </h3>
             <p className="mt-2 text-xs font-semibold text-[#545454]">
-              {confirmToggle.nextStatus === 'INACTIVE'
-                ? 'This employee will become inactive and will no longer be available for new operational assignments.'
-                : `${confirmToggle.employee.name} (${confirmToggle.employee.employeeCode}) will become active and available for operational assignments again.`}
+              <strong>{confirmToggle.employee.name}</strong> ({confirmToggle.employee.employeeCode}) will be marked{' '}
+              <strong>{confirmToggle.nextStatus}</strong>. Attendance, payroll, salary slips, and commission history will be safely preserved.
             </p>
             <div className="mt-4 flex items-center justify-end gap-2">
               <button
                 type="button"
-                disabled={Boolean(togglingId)}
                 onClick={() => setConfirmToggle(null)}
                 className="rounded-xl border border-[#EBEBEB] bg-white px-3.5 py-2 text-xs font-bold text-[#545454]"
               >
@@ -907,17 +664,17 @@ export const EmployeesPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                disabled={Boolean(togglingId)}
+                disabled={togglingId === confirmToggle.employee.id}
                 onClick={handleConfirmToggle}
                 className={`rounded-xl px-3.5 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60 ${
-                  confirmToggle.nextStatus === 'INACTIVE' ? 'bg-[#A7144C]' : 'bg-[#3C9F89]'
+                  confirmToggle.nextStatus === 'ACTIVE' ? 'bg-[#3C9F89]' : 'bg-[#A7144C]'
                 }`}
               >
-                {togglingId
+                {togglingId === confirmToggle.employee.id
                   ? 'Updating...'
-                  : confirmToggle.nextStatus === 'INACTIVE'
-                    ? 'Deactivate'
-                    : 'Activate'}
+                  : confirmToggle.nextStatus === 'ACTIVE'
+                  ? 'Activate'
+                  : 'Deactivate'}
               </button>
             </div>
           </div>
