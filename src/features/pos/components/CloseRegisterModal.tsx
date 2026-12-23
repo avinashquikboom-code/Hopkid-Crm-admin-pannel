@@ -12,7 +12,7 @@ import { formatCurrency } from '@/shared/lib/format';
 import { useToast } from '@/shared/context/ToastContext';
 import { posApi } from '@/features/pos/api';
 
-const DENOMS = [1, 2, 5, 10, 20, 50, 100, 200, 500] as const;
+const DENOMS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 2000] as const;
 
 const emptyDenoms = (): Record<string, number> =>
   Object.fromEntries(DENOMS.map((d) => [String(d), 0]));
