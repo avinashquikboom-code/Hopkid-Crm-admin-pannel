@@ -147,7 +147,6 @@ export const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
 
   const [stores, setStores] = useState<Array<{ id: number; code: string; name: string; city?: string }>>([]);
-  const [storeSearch, setStoreSearch] = useState('');
   const [selectedStoreId, setSelectedStoreId] = useState<number | ''>('');
   const [storesLoading, setStoresLoading] = useState(false);
 
@@ -156,7 +155,7 @@ export const LoginPage: React.FC = () => {
     let cancelled = false;
     setStoresLoading(true);
     apiRequest<{ stores?: Array<{ id: number; code: string; name: string; city?: string }>; data?: { stores?: Array<{ id: number; code: string; name: string; city?: string }> } }>(
-      `/auth/stores${storeSearch.trim() ? `?search=${encodeURIComponent(storeSearch.trim())}` : ''}`
+      '/auth/stores'
     )
       .then((res) => {
         if (cancelled) return;
@@ -178,7 +177,7 @@ export const LoginPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [loginMode, storeSearch]);
+  }, [loginMode]);
 
   if (isAuthenticated) {
     return <Navigate to={user?.roleName === 'Store POS' ? '/POS/Pos1' : '/Dashboard/Index'} replace />;
@@ -357,13 +356,6 @@ export const LoginPage: React.FC = () => {
                 <label htmlFor="store-select" className="block text-xs font-semibold text-[#374151]">
                   Select Active Store
                 </label>
-                <input
-                  type="text"
-                  value={storeSearch}
-                  onChange={(e) => setStoreSearch(e.target.value)}
-                  placeholder="Search store name or code..."
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2 text-xs font-medium text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none"
-                />
                 <div className="relative">
                   <RiStore2Line className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
                   <select
