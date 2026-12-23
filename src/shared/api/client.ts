@@ -145,8 +145,9 @@ export async function apiRequest<T = any>(
   const token = getToken();
   const requestId = generateRequestId();
   const method = (options.method || 'GET').toUpperCase();
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     'X-Request-Id': requestId,
     'X-Source-App': 'CRM_ADMIN',
     ...(options.headers as Record<string, string> | undefined),

@@ -13,6 +13,7 @@ const ExpenseTypesPage = page(masterLists, 'ExpenseTypesPage');
 const AdditionalChargesPage = page(masterLists, 'AdditionalChargesPage');
 const BanksPage = page(masterLists, 'BanksPage');
 const BranchesPage = page(() => import('@/features/masters/pages/BranchesPage'), 'BranchesPage');
+const BranchMasterFormPage = page(() => import('@/features/masters/pages/BranchMasterFormPage'), 'BranchMasterFormPage');
 const EmployeesPage = page(() => import('@/features/masters/pages/EmployeesPage'), 'EmployeesPage');
 
 const lookups = () => import('@/features/inventory/pages/InventoryLookupPages');
@@ -69,6 +70,8 @@ export const SHELL_ROUTES: AppRoute[] = [
 
   // Masters
   { path: '/masters/branches', element: <BranchesPage /> },
+  { path: '/masters/branches/new', element: <BranchMasterFormPage /> },
+  { path: '/masters/branches/:id/edit', element: <BranchMasterFormPage /> },
   { path: '/masters/employees', element: <EmployeesPage /> },
   { path: '/masters/tax-groups', element: <TaxGroupsPage /> },
   { path: '/masters/coupons', element: <CouponsPage /> },
