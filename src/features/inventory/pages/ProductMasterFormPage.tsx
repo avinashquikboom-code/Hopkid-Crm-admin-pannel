@@ -559,19 +559,29 @@ export const ProductMasterFormPage: React.FC = () => {
       };
 
       if (isEdit && id) {
-        await inventoryApi.updateProductFull(Number(id), payload);
+        const res = await inventoryApi.updateProductFull(Number(id), payload);
+        if (!res?.item?.id) throw new Error('Product update could not be confirmed by server.');
         showToast('Product updated successfully');
         setDirty(false);
-        if (!stayOnPage) navigate('/inventory/products');
+        if (!stayOnPage) navigate('/inventory/products', { replace: true, state: { refreshAt: Date.now() } });
       } else {
         const res = await inventoryApi.createProductFull(payload);
-        const createdItemCode = res.item?.item_code || '';
-        showToast(createdItemCode ? `Product created (${createdItemCode})` : 'Product created successfully');
+        if (!res?.item?.id) throw new Error('Product creation could not be confirmed by server.');
+        showToast('Product created successfully');
         setDirty(false);
-        if (stayOnPage && res.item?.id) {
-          navigate(`/inventory/products/${res.item.id}/edit`, { replace: true });
+        if (stayOnPage) {
+          // Reset the form and fetch the next auto-generated item code for the next product
+          const nextRes = await inventoryApi.nextItemCode().catch(() => ({ data: undefined, itemCode: undefined, nextCode: undefined }));
+          const nextCode = nextRes?.data?.itemCode || nextRes?.itemCode || nextRes?.nextCode || '';
+          setForm({ ...INITIAL_FORM, itemCode: nextCode });
+          setImages([]);
+          setVariants([]);
+          setSelectedSize('');
+          setSelectedColor('');
+          setFieldErrors({});
+          if (editorRef.current) editorRef.current.innerHTML = '';
         } else {
-          navigate('/inventory/products');
+          navigate('/inventory/products', { replace: true, state: { refreshAt: Date.now() } });
         }
       }
     } catch (err: any) {

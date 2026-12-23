@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  canPlayOrderSound,
   notificationSoundService,
   readSoundEnabled,
   readSoundVolume,
@@ -44,7 +45,12 @@ export function useOrderNotifications({ userId, branchId, branchName }: UseOrder
       soundEnabledRef.current = next;
       setSoundEnabledState(next);
       writeSoundEnabled(next, userId, branchId);
-      if (next) notificationSoundService.unlock();
+      if (next) {
+        notificationSoundService.unlock();
+      } else {
+        notificationSoundService.stopAll();
+        setAudioBlocked(false);
+      }
     },
     [userId, branchId]
   );
@@ -61,11 +67,15 @@ export function useOrderNotifications({ userId, branchId, branchName }: UseOrder
   }, []);
 
   const testSound = useCallback(async () => {
+    if (!soundEnabledRef.current || !canPlayOrderSound(userId, branchId)) {
+      notificationSoundService.stopAll();
+      return { played: false, blocked: false };
+    }
     notificationSoundService.unlock();
-    const res = await notificationSoundService.playBell(volumeRef.current);
+    const res = await notificationSoundService.playBell(volumeRef.current, { userId, branchId });
     setAudioBlocked(res.blocked);
     return res;
-  }, []);
+  }, [userId, branchId]);
 
   const dismissOrder = useCallback((orderId: number, orderNo: string) => {
     setIncomingOrders((prev) => prev.filter((o) => !(o.id === orderId && o.orderNo === orderNo)));
@@ -94,8 +104,8 @@ export function useOrderNotifications({ userId, branchId, branchName }: UseOrder
     const unsubscribe = orderNotificationService.subscribe((orders) => {
       setIncomingOrders((prev) => [...orders, ...prev].slice(0, 5));
 
-      if (soundEnabledRef.current) {
-        void notificationSoundService.playBell(volumeRef.current).then((res) => {
+      if (soundEnabledRef.current && canPlayOrderSound(userId, branchId)) {
+        void notificationSoundService.playBell(volumeRef.current, { userId, branchId }).then((res) => {
           if (res.blocked) setAudioBlocked(true);
           else setAudioBlocked(false);
         });
@@ -110,7 +120,7 @@ export function useOrderNotifications({ userId, branchId, branchName }: UseOrder
       unsubscribe();
       orderNotificationService.stop();
     };
-  }, [branchId, branchName]);
+  }, [userId, branchId, branchName]);
 
   return {
     soundEnabled,

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   RiAddLine,
   RiDeleteBinLine,
@@ -18,6 +18,7 @@ const nameOf = (records: MasterRecord[], id: unknown) => records.find((r) => r.i
 
 export const ProductsPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { showToast } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
@@ -62,7 +63,7 @@ export const ProductsPage: React.FC = () => {
 
   useEffect(() => {
     loadProducts();
-  }, [search]);
+  }, [search, (location.state as { refreshAt?: number } | null)?.refreshAt]);
 
   useEffect(() => {
     Promise.all([

@@ -112,12 +112,19 @@ export const OrderSoundToggle: React.FC<OrderSoundToggleProps> = ({
 
           <button
             type="button"
+            disabled={!enabled}
+            title={enabled ? 'Play sample bell sound' : 'Enable order sound to test'}
             onClick={() => {
+              if (!enabled) return;
               onTestSound();
             }}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-3 py-2 text-[11px] font-bold text-white hover:bg-[#057A70] cursor-pointer"
+            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-3 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#057A70] cursor-pointer disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:cursor-not-allowed"
           >
-            <RiNotification3Line className="h-3.5 w-3.5" />
+            {enabled ? (
+              <RiNotification3Line className="h-3.5 w-3.5" />
+            ) : (
+              <RiNotificationOffLine className="h-3.5 w-3.5" />
+            )}
             Test Sound
           </button>
         </div>
