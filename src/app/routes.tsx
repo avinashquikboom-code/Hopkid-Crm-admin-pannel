@@ -11,7 +11,8 @@ const CouponsPage = page(masterLists, 'CouponsPage');
 const LoyaltyRulesPage = page(masterLists, 'LoyaltyRulesPage');
 const ExpenseTypesPage = page(masterLists, 'ExpenseTypesPage');
 const AdditionalChargesPage = page(masterLists, 'AdditionalChargesPage');
-const BanksPage = page(masterLists, 'BanksPage');
+const BanksPage = page(() => import('@/features/masters/pages/BanksPage'), 'BanksPage');
+const BankMasterFormPage = page(() => import('@/features/masters/pages/BankMasterFormPage'), 'BankMasterFormPage');
 const BranchesPage = page(() => import('@/features/masters/pages/BranchesPage'), 'BranchesPage');
 const BranchMasterFormPage = page(() => import('@/features/masters/pages/BranchMasterFormPage'), 'BranchMasterFormPage');
 const EmployeesPage = page(() => import('@/features/masters/pages/EmployeesPage'), 'EmployeesPage');
@@ -91,6 +92,10 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/masters/expense-types', element: <ExpenseTypesPage /> },
   { path: '/masters/additional-charges', element: <AdditionalChargesPage /> },
   { path: '/masters/banks', element: <BanksPage /> },
+  { path: '/masters/banks/new', element: <BankMasterFormPage /> },
+  { path: '/masters/banks/:id/edit', element: <BankMasterFormPage /> },
+  { path: '/Bank/AddBank', element: <BankMasterFormPage /> },
+  { path: '/Bank/BankList', element: <BanksPage /> },
 
   // Inventory
   { path: '/inventory/brands', element: <BrandsPage /> },

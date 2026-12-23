@@ -133,6 +133,64 @@ export const subCategoriesApi = {
   },
 };
 
+export interface BankRecord {
+  id: number;
+  bankGroup: string;
+  bankName: string;
+  ifscCode: string;
+  accountHolderName: string;
+  accountNumber: string;
+  branchName: string;
+  swiftCode: string;
+  openingBalanceCredit: number;
+  openingBalanceDebit: number;
+  country: string;
+  state: string;
+  city: string;
+  addressLine1: string;
+  addressLine2: string;
+  pincode: string;
+  branchIds: number[];
+  branchNames: string[];
+  isUpiAvailable: boolean;
+  isActive: boolean;
+  createdAt?: string;
+}
+
+export const banksApi = {
+  list: (params: { page?: number; limit?: number; search?: string; active?: string } = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    return apiRequest<{ items: BankRecord[]; total: number; page: number; limit: number; totalPages: number }>(
+      `/masters/banks${qs.toString() ? `?${qs}` : ''}`
+    );
+  },
+  get: (id: number) => apiRequest<{ item: BankRecord }>(`/masters/banks/${id}`),
+  create: (input: Partial<BankRecord>) =>
+    apiRequest<{ success: boolean; item: BankRecord }>('/masters/banks', { method: 'POST', body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<BankRecord>) =>
+    apiRequest<{ success: boolean; item: BankRecord }>(`/masters/banks/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
+  remove: (id: number) => apiRequest<{ ok: boolean }>(`/masters/banks/${id}`, { method: 'DELETE' }),
+  exportCsv: async () => {
+    const token = getToken();
+    const res = await fetch(`${CRM_API_BASE}/masters/banks/export`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new Error('Failed to export banks.');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `hopkid-banks-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
+};
+
 export const mastersApi = {
   /** Every record of a collection, up to the backend's page limit of 100. */
   list: async (collection: MasterCollection) =>
