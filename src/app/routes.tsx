@@ -23,8 +23,10 @@ const DepartmentsPage = page(lookups, 'DepartmentsPage');
 const ColorsPage = page(lookups, 'ColorsPage');
 const SizesPage = page(lookups, 'SizesPage');
 const SizeGroupsPage = page(lookups, 'SizeGroupsPage');
-const CategoriesPage = page(lookups, 'CategoriesPage');
-const SubCategoriesPage = page(lookups, 'SubCategoriesPage');
+const CategoriesPage = page(() => import('@/features/inventory/pages/CategoriesPage'), 'CategoriesPage');
+const CategoryFormPage = page(() => import('@/features/inventory/pages/CategoryFormPage'), 'CategoryFormPage');
+const SubCategoriesPage = page(() => import('@/features/inventory/pages/SubCategoriesPage'), 'SubCategoriesPage');
+const SubCategoryFormPage = page(() => import('@/features/inventory/pages/SubCategoryFormPage'), 'SubCategoryFormPage');
 const NotFoundRegisterPage = page(lookups, 'NotFoundRegisterPage');
 const ProductsPage = page(() => import('@/features/inventory/pages/ProductsPage'), 'ProductsPage');
 const ProductMasterFormPage = page(() => import('@/features/inventory/pages/ProductMasterFormPage'), 'ProductMasterFormPage');
@@ -45,6 +47,9 @@ const SalesInvoicesPage = page(() => import('@/features/sales/pages/SalesInvoice
 const PaymentTransactionsPage = page(() => import('@/features/payments/pages/PaymentTransactionsPage'), 'PaymentTransactionsPage');
 const ExpensesPage = page(() => import('@/features/payments/pages/ExpensesPage'), 'ExpensesPage');
 const ReportsPage = page(() => import('@/features/reports/pages/ReportsPage'), 'ReportsPage');
+const SalesItemRegisterPage = page(() => import('@/features/reports/pages/SalesItemRegisterPage'), 'SalesItemRegisterPage');
+const SalesReturnItemRegisterPage = page(() => import('@/features/reports/pages/SalesReturnItemRegisterPage'), 'SalesReturnItemRegisterPage');
+const BrandWiseSalesSummaryPage = page(() => import('@/features/reports/pages/BrandWiseSalesSummaryPage'), 'BrandWiseSalesSummaryPage');
 const VariantStockLevelsPage = page(() => import('@/features/crm/pages/VariantStockLevelsPage'), 'VariantStockLevelsPage');
 const CrmDiscountsPage = page(() => import('@/features/crm/pages/CrmDiscountsPage'), 'CrmDiscountsPage');
 const VouchersPage = page(() => import('@/features/gift-cards/pages/VouchersPage'), 'VouchersPage');
@@ -91,10 +96,25 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/inventory/sizes', element: <SizesPage /> },
   { path: '/inventory/size-groups', element: <SizeGroupsPage /> },
   { path: '/inventory/categories', element: <CategoriesPage /> },
+  { path: '/inventory/categories/new', element: <CategoryFormPage /> },
+  { path: '/inventory/categories/:id/edit', element: <CategoryFormPage /> },
+  { path: '/Category/CategoryList', element: <CategoriesPage /> },
+  { path: '/Category/CategoryAdd', element: <CategoryFormPage /> },
+  { path: '/Category/CategoryUpdate', element: <CategoryFormPage /> },
   { path: '/inventory/sub-categories', element: <SubCategoriesPage /> },
+  { path: '/inventory/sub-categories/new', element: <SubCategoryFormPage /> },
+  { path: '/inventory/sub-categories/:id/edit', element: <SubCategoryFormPage /> },
+  { path: '/SubCategory/SubCategoryList', element: <SubCategoriesPage /> },
+  { path: '/SubCategory/SubCategoryAdd', element: <SubCategoryFormPage /> },
+  { path: '/SubCategory/SubCategoryUpdate', element: <SubCategoryFormPage /> },
   { path: '/inventory/products', element: <ProductsPage /> },
   { path: '/inventory/products/new', element: <ProductMasterFormPage /> },
   { path: '/inventory/products/:id/edit', element: <ProductMasterFormPage /> },
+  { path: '/inventory/products/:id/view', element: <ProductMasterFormPage readOnly /> },
+  { path: '/Product/ProductList', element: <ProductsPage /> },
+  { path: '/Product/ProductAdd', element: <ProductMasterFormPage /> },
+  { path: '/Product/ProductEdit/:id', element: <ProductMasterFormPage /> },
+  { path: '/Product/ProductView/:id', element: <ProductMasterFormPage readOnly /> },
   { path: '/inventory/stock-verification', element: <StockVerificationPage /> },
   { path: '/inventory/not-found-register', element: <NotFoundRegisterPage /> },
 
@@ -127,6 +147,12 @@ export const SHELL_ROUTES: AppRoute[] = [
 
   // Reports, CRM, gift cards, utilities
   { path: '/reports', element: <ReportsPage /> },
+  { path: '/Report/Report', element: <ReportsPage /> },
+  { path: '/Report/SalesandItemReport', element: <SalesItemRegisterPage /> },
+  { path: '/Report/SalesandItemReportBrandWise', element: <SalesItemRegisterPage brandWise /> },
+  { path: '/Report/SalesandItemReturn', element: <SalesReturnItemRegisterPage /> },
+  { path: '/Report/BrandwiseSalesAndItemReturnReport', element: <SalesReturnItemRegisterPage brandWise /> },
+  { path: '/Report/BrandwiseSalesSummaryReport', element: <BrandWiseSalesSummaryPage /> },
   { path: '/crm/variant-stock', element: <VariantStockLevelsPage /> },
   { path: '/crm/discounts', element: <CrmDiscountsPage /> },
   { path: '/gift-cards/vouchers', element: <VouchersPage /> },

@@ -46,7 +46,14 @@ interface VariantRow {
   itemCode: string;
   sku: string;
   imageUrl: string;
+  purchasePrice: string;
+  landingCost: string;
+  discountPercent: string;
+  mrp: string;
+  sellingMargin: string;
   price: string;
+  onlinePrice: string;
+  minQty: string;
   stock: string;
 }
 
@@ -134,7 +141,7 @@ const GST_TAX_OPTIONS: SearchableOption[] = [
   { value: 'Exempt', label: 'Tax Exempt (0%)' },
 ];
 
-export const ProductMasterFormPage: React.FC = () => {
+export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOnly = false }) => {
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -255,7 +262,14 @@ export const ProductMasterFormPage: React.FC = () => {
               itemCode: v.item_code || '',
               sku: v.barcode || v.item_code || '',
               imageUrl: v.image_url || '',
+              purchasePrice: String(v.purchase_price ?? 0),
+              landingCost: String(v.landing_cost ?? v.purchase_price ?? 0),
+              discountPercent: String(v.discount_percent ?? 0),
+              mrp: String(v.mrp ?? v.selling_price ?? 0),
+              sellingMargin: String(v.selling_margin ?? 0),
               price: String(v.selling_price ?? v.mrp ?? ''),
+              onlinePrice: String(v.online_price ?? v.selling_price ?? v.mrp ?? ''),
+              minQty: String(v.min_qty ?? 1),
               stock: String(v.stock_qty ?? 0),
             }))
           );
@@ -442,7 +456,14 @@ export const ProductMasterFormPage: React.FC = () => {
         itemCode: code,
         sku: code,
         imageUrl: '',
+        purchasePrice: '0',
+        landingCost: '0',
+        discountPercent: form.discount || '0',
+        mrp: form.price || '0',
+        sellingMargin: '0',
         price: form.price || '0',
+        onlinePrice: form.price || '0',
+        minQty: '1',
         stock: form.openingStock || '0',
       },
     ]);
@@ -552,8 +573,14 @@ export const ProductMasterFormPage: React.FC = () => {
           item_code: v.itemCode,
           barcode: v.sku || v.itemCode,
           image_url: v.imageUrl || null,
-          mrp: Number(v.price || basePrice),
+          purchase_price: Number(v.purchasePrice || 0),
+          landing_cost: Number(v.landingCost || v.purchasePrice || 0),
+          discount_percent: Number(v.discountPercent || 0),
+          mrp: Number(v.mrp || v.price || basePrice),
+          selling_margin: Number(v.sellingMargin || 0),
           selling_price: Number(v.price || finalSellingPrice),
+          online_price: Number(v.onlinePrice || v.price || finalSellingPrice),
+          min_qty: Math.max(1, Math.floor(Number(v.minQty || 1))),
           stock_qty: Math.max(0, Math.floor(Number(v.stock || 0))),
         })),
       };
@@ -615,7 +642,7 @@ export const ProductMasterFormPage: React.FC = () => {
           </div>
           <div>
             <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#242424]">
-              {isEdit ? 'Edit Product Master' : 'Add Product Master'}
+              {readOnly ? 'View Product Details' : isEdit ? 'Edit Product Master' : 'Add Product Master'}
             </h1>
             <p className="text-xs font-semibold text-[#545454]">
               Configure classification, pricing, taxes, gallery images, and size/color variants.
@@ -1063,59 +1090,81 @@ export const ProductMasterFormPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-left text-xs">
+          <table className="w-full min-w-[1650px] text-left text-xs">
             <thead>
               <tr className="border-b border-[#EBEBEB] bg-[#F8FAFC] text-[10px] font-extrabold uppercase text-[#545454]">
-                <th className="px-3 py-2.5">#</th>
-                <th className="px-3 py-2.5">Size</th>
-                <th className="px-3 py-2.5">Online Size</th>
-                <th className="px-3 py-2.5">Color</th>
-                <th className="px-3 py-2.5">Variant</th>
-                <th className="px-3 py-2.5">Item Code</th>
-                <th className="px-3 py-2.5">Item SKU</th>
-                <th className="px-3 py-2.5">Images</th>
-                <th className="px-3 py-2.5">Price (₹)</th>
-                <th className="px-3 py-2.5">Stock</th>
-                <th className="px-3 py-2.5 text-right">Action</th>
+                <th className="px-2.5 py-2.5">#</th>
+                <th className="px-2.5 py-2.5 text-center">Delete</th>
+                <th className="px-2.5 py-2.5">Size</th>
+                <th className="px-2.5 py-2.5">Online Size</th>
+                <th className="px-2.5 py-2.5">Color</th>
+                <th className="px-2.5 py-2.5">Variant</th>
+                <th className="px-2.5 py-2.5">Item Code</th>
+                <th className="px-2.5 py-2.5">Item SKU</th>
+                <th className="px-2.5 py-2.5">Images</th>
+                <th className="px-2.5 py-2.5">Purchase</th>
+                <th className="px-2.5 py-2.5">Landing</th>
+                <th className="px-2.5 py-2.5">Disc (%)</th>
+                <th className="px-2.5 py-2.5">MRP</th>
+                <th className="px-2.5 py-2.5">Margin (%)</th>
+                <th className="px-2.5 py-2.5">Selling</th>
+                <th className="px-2.5 py-2.5">Online</th>
+                <th className="px-2.5 py-2.5">Min Qty</th>
+                <th className="px-2.5 py-2.5">Stock</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EBEBEB]">
               {variants.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="py-8 text-center text-xs font-semibold text-[#6B7280]">
+                  <td colSpan={18} className="py-8 text-center text-xs font-semibold text-[#6B7280]">
                     No variants added yet. Select a size and color above and click <strong>Add</strong> (a default variant is auto-created on save if left empty).
                   </td>
                 </tr>
               ) : (
                 variants.map((v, idx) => (
                   <tr key={v.localId} className="hover:bg-[#F8FAFC]">
-                    <td className="px-3 py-2 font-bold text-[#545454]">{idx + 1}</td>
-                    <td className="px-3 py-2 font-bold text-[#242424]">{v.size}</td>
-                    <td className="px-3 py-2">
+                    <td className="px-2.5 py-2 font-bold text-[#545454]">{idx + 1}</td>
+                    <td className="px-2.5 py-2 text-center">
+                      {!readOnly && (
+                        <button
+                          type="button"
+                          onClick={() => removeVariant(v.localId)}
+                          title="Remove Variant"
+                          className="rounded-lg p-1.5 text-[#A7144C] hover:bg-[#FFF2F6]"
+                        >
+                          <RiDeleteBinLine className="h-4 w-4" />
+                        </button>
+                      )}
+                    </td>
+                    <td className="px-2.5 py-2 font-bold text-[#242424]">{v.size}</td>
+                    <td className="px-2.5 py-2">
                       <input
+                        disabled={readOnly}
                         value={v.onlineSize}
                         onChange={(e) => updateVariant(v.localId, { onlineSize: e.target.value })}
-                        className="h-8 w-24 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+                        className="h-8 w-20 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
                       />
                     </td>
-                    <td className="px-3 py-2 font-bold text-[#242424]">{v.color}</td>
-                    <td className="px-3 py-2 font-semibold text-[#545454]">{v.size} / {v.color}</td>
-                    <td className="px-3 py-2">
+                    <td className="px-2.5 py-2 font-bold text-[#242424]">{v.color}</td>
+                    <td className="px-2.5 py-2 font-semibold text-[#545454]">{v.size} / {v.color}</td>
+                    <td className="px-2.5 py-2">
                       <input
+                        disabled={readOnly}
                         value={v.itemCode}
                         onChange={(e) => updateVariant(v.localId, { itemCode: e.target.value.toUpperCase() })}
-                        className="h-8 w-32 rounded-lg border border-[#EBEBEB] px-2 font-mono text-[11px] font-semibold uppercase outline-none focus:border-[#3C9F89]"
+                        className="h-8 w-28 rounded-lg border border-[#EBEBEB] px-2 font-mono text-[11px] font-semibold uppercase outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-2.5 py-2">
                       <input
+                        disabled={readOnly}
                         value={v.sku}
                         onChange={(e) => updateVariant(v.localId, { sku: e.target.value.toUpperCase() })}
-                        className="h-8 w-32 rounded-lg border border-[#EBEBEB] px-2 font-mono text-[11px] font-semibold uppercase outline-none focus:border-[#3C9F89]"
+                        className="h-8 w-28 rounded-lg border border-[#EBEBEB] px-2 font-mono text-[11px] font-semibold uppercase outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
                       />
                     </td>
-                    <td className="px-3 py-2">
-                      <label className="flex cursor-pointer items-center gap-1.5">
+                    <td className="px-2.5 py-2">
+                      <label className={`flex items-center gap-1.5 ${readOnly ? '' : 'cursor-pointer'}`}>
                         {v.imageUrl ? (
                           <img src={v.imageUrl} alt="" className="h-8 w-8 rounded-lg border border-[#EBEBEB] object-cover" />
                         ) : (
@@ -1123,42 +1172,113 @@ export const ProductMasterFormPage: React.FC = () => {
                             <RiImageAddLine className="h-4 w-4" />
                           </div>
                         )}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => handleVariantImageUpload(v.localId, e.target.files?.[0])}
-                        />
+                        {!readOnly && (
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => handleVariantImageUpload(v.localId, e.target.files?.[0])}
+                          />
+                        )}
                       </label>
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-2.5 py-2">
                       <input
+                        disabled={readOnly}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={v.purchasePrice}
+                        onChange={(e) => updateVariant(v.localId, { purchasePrice: e.target.value })}
+                        className="h-8 w-20 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
+                      />
+                    </td>
+                    <td className="px-2.5 py-2">
+                      <input
+                        disabled={readOnly}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={v.landingCost}
+                        onChange={(e) => updateVariant(v.localId, { landingCost: e.target.value })}
+                        className="h-8 w-20 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
+                      />
+                    </td>
+                    <td className="px-2.5 py-2">
+                      <input
+                        disabled={readOnly}
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.01"
+                        value={v.discountPercent}
+                        onChange={(e) => updateVariant(v.localId, { discountPercent: e.target.value })}
+                        className="h-8 w-16 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
+                      />
+                    </td>
+                    <td className="px-2.5 py-2">
+                      <input
+                        disabled={readOnly}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={v.mrp}
+                        onChange={(e) => updateVariant(v.localId, { mrp: e.target.value })}
+                        className="h-8 w-20 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
+                      />
+                    </td>
+                    <td className="px-2.5 py-2">
+                      <input
+                        disabled={readOnly}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={v.sellingMargin}
+                        onChange={(e) => updateVariant(v.localId, { sellingMargin: e.target.value })}
+                        className="h-8 w-16 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
+                      />
+                    </td>
+                    <td className="px-2.5 py-2">
+                      <input
+                        disabled={readOnly}
                         type="number"
                         min="0"
                         step="0.01"
                         value={v.price}
                         onChange={(e) => updateVariant(v.localId, { price: e.target.value })}
-                        className="h-8 w-20 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+                        className="h-8 w-20 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-2.5 py-2">
                       <input
+                        disabled={readOnly}
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={v.onlinePrice}
+                        onChange={(e) => updateVariant(v.localId, { onlinePrice: e.target.value })}
+                        className="h-8 w-20 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
+                      />
+                    </td>
+                    <td className="px-2.5 py-2">
+                      <input
+                        disabled={readOnly}
+                        type="number"
+                        min="1"
+                        value={v.minQty}
+                        onChange={(e) => updateVariant(v.localId, { minQty: e.target.value })}
+                        className="h-8 w-14 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
+                      />
+                    </td>
+                    <td className="px-2.5 py-2">
+                      <input
+                        disabled={readOnly}
                         type="number"
                         min="0"
                         value={v.stock}
                         onChange={(e) => updateVariant(v.localId, { stock: e.target.value })}
-                        className="h-8 w-16 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+                        className="h-8 w-16 rounded-lg border border-[#EBEBEB] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
                       />
-                    </td>
-                    <td className="px-3 py-2 text-right">
-                      <button
-                        type="button"
-                        onClick={() => removeVariant(v.localId)}
-                        title="Remove Variant"
-                        className="rounded-lg p-1.5 text-[#A7144C] hover:bg-[#FFF2F6]"
-                      >
-                        <RiDeleteBinLine className="h-4 w-4" />
-                      </button>
                     </td>
                   </tr>
                 ))
@@ -1176,25 +1296,39 @@ export const ProductMasterFormPage: React.FC = () => {
           onClick={handleCancel}
           className="rounded-xl border border-[#EBEBEB] bg-white px-4 py-2 text-xs font-bold text-[#545454] hover:bg-[#F8FAFC] disabled:opacity-60"
         >
-          Cancel
+          {readOnly ? 'Back to List' : 'Cancel'}
         </button>
-        <button
-          type="button"
-          disabled={saving || uploadingCount > 0}
-          onClick={() => handleSave(true)}
-          className="flex items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-[#EBF7F4] px-4 py-2 text-xs font-bold text-[#057A70] hover:bg-[#3C9F89] hover:text-white disabled:opacity-60"
-        >
-          Save &amp; Continue
-        </button>
-        <button
-          type="button"
-          disabled={saving || uploadingCount > 0}
-          onClick={() => handleSave(false)}
-          className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#057A70] disabled:opacity-60"
-        >
-          {saving ? <RiRefreshLine className="h-4 w-4 animate-spin" /> : <RiSaveLine className="h-4 w-4" />}
-          {saving ? 'Saving...' : 'Save Product'}
-        </button>
+        {readOnly ? (
+          id && (
+            <button
+              type="button"
+              onClick={() => navigate(`/inventory/products/${id}/edit`)}
+              className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#057A70]"
+            >
+              Edit Product
+            </button>
+          )
+        ) : (
+          <>
+            <button
+              type="button"
+              disabled={saving || uploadingCount > 0}
+              onClick={() => handleSave(true)}
+              className="flex items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-[#EBF7F4] px-4 py-2 text-xs font-bold text-[#057A70] hover:bg-[#3C9F89] hover:text-white disabled:opacity-60"
+            >
+              Save &amp; Continue
+            </button>
+            <button
+              type="button"
+              disabled={saving || uploadingCount > 0}
+              onClick={() => handleSave(false)}
+              className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#057A70] disabled:opacity-60"
+            >
+              {saving ? <RiRefreshLine className="h-4 w-4 animate-spin" /> : <RiSaveLine className="h-4 w-4" />}
+              {saving ? 'Saving...' : 'Save Product'}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,137 @@
 import { listOf, masterEndpoint, masterRecordSchema, type MasterCollection } from '@/schemas';
-import { apiRequest } from '@/shared/api/client';
+import { apiRequest, CRM_API_BASE, getToken } from '@/shared/api/client';
 import { http } from '@/shared/api/request';
+
+export interface CategoryRecord {
+  id: number;
+  code?: string | null;
+  name: string;
+  commission: number;
+  createdBy: string;
+  isActive: boolean;
+  active: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const categoriesApi = {
+  list: (params: { page?: number; limit?: number; search?: string; isActive?: string; sortBy?: string; sortOrder?: string }) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    return apiRequest<{
+      items: CategoryRecord[];
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    }>(`/masters/categories${qs.toString() ? `?${qs}` : ''}`);
+  },
+  get: (id: number) => apiRequest<{ item: CategoryRecord }>(`/masters/categories/${id}`),
+  create: (input: { name: string; commission: number; isActive: boolean }) =>
+    apiRequest<{ success: boolean; item: CategoryRecord }>('/masters/categories', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  update: (id: number, input: { name: string; commission: number; isActive: boolean }) =>
+    apiRequest<{ success: boolean; item: CategoryRecord }>(`/masters/categories/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  remove: (id: number) => apiRequest<{ ok: boolean }>(`/masters/categories/${id}`, { method: 'DELETE' }),
+  exportCsv: async (params: { search?: string; isActive?: string } = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    const token = getToken();
+    const res = await fetch(`${CRM_API_BASE}/masters/categories/export${qs.toString() ? `?${qs}` : ''}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new Error('Failed to export categories.');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `hopkid-categories-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
+};
+
+export interface SubCategoryRecord {
+  id: number;
+  code?: string | null;
+  name: string;
+  categoryId: number | null;
+  categoryName: string;
+  categoryActive?: boolean;
+  commission: number;
+  createdBy: string;
+  isActive: boolean;
+  active: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const subCategoriesApi = {
+  list: (params: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    categoryId?: string | number;
+    isActive?: string;
+    sortBy?: string;
+    sortOrder?: string;
+  }) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    return apiRequest<{
+      items: SubCategoryRecord[];
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    }>(`/masters/sub-categories${qs.toString() ? `?${qs}` : ''}`);
+  },
+  get: (id: number) => apiRequest<{ item: SubCategoryRecord }>(`/masters/sub-categories/${id}`),
+  create: (input: { categoryId: number; name: string; commission: number; isActive: boolean }) =>
+    apiRequest<{ success: boolean; item: SubCategoryRecord }>('/masters/sub-categories', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    }),
+  update: (id: number, input: { categoryId: number; name: string; commission: number; isActive: boolean }) =>
+    apiRequest<{ success: boolean; item: SubCategoryRecord }>(`/masters/sub-categories/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  remove: (id: number) => apiRequest<{ ok: boolean }>(`/masters/sub-categories/${id}`, { method: 'DELETE' }),
+  exportCsv: async (params: { search?: string; categoryId?: string | number; isActive?: string } = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    const token = getToken();
+    const res = await fetch(`${CRM_API_BASE}/masters/sub-categories/export${qs.toString() ? `?${qs}` : ''}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new Error('Failed to export sub-categories.');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `hopkid-subcategories-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  },
+};
 
 export const mastersApi = {
   /** Every record of a collection, up to the backend's page limit of 100. */
