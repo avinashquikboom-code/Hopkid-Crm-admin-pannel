@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+  RiAddLine as RemixAddLine,
+  RiDeleteBinLine as RemixDeleteBinLine,
+  RiSubtractLine as RemixSubtractLine,
+} from '@remixicon/react';
+import {
   RiAddLine,
   RiBarcodeLine,
   RiCloseLine,
@@ -1273,14 +1278,14 @@ export const PosPage: React.FC = () => {
                     <th className="px-3 py-2.5 font-extrabold">Sr.</th>
                     <th className="px-3 py-2.5 font-extrabold">Item Code</th>
                     <th className="px-3 py-2.5 font-extrabold">Product</th>
-                    <th className="px-3 py-2.5 text-center font-extrabold">Quantity</th>
-                    <th className="px-3 py-2.5 font-extrabold">MRP</th>
-                    <th className="px-3 py-2.5 font-extrabold">Discount (%)</th>
-                    <th className="px-3 py-2.5 font-extrabold">Add. Disc (%)</th>
-                    <th className="px-3 py-2.5 font-extrabold">Unit Cost</th>
-                    <th className="px-3 py-2.5 font-extrabold">Net Amount</th>
-                    <th className="px-3 py-2.5 font-extrabold">Salesman</th>
-                    <th className="px-3 py-2.5 text-center font-extrabold">Action</th>
+                    <th className="px-3 py-2.5 text-center font-extrabold whitespace-nowrap min-w-[116px]">Qty</th>
+                    <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">MRP</th>
+                    <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Discount (%)</th>
+                    <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Add. Disc (%)</th>
+                    <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Unit Cost</th>
+                    <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Net Amount</th>
+                    <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Salesman</th>
+                    <th className="px-3 py-2.5 text-center font-extrabold whitespace-nowrap w-[68px]">Action</th>
                   </tr>
                 </thead>
                 {billItems.length > 0 && (
@@ -1319,17 +1324,17 @@ export const PosPage: React.FC = () => {
                             <p className="font-bold text-[#1F2937]">{item.product_name}</p>
                             <p className="mt-0.5 text-[10px] font-medium text-[#6B7280]">Avail: {item.stock_qty}</p>
                           </td>
-                          <td className="px-3 py-2.5">
-                            <div className="mx-auto inline-flex items-center overflow-hidden rounded-lg border border-[#3C9F89]/40 bg-white shadow-2xs">
+                          <td className="px-2 py-2.5 text-center whitespace-nowrap">
+                            <div className="mx-auto inline-flex items-center overflow-hidden rounded-lg border border-[#3C9F89] bg-white shadow-2xs">
                               <button
                                 type="button"
                                 disabled={isOnlineOrder || item.qty <= 1}
                                 title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Decrease quantity'}
                                 onClick={() => updateItemQty(item.qty - 1)}
-                                className="flex h-7 w-7 items-center justify-center bg-[#EBF7F4]/70 text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#EBF7F4] text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                 aria-label="Decrease quantity"
                               >
-                                <RiSubtractLine className="h-3.5 w-3.5" />
+                                <RemixSubtractLine className="h-4 w-4" />
                               </button>
                               <input
                                 type="number"
@@ -1338,7 +1343,7 @@ export const PosPage: React.FC = () => {
                                 step={1}
                                 disabled={isOnlineOrder}
                                 title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Enter quantity'}
-                                aria-label={`Quantity for ${item.product_name}`}
+                                aria-label={`Qty for ${item.product_name}`}
                                 value={item.qty}
                                 onChange={(e) => {
                                   const val = Number(e.target.value);
@@ -1350,17 +1355,17 @@ export const PosPage: React.FC = () => {
                                     updateItemQty(1);
                                   }
                                 }}
-                                className="h-7 w-11 border-x border-[#3C9F89]/25 bg-white text-center text-xs font-extrabold tabular-nums text-[#242424] outline-none focus:bg-[#EBF7F4]/30 disabled:bg-[#F3F4F6] disabled:text-[#6B7280] disabled:cursor-not-allowed [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                className="h-8 w-11 border-x border-[#3C9F89]/35 bg-white text-center text-xs font-extrabold tabular-nums text-[#242424] outline-none focus:bg-[#EBF7F4]/30 disabled:bg-[#F3F4F6] disabled:text-[#6B7280] disabled:cursor-not-allowed [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                               />
                               <button
                                 type="button"
                                 disabled={isOnlineOrder || (item.stock_qty > 0 && item.qty >= item.stock_qty)}
                                 title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Increase quantity'}
                                 onClick={() => updateItemQty(item.qty + 1)}
-                                className="flex h-7 w-7 items-center justify-center bg-[#EBF7F4]/70 text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#EBF7F4] text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                 aria-label="Increase quantity"
                               >
-                                <RiAddLine className="h-3.5 w-3.5" />
+                                <RemixAddLine className="h-4 w-4" />
                               </button>
                             </div>
                           </td>
@@ -1423,15 +1428,16 @@ export const PosPage: React.FC = () => {
                               ))}
                             </select>
                           </td>
-                          <td className="px-3 py-2.5 text-center">
+                          <td className="px-2 py-2.5 text-center whitespace-nowrap">
                             <button
                               type="button"
                               disabled={isOnlineOrder}
-                              title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Remove item'}
+                              title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Remove Product'}
+                              aria-label="Remove Product"
                               onClick={() => !isOnlineOrder && setBillItems((prev) => prev.filter((_, i) => i !== idx))}
-                              className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="mx-auto inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                             >
-                              <RiDeleteBinLine className="h-4 w-4" />
+                              <RemixDeleteBinLine className="h-[18px] w-[18px]" />
                             </button>
                           </td>
                         </tr>
