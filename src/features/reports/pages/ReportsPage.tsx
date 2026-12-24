@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   RiArrowLeftLine,
@@ -128,9 +128,18 @@ export const ReportsPage: React.FC = () => {
   const activeTab: TabKey = REPORT_CATEGORIES.some((c) => c.key === tabParam) ? tabParam : 'Sales';
   const selectedKey = searchParams.get('report') || '';
 
-  const activeCategory = REPORT_CATEGORIES.find((c) => c.key === activeTab) || REPORT_CATEGORIES[0];
-  const selectedReport = REPORT_CATEGORIES.flatMap((c) => c.reports.map((r) => ({ ...r, tab: c.key }))).find(
-    (r) => r.key === selectedKey
+  const activeCategory = useMemo(
+    () => REPORT_CATEGORIES.find((c) => c.key === activeTab) || REPORT_CATEGORIES[0],
+    [activeTab]
+  );
+  const selectedReport = useMemo(
+    () =>
+      selectedKey
+        ? REPORT_CATEGORIES.flatMap((c) => c.reports.map((r) => ({ ...r, tab: c.key }))).find(
+            (r) => r.key === selectedKey
+          )
+        : undefined,
+    [selectedKey]
   );
 
   // Filters & table state
@@ -146,8 +155,17 @@ export const ReportsPage: React.FC = () => {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const reqIdRef = useRef(0);
+
+  useEffect(() => {
+    setHasLoadedOnce(false);
+    setRows([]);
+    setTotal(0);
+    setError(null);
+  }, [selectedKey]);
 
   useEffect(() => {
     branchesApi
@@ -160,12 +178,13 @@ export const ReportsPage: React.FC = () => {
   }, []);
 
   const loadReport = useCallback(async () => {
-    if (!selectedReport) return;
+    if (!selectedKey) return;
+    const reqId = ++reqIdRef.current;
     setLoading(true);
     setError(null);
     try {
       const res = await reportsApi.runPaginated({
-        report: selectedReport.key,
+        report: selectedKey,
         fromDate,
         toDate,
         branchId: branchId || undefined,
@@ -173,16 +192,19 @@ export const ReportsPage: React.FC = () => {
         page,
         limit,
       });
+      if (reqId !== reqIdRef.current) return;
       setRows(res.rows || res.items || []);
       setTotal(res.total || 0);
       setTotalPages(res.totalPages || 1);
+      setHasLoadedOnce(true);
     } catch (err: any) {
-      setError(err?.message || 'Failed to generate report.');
-      setRows([]);
+      if (reqId !== reqIdRef.current) return;
+      setError(err?.message || 'Unable to load sales report.');
+      setHasLoadedOnce(true);
     } finally {
-      setLoading(false);
+      if (reqId === reqIdRef.current) setLoading(false);
     }
-  }, [selectedReport, fromDate, toDate, branchId, search, page, limit]);
+  }, [selectedKey, fromDate, toDate, branchId, search, page, limit]);
 
   useEffect(() => {
     loadReport();
@@ -465,9 +487,18 @@ export const ReportsPage: React.FC = () => {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
-          <RiErrorWarningLine className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+          <div className="flex items-center gap-2">
+            <RiErrorWarningLine className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={loadReport}
+            className="rounded-lg bg-rose-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-rose-700"
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -485,7 +516,7 @@ export const ReportsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EBEBEB]">
-              {loading ? (
+              {loading && !hasLoadedOnce ? (
                 Array.from({ length: 6 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
                     <td colSpan={Math.max(1, columns.length)} className="px-4 py-3.5">
@@ -496,7 +527,7 @@ export const ReportsPage: React.FC = () => {
               ) : rows.length === 0 ? (
                 <tr>
                   <td colSpan={Math.max(1, columns.length)} className="px-4 py-12 text-center text-xs font-semibold text-[#6B7280]">
-                    No records matched the selected filters.
+                    {error ? 'Unable to load sales report.' : 'No sales records found.'}
                   </td>
                 </tr>
               ) : (
