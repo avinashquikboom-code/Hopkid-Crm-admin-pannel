@@ -93,7 +93,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (gen !== getSessionGeneration()) return;
       setUser(res.user);
       setBranches(res.branches || []);
-      setActiveBranchId(res.user.branchId || res.branches?.[0]?.id || null);
+      // HO/Admin users default to All Warehouses (null); store users lock to their assigned branch.
+      setActiveBranchId(res.user.branchId ? Number(res.user.branchId) : null);
       clearSessionExpiredMessage();
     } catch (err: any) {
       if (gen !== getSessionGeneration()) return;
@@ -134,7 +135,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(res.token, res.refreshToken ?? null);
       setUser(res.user);
       setBranches(res.branches || []);
-      setActiveBranchId(res.user.branchId || res.branches?.[0]?.id || null);
+      setActiveBranchId(res.user.branchId ? Number(res.user.branchId) : null);
       setAuthError(null);
       clearSessionExpiredMessage();
       return { ok: true };

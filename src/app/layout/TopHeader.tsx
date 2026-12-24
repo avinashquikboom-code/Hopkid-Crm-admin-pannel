@@ -117,22 +117,33 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
         </div>
 
         {/* Warehouse / Branch Selector */}
-        <div className="hidden md:flex items-center gap-1.5 rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-2.5 py-1.5">
-          <RiStore2Line className="h-4 w-4 text-[#057A70]" />
-          <select
-            value={activeBranchId ?? ''}
-            onChange={(e) => setActiveBranchId(e.target.value ? Number(e.target.value) : null)}
-            className="bg-transparent text-xs font-bold text-[#242424] outline-none cursor-pointer max-w-[170px]"
-            aria-label="Active Branch or Warehouse"
-          >
-            <option value="">All Warehouses</option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {(() => {
+          const isStoreLocked = Boolean(
+            user?.branchId && !String(user?.roleName || '').toLowerCase().includes('admin')
+          );
+          return (
+            <div className="hidden md:flex items-center gap-1.5 rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-2.5 py-1.5">
+              <RiStore2Line className="h-4 w-4 text-[#057A70]" />
+              <select
+                value={activeBranchId ?? ''}
+                disabled={isStoreLocked}
+                onChange={(e) => {
+                  if (!isStoreLocked) setActiveBranchId(e.target.value ? Number(e.target.value) : null);
+                }}
+                title={isStoreLocked ? 'Locked to your assigned store' : 'Select warehouse or store'}
+                className="bg-transparent text-xs font-bold text-[#242424] outline-none cursor-pointer max-w-[170px] disabled:cursor-not-allowed disabled:opacity-80"
+                aria-label="Active Branch or Warehouse"
+              >
+                {!isStoreLocked && <option value="">All Warehouses</option>}
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          );
+        })()}
 
         {/* Product Search */}
         <div className="relative flex-1 max-w-sm">
