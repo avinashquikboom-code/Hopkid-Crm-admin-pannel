@@ -208,14 +208,34 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
     setVariantMastersLoading(true);
     setVariantMastersError(null);
     try {
-      const [sizeList, colorList] = await Promise.all([
+      const [sizeRes, colorRes] = await Promise.allSettled([
         mastersApi.list('sizes', { active: '1' }),
         mastersApi.list('colors', { active: '1' }),
       ]);
-      setSizes(sizeList.filter((s) => Number(s.active) !== 0));
-      setColors(colorList.filter((c) => Number(c.active) !== 0));
-    } catch (err: any) {
-      setVariantMastersError(err?.message || 'Failed to load sizes and colors.');
+      const errors: string[] = [];
+      let loadedSizes = sizes.length;
+      let loadedColors = colors.length;
+      if (sizeRes.status === 'fulfilled') {
+        const activeSizes = sizeRes.value.filter((s) => Number(s.active) !== 0);
+        setSizes(activeSizes);
+        loadedSizes = activeSizes.length;
+      } else {
+        errors.push(`Sizes: ${sizeRes.reason?.message || 'failed to load'}`);
+      }
+      if (colorRes.status === 'fulfilled') {
+        const activeColors = colorRes.value.filter((c) => Number(c.active) !== 0);
+        setColors(activeColors);
+        loadedColors = activeColors.length;
+      } else {
+        errors.push(`Colors: ${colorRes.reason?.message || 'failed to load'}`);
+      }
+      if (errors.length > 0) {
+        const msg = errors.join(' · ');
+        setVariantMastersError(msg);
+        showToast(msg, 'error');
+      } else {
+        showToast(`Loaded ${loadedSizes} active size(s) and ${loadedColors} active color(s).`);
+      }
     } finally {
       setVariantMastersLoading(false);
     }
@@ -227,7 +247,7 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
     const init = async () => {
       setLoading(true);
       try {
-        const [deptList, catList, subList, brandList, sizeList, colorList, taxList] = await Promise.all([
+        const [deptRes, catRes, subRes, brandRes, sizeRes, colorRes, taxRes] = await Promise.allSettled([
           mastersApi.list('departments'),
           mastersApi.list('categories'),
           mastersApi.list('sub-categories'),
@@ -237,13 +257,24 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
           mastersApi.list('tax-groups'),
         ]);
         if (cancelled) return;
-        setDepartments(deptList);
-        setCategories(catList);
-        setSubCategories(subList);
-        setBrands(brandList);
-        setSizes(sizeList.filter((s) => Number(s.active) !== 0));
-        setColors(colorList.filter((c) => Number(c.active) !== 0));
-        setTaxGroups(taxList);
+        if (deptRes.status === 'fulfilled') setDepartments(deptRes.value);
+        if (catRes.status === 'fulfilled') setCategories(catRes.value);
+        if (subRes.status === 'fulfilled') setSubCategories(subRes.value);
+        if (brandRes.status === 'fulfilled') setBrands(brandRes.value);
+        if (taxRes.status === 'fulfilled') setTaxGroups(taxRes.value);
+
+        const variantErrs: string[] = [];
+        if (sizeRes.status === 'fulfilled') {
+          setSizes(sizeRes.value.filter((s) => Number(s.active) !== 0));
+        } else {
+          variantErrs.push(`Sizes: ${sizeRes.reason?.message || 'failed to load'}`);
+        }
+        if (colorRes.status === 'fulfilled') {
+          setColors(colorRes.value.filter((c) => Number(c.active) !== 0));
+        } else {
+          variantErrs.push(`Colors: ${colorRes.reason?.message || 'failed to load'}`);
+        }
+        if (variantErrs.length > 0) setVariantMastersError(variantErrs.join(' · '));
 
         if (isEdit && id) {
           const res = await inventoryApi.getProductFull(Number(id));
