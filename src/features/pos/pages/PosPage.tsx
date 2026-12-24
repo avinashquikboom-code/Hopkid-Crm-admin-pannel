@@ -479,7 +479,7 @@ export const PosPage: React.FC = () => {
   const isPaymentAllowed = !isOrderCancelled && (!isOnlineOrder || hasOutstandingAmount);
   const isPaymentProcessing = submitting;
 
-  const ONLINE_EDIT_TOOLTIP = 'Protected Ecommerce order data cannot be modified in POS.';
+  const ONLINE_EDIT_TOOLTIP = 'Online order items are managed through the central Admin workflow.';
   const ONLINE_DISABLED_TOOLTIP = 'Disabled in Online mode. Only Online Payment, Apply Coupon, Hold (F6), and Apply Voucher are enabled.';
   const paymentButtonTooltip = isOrderCancelled
     ? 'Payment is not allowed for cancelled orders.'
@@ -594,8 +594,9 @@ export const PosPage: React.FC = () => {
     }
   };
 
-  const advanceLoadedOnlineOrder = async (nextStatus: string) => {
+  const advanceLoadedOnlineOrder = async (nextStatus: 'ACCEPTED_BY_STORE' | 'REJECTED') => {
     if (!loadedOnlineOrder || updatingOnlineOrder) return;
+    if (loadedOnlineOrder.order_status !== 'ASSIGNED_TO_STORE') return;
     setUpdatingOnlineOrder(true);
     try {
       await posApi.updateOnlineOrderStatus(loadedOnlineOrder.id, {
@@ -1123,36 +1124,6 @@ export const PosPage: React.FC = () => {
                     Accept Order
                   </button>
                 )}
-                {loadedOnlineOrder.order_status === 'ACCEPTED_BY_STORE' && (
-                  <button
-                    type="button"
-                    disabled={updatingOnlineOrder}
-                    onClick={() => advanceLoadedOnlineOrder('PREPARING')}
-                    className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer disabled:opacity-50"
-                  >
-                    Mark Preparing
-                  </button>
-                )}
-                {loadedOnlineOrder.order_status === 'PREPARING' && (
-                  <button
-                    type="button"
-                    disabled={updatingOnlineOrder}
-                    onClick={() => advanceLoadedOnlineOrder('PACKED')}
-                    className="rounded-lg bg-purple-600 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer disabled:opacity-50"
-                  >
-                    Mark Packed
-                  </button>
-                )}
-                {loadedOnlineOrder.order_status === 'PACKED' && (
-                  <button
-                    type="button"
-                    disabled={updatingOnlineOrder}
-                    onClick={() => advanceLoadedOnlineOrder('READY_FOR_DISPATCH')}
-                    className="rounded-lg bg-cyan-600 px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer disabled:opacity-50"
-                  >
-                    Ready for Dispatch
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => resetBill()}
@@ -1378,13 +1349,14 @@ export const PosPage: React.FC = () => {
                               disabled={isOnlineOrder}
                               title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
                               value={item.discount_percent}
-                              onChange={(e) =>
+                              onChange={(e) => {
+                                if (isOnlineOrder) return;
                                 setBillItems((prev) =>
                                   prev.map((x, i) =>
                                     i === idx ? { ...x, discount_percent: Number(e.target.value) } : x
                                   )
-                                )
-                              }
+                                );
+                              }}
                               className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                             />
                           </td>
@@ -1396,13 +1368,14 @@ export const PosPage: React.FC = () => {
                               disabled={isOnlineOrder}
                               title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
                               value={item.additional_discount_percent}
-                              onChange={(e) =>
+                              onChange={(e) => {
+                                if (isOnlineOrder) return;
                                 setBillItems((prev) =>
                                   prev.map((x, i) =>
                                     i === idx ? { ...x, additional_discount_percent: Number(e.target.value) } : x
                                   )
-                                )
-                              }
+                                );
+                              }}
                               className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                             />
                           </td>
@@ -1579,12 +1552,12 @@ export const PosPage: React.FC = () => {
               <div className="flex justify-between"><span className="text-[#6B7280]">Tax Amount</span><span className="font-bold tabular-nums text-[#1F2937]">{formatCurrency(taxSum)}</span></div>
               <div className="flex items-center justify-between">
                 <span className="text-[#6B7280]">Additional Charges</span>
-                <input type="number" min={0} disabled={isOnlineOrder} title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined} value={additionalCharges} onChange={(e) => setAdditionalCharges(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed" />
+                <input type="number" min={0} disabled={isOnlineOrder} title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined} value={additionalCharges} onChange={(e) => !isOnlineOrder && setAdditionalCharges(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed" />
               </div>
               <div className="flex justify-between"><span className="text-[#6B7280]">Discount</span><span className="font-bold tabular-nums text-[#22C55E]">-{formatCurrency(totalDiscount)}</span></div>
               <div className="flex items-center justify-between">
                 <span className="text-[#6B7280]">Flat Discount</span>
-                <input type="number" min={0} disabled={isOnlineOrder} title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined} value={flatDiscount} onChange={(e) => setFlatDiscount(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed" />
+                <input type="number" min={0} disabled={isOnlineOrder} title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined} value={flatDiscount} onChange={(e) => !isOnlineOrder && setFlatDiscount(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed" />
               </div>
               <div className="flex justify-between"><span className="text-[#6B7280]">Redeemed Credits</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(redeemedCredits)}</span></div>
               <div className="flex justify-between"><span className="text-[#6B7280]">Redeemed Loyalty</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(redeemedLoyalty)}</span></div>
