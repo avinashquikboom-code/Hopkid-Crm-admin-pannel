@@ -308,7 +308,7 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
                           {String(ord.order_status || '').replace(/_/g, ' ')}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-2.5 whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5 flex-wrap">
                           {canLoad && (
                             <button
@@ -343,9 +343,6 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
                               <button type="button" onClick={() => updateStatus(ord.id, 'ACCEPTED_BY_STORE')} className="rounded-lg bg-[#3C9F89] px-2.5 py-1 font-bold text-white cursor-pointer">Accept</button>
                               <button type="button" onClick={() => setRejectTarget(ord)} className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 font-bold text-rose-700 cursor-pointer">Reject</button>
                             </>
-                          )}
-                          {ord.order_status === 'ACCEPTED_BY_STORE' && (
-                            <button type="button" onClick={() => updateStatus(ord.id, 'PREPARING')} className="rounded-lg bg-indigo-600 px-2.5 py-1 font-bold text-white cursor-pointer">Preparing</button>
                           )}
                           {ord.order_status === 'PREPARING' && (
                             <button type="button" onClick={() => updateStatus(ord.id, 'PACKED')} className="rounded-lg bg-purple-600 px-2.5 py-1 font-bold text-white cursor-pointer">Packed</button>
