@@ -192,9 +192,14 @@ export const banksApi = {
 };
 
 export const mastersApi = {
-  /** Every record of a collection, up to the backend's page limit of 100. */
-  list: async (collection: MasterCollection) =>
-    (await http.get(masterEndpoint(collection), listOf(masterRecordSchema), { pageSize: 100 })).items,
+  /** Every record of a collection, up to the backend's max limit of 1000. */
+  list: async (collection: MasterCollection, params: { active?: '0' | '1'; pageSize?: number } = {}) =>
+    (
+      await http.get(masterEndpoint(collection), listOf(masterRecordSchema), {
+        pageSize: params.pageSize ?? 1000,
+        ...(params.active !== undefined ? { active: params.active } : {}),
+      })
+    ).items,
 };
 
 /** Branch and employee endpoints answer as `{ data }`; callers unwrap it. */
