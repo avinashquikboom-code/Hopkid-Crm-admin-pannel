@@ -2,18 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   RiArrowLeftLine,
-  RiBuilding2Line,
   RiCheckLine,
   RiCloseLine,
   RiErrorWarningLine,
   RiHome4Line,
-  RiMapPinLine,
   RiRefreshLine,
   RiSaveLine,
   RiSearchLine,
   RiShieldCheckLine,
-  RiToggleLine,
-  RiUserLine,
 } from '@remixicon/react';
 import { contactsApi } from '@/features/contacts/api';
 import { branchesApi } from '@/features/masters/api';
@@ -21,9 +17,8 @@ import { gstIntegrationApi } from '@/features/settings/api';
 import { useToast } from '@/shared/context/ToastContext';
 
 const INPUT_CLS =
-  'h-10 w-full rounded-xl border border-[#E2E8F0] bg-[#F9FAFB] px-3 text-xs font-semibold text-[#1F2937] outline-none transition-all placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:ring-2 focus:ring-[#3C9F89]/15';
-const LABEL_CLS = 'mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#4B5563]';
-const CARD_CLS = 'rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6 shadow-xs';
+  'h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#242424] outline-none transition-colors placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:ring-2 focus:ring-[#3C9F89]/15';
+const LABEL_CLS = 'mb-1.5 block text-xs font-bold text-[#374151]';
 const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 
 export const SupplierFormPage: React.FC = () => {
@@ -32,7 +27,7 @@ export const SupplierFormPage: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  // A. Company Information
+  // Company & GST fields
   const [companyGroup, setCompanyGroup] = useState('');
   const [gstin, setGstin] = useState('');
   const [companyName, setCompanyName] = useState('');
@@ -43,12 +38,12 @@ export const SupplierFormPage: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [companyEmail, setCompanyEmail] = useState('');
 
-  // B. Contact Person
+  // Contact person fields
   const [contactPersonName, setContactPersonName] = useState('');
   const [contactPersonMobile, setContactPersonMobile] = useState('');
   const [contactPersonEmail, setContactPersonEmail] = useState('');
 
-  // C. Registered Address
+  // Address fields
   const [address, setAddress] = useState('');
   const [country, setCountry] = useState('');
   const [state, setState] = useState('');
@@ -57,10 +52,10 @@ export const SupplierFormPage: React.FC = () => {
   const [city, setCity] = useState('');
   const [pincode, setPincode] = useState('');
 
-  // D. Status
+  // Status
   const [isActive, setIsActive] = useState(true);
 
-  // Master dropdown data
+  // Master dropdowns
   const [companies, setCompanies] = useState<Array<{ name: string; code?: string | null }>>([]);
   const [countries, setCountries] = useState<Array<{ name: string; code: string }>>([]);
   const [states, setStates] = useState<Array<{ name: string; stateCode: string }>>([]);
@@ -192,7 +187,7 @@ export const SupplierFormPage: React.FC = () => {
         setGstSuccessMsg(warn);
         showToast(warn, 'error');
       } else {
-        setGstSuccessMsg('GST details fetched successfully. Review and edit if needed before saving.');
+        setGstSuccessMsg('GST details fetched successfully. You can edit any field before saving.');
         showToast('GST details fetched successfully.');
       }
     } catch (err: any) {
@@ -256,97 +251,80 @@ export const SupplierFormPage: React.FC = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-12 w-64 animate-pulse rounded-xl bg-white" />
-        <div className="h-56 animate-pulse rounded-2xl bg-white" />
-        <div className="h-44 animate-pulse rounded-2xl bg-white" />
-      </div>
-    );
-  }
+  if (loading) return <div className="h-96 animate-pulse rounded-2xl bg-white" />;
 
   const gstActiveFlag = gstRegistrationStatus
     ? gstRegistrationStatus.toLowerCase() === 'active'
     : null;
+  const showGstExtras = Boolean(
+    tradeName || gstBusinessType || gstRegistrationStatus || gstRegistrationDate || district || pincode
+  );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 pb-20 sm:pb-6">
-      {/* Header & Breadcrumb */}
+    <div className="space-y-4">
+      {/* Page Title & Breadcrumb */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#1F2937]">
-            {isEdit ? 'Edit Supplier' : 'Add Suppliers'}
-          </h1>
-          <nav className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-            <Link to="/" className="hover:text-[#057A70]"><RiHome4Line className="h-3.5 w-3.5" /></Link>
-            <span>/</span>
-            <Link to="/contacts/suppliers" className="text-[#3C9F89] hover:text-[#057A70]">Contacts</Link>
-            <span>/</span>
-            <Link to="/contacts/suppliers" className="text-[#3C9F89] hover:text-[#057A70]">Suppliers</Link>
-            <span>/</span>
-            <span className="text-[#374151]">{isEdit ? 'Edit' : 'Add'}</span>
-          </nav>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate('/contacts/suppliers')}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-4 text-xs font-bold text-[#374151] shadow-2xs hover:border-[#3C9F89] hover:text-[#057A70] cursor-pointer"
-        >
-          <RiArrowLeftLine className="h-4 w-4" />
-          Back to List
-        </button>
+        <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#242424]">
+          {isEdit ? 'Edit Supplier' : 'Add Suppliers'}
+        </h1>
+        <nav className="flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
+          <Link to="/" className="hover:text-[#057A70]"><RiHome4Line className="h-3.5 w-3.5" /></Link>
+          <span>/</span>
+          <Link to="/contacts/suppliers" className="text-[#3C9F89] hover:text-[#057A70]">Contacts</Link>
+          <span>/</span>
+          <span className="text-[#3C9F89]">{isEdit ? 'Edit Supplier' : 'Add Suppliers'}</span>
+        </nav>
       </div>
 
-      {error && (
-        <div className="flex items-center gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
-          <RiErrorWarningLine className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {/* A. Company Information */}
-      <section className={CARD_CLS}>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EBF7F4] text-[#057A70]">
-              <RiBuilding2Line className="h-4 w-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-extrabold text-[#1F2937]">Company Information</h2>
-              <p className="text-[11px] font-medium text-[#6B7280]">
-                Enter GSTIN to auto-fill verified business details from GSTINAPI.in
-              </p>
-            </div>
+      {/* Main White Card */}
+      <form onSubmit={handleSubmit} className="rounded-2xl border border-[#EBEBEB] bg-white p-5 sm:p-6 shadow-xs space-y-5">
+        {/* Card Top Row: Status badge & Back to List */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F5F9] pb-4">
+          <div className="flex items-center gap-2">
+            {gstRegistrationStatus && (
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
+                  gstActiveFlag
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-amber-200 bg-amber-50 text-amber-800'
+                }`}
+              >
+                <RiShieldCheckLine className="h-3.5 w-3.5" />
+                GST Status: {gstRegistrationStatus}
+              </span>
+            )}
           </div>
-          {gstRegistrationStatus && (
-            <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
-                gstActiveFlag
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : 'border-amber-200 bg-amber-50 text-amber-800'
-              }`}
-            >
-              <RiShieldCheckLine className="h-3.5 w-3.5" />
-              GST: {gstRegistrationStatus}
-            </span>
-          )}
+          <button
+            type="button"
+            onClick={() => navigate('/contacts/suppliers')}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAF7F2] px-4 text-xs font-bold text-[#374151] hover:bg-[#F1F5F9] cursor-pointer"
+          >
+            <RiArrowLeftLine className="h-4 w-4" />
+            Back to List
+          </button>
         </div>
 
+        {error && (
+          <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+            <RiErrorWarningLine className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* 3-Column Reference Layout */}
         <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
+          {/* Row 1 */}
           <div>
             <label className={LABEL_CLS}>Company</label>
             <select value={companyGroup} onChange={(e) => setCompanyGroup(e.target.value)} className={INPUT_CLS}>
-              <option value="">-- Select Company --</option>
-              {companies.map((c) => (
-                <option key={c.name} value={c.name}>{c.name}</option>
-              ))}
+              <option value="">-- Select --</option>
+              {companies.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
             </select>
           </div>
 
-          <div className="md:col-span-2">
+          <div>
             <label className={LABEL_CLS}>GSTIN</label>
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex gap-2">
               <input
                 value={gstin}
                 onChange={(e) => {
@@ -355,9 +333,9 @@ export const SupplierFormPage: React.FC = () => {
                   setGstSuccessMsg(null);
                   setDuplicateSupplier(null);
                 }}
-                placeholder="Enter 15-character GSTIN (e.g. 33AAACC1206D1ZN)"
+                placeholder="Enter GSTIN"
                 maxLength={15}
-                className={`${INPUT_CLS} uppercase font-mono tracking-wide`}
+                className={`${INPUT_CLS} uppercase font-mono`}
               />
               <button
                 type="button"
@@ -368,67 +346,27 @@ export const SupplierFormPage: React.FC = () => {
                     ? 'GST Verification integration is disabled.'
                     : gstStatus === 'CONFIGURATION_MISSING'
                     ? 'Configure GSTINAPI.in under Settings → Integrations.'
-                    : 'Fetch registered GST details'
+                    : 'Find GSTIN & Fetch Details'
                 }
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-5 text-xs font-extrabold text-white shadow-xs transition-colors hover:bg-[#057A70] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#3C9F89] px-3.5 text-xs font-extrabold text-white transition-colors hover:bg-[#057A70] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
               >
                 {gstFetching ? (
-                  <RiRefreshLine className="h-4 w-4 animate-spin" />
+                  <RiRefreshLine className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <RiSearchLine className="h-4 w-4" />
+                  <RiSearchLine className="h-3.5 w-3.5" />
                 )}
-                {gstFetching ? 'Fetching...' : 'Fetch Details'}
+                {gstFetching ? 'Fetching...' : 'Find'}
               </button>
             </div>
-
             {gstStatus === 'DISABLED' && (
-              <p className="mt-1.5 text-[11px] font-semibold text-amber-700">
-                GST Verification integration is disabled. You can still enter supplier details manually.{' '}
-                <Link to="/settings/integration" className="font-extrabold underline">
-                  Manage integration
-                </Link>
+              <p className="mt-1 text-[10px] font-semibold text-amber-700">
+                GST Verification disabled. <Link to="/settings/integration" className="underline">Manage</Link>
               </p>
             )}
             {gstStatus === 'CONFIGURATION_MISSING' && (
-              <p className="mt-1.5 text-[11px] font-semibold text-amber-700">
-                GSTINAPI.in is not configured yet.{' '}
-                <Link to="/settings/integration" className="font-extrabold underline">
-                  Configure under Settings → Integrations
-                </Link>{' '}
-                or enter details manually.
+              <p className="mt-1 text-[10px] font-semibold text-amber-700">
+                GSTINAPI not configured. <Link to="/settings/integration" className="underline">Configure</Link>
               </p>
-            )}
-            {gstSuccessMsg && (
-              <div
-                className={`mt-2 flex items-center gap-2 rounded-xl border px-3 py-2 text-[11px] font-semibold ${
-                  gstActiveFlag === false
-                    ? 'border-amber-200 bg-amber-50 text-amber-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }`}
-              >
-                <RiCheckLine className="h-4 w-4 shrink-0" />
-                <span>{gstSuccessMsg}</span>
-              </div>
-            )}
-            {gstError && (
-              <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700">
-                <span>{gstError}</span>
-                <button
-                  type="button"
-                  onClick={handleFetchGst}
-                  className="shrink-0 font-extrabold underline hover:text-rose-900 cursor-pointer"
-                >
-                  Retry
-                </button>
-              </div>
-            )}
-            {duplicateSupplier && (
-              <div className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900">
-                Existing supplier already registered with this GSTIN: <strong>{duplicateSupplier.name}</strong>.{' '}
-                <Link to={`/contacts/suppliers/${duplicateSupplier.id}/edit`} className="font-extrabold underline">
-                  Open existing supplier
-                </Link>
-              </div>
             )}
           </div>
 
@@ -439,11 +377,46 @@ export const SupplierFormPage: React.FC = () => {
             <input
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              placeholder="Legal / Registered Company Name"
+              placeholder="Enter Supplier Company Name"
               className={INPUT_CLS}
             />
           </div>
 
+          {/* Inline GST feedback banners spanning full width */}
+          {(gstSuccessMsg || gstError || duplicateSupplier) && (
+            <div className="md:col-span-2 lg:col-span-3 space-y-2">
+              {gstSuccessMsg && (
+                <div
+                  className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+                    gstActiveFlag === false
+                      ? 'border-amber-200 bg-amber-50 text-amber-800'
+                      : 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  }`}
+                >
+                  <RiCheckLine className="h-4 w-4 shrink-0" />
+                  <span>{gstSuccessMsg}</span>
+                </div>
+              )}
+              {gstError && (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700">
+                  <span>{gstError}</span>
+                  <button type="button" onClick={handleFetchGst} className="shrink-0 font-extrabold underline cursor-pointer">
+                    Retry
+                  </button>
+                </div>
+              )}
+              {duplicateSupplier && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900">
+                  Existing supplier found with this GSTIN: <strong>{duplicateSupplier.name}</strong>.{' '}
+                  <Link to={`/contacts/suppliers/${duplicateSupplier.id}/edit`} className="font-extrabold underline">
+                    Open existing supplier
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Row 2 */}
           <div>
             <label className={LABEL_CLS}>Company Phone Number</label>
             <input
@@ -455,61 +428,16 @@ export const SupplierFormPage: React.FC = () => {
           </div>
 
           <div>
-            <label className={LABEL_CLS}>Company Email ID</label>
+            <label className={LABEL_CLS}>Company Email Id</label>
             <input
               type="email"
               value={companyEmail}
               onChange={(e) => setCompanyEmail(e.target.value)}
-              placeholder="Enter Company Email ID"
+              placeholder="Enter Company Email Id"
               className={INPUT_CLS}
             />
           </div>
 
-          <div>
-            <label className={LABEL_CLS}>Trade Name</label>
-            <input
-              value={tradeName}
-              onChange={(e) => setTradeName(e.target.value)}
-              placeholder="Auto-filled from GST or enter manually"
-              className={INPUT_CLS}
-            />
-          </div>
-
-          <div>
-            <label className={LABEL_CLS}>Business Type</label>
-            <input
-              value={gstBusinessType}
-              onChange={(e) => setGstBusinessType(e.target.value)}
-              placeholder="e.g. Regular / Composition"
-              className={INPUT_CLS}
-            />
-          </div>
-
-          <div>
-            <label className={LABEL_CLS}>GST Registration Date</label>
-            <input
-              value={gstRegistrationDate}
-              onChange={(e) => setGstRegistrationDate(e.target.value)}
-              placeholder="YYYY-MM-DD"
-              className={INPUT_CLS}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* B. Contact Person */}
-      <section className={CARD_CLS}>
-        <div className="mb-4 flex items-center gap-2.5 border-b border-[#F1F5F9] pb-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EBF7F4] text-[#057A70]">
-            <RiUserLine className="h-4 w-4" />
-          </div>
-          <div>
-            <h2 className="text-sm font-extrabold text-[#1F2937]">Contact Person</h2>
-            <p className="text-[11px] font-medium text-[#6B7280]">Primary representative for purchases &amp; follow-ups</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-3">
           <div>
             <label className={LABEL_CLS}>Contact Person Name</label>
             <input
@@ -519,52 +447,41 @@ export const SupplierFormPage: React.FC = () => {
               className={INPUT_CLS}
             />
           </div>
+
+          {/* Row 3 */}
           <div>
             <label className={LABEL_CLS}>Contact Person Mobile Number</label>
             <input
               value={contactPersonMobile}
               onChange={(e) => setContactPersonMobile(e.target.value)}
-              placeholder="Enter 10-digit Mobile Number"
+              placeholder="Enter Contact Person Mobile Number"
               className={INPUT_CLS}
             />
           </div>
+
           <div>
-            <label className={LABEL_CLS}>Contact Person Email ID</label>
+            <label className={LABEL_CLS}>Contact Person Email Id</label>
             <input
               type="email"
               value={contactPersonEmail}
               onChange={(e) => setContactPersonEmail(e.target.value)}
-              placeholder="Enter Contact Person Email ID"
+              placeholder="Enter Contact Person Email Id"
               className={INPUT_CLS}
             />
           </div>
-        </div>
-      </section>
 
-      {/* C. Registered Address */}
-      <section className={CARD_CLS}>
-        <div className="mb-4 flex items-center gap-2.5 border-b border-[#F1F5F9] pb-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EBF7F4] text-[#057A70]">
-            <RiMapPinLine className="h-4 w-4" />
-          </div>
-          <div>
-            <h2 className="text-sm font-extrabold text-[#1F2937]">Registered Address</h2>
-            <p className="text-[11px] font-medium text-[#6B7280]">Principal place of business &amp; GST billing address</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
-          <div className="md:col-span-2 lg:col-span-3">
+          <div className="lg:row-span-2">
             <label className={LABEL_CLS}>Address</label>
             <textarea
-              rows={3}
+              rows={5}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Enter Complete Registered Address"
-              className="w-full rounded-xl border border-[#E2E8F0] bg-[#F9FAFB] p-3 text-xs font-semibold text-[#1F2937] outline-none transition-all placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:ring-2 focus:ring-[#3C9F89]/15"
+              placeholder="Enter Complete Address"
+              className="w-full rounded-lg border border-[#E2E8F0] bg-white p-3 text-xs font-semibold text-[#242424] outline-none placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:ring-2 focus:ring-[#3C9F89]/15"
             />
           </div>
 
+          {/* Row 4 */}
           <div>
             <label className={LABEL_CLS}>Country</label>
             <select
@@ -577,27 +494,38 @@ export const SupplierFormPage: React.FC = () => {
               }}
               className={INPUT_CLS}
             >
-              <option value="">-- Select Country --</option>
+              <option value="">-- Select --</option>
               {country && !countries.some((c) => c.name === country) && (
                 <option value={country}>{country}</option>
               )}
-              {countries.map((c) => (
-                <option key={c.code || c.name} value={c.name}>{c.name}</option>
-              ))}
+              {countries.map((c) => <option key={c.code || c.name} value={c.name}>{c.name}</option>)}
             </select>
           </div>
 
           <div>
             <label className={LABEL_CLS}>State</label>
             <select value={state} onChange={(e) => handleStateChange(e.target.value)} className={INPUT_CLS}>
-              <option value="">-- Select State --</option>
+              <option value="">-- Select --</option>
               {state && !states.some((s) => s.name === state) && (
                 <option value={state}>{state}</option>
               )}
-              {states.map((s) => (
-                <option key={s.stateCode || s.name} value={s.name}>{s.name}</option>
-              ))}
+              {states.map((s) => <option key={s.stateCode || s.name} value={s.name}>{s.name}</option>)}
             </select>
+          </div>
+
+          {/* Row 5 */}
+          <div>
+            <label className={LABEL_CLS}>City</label>
+            <input
+              list="supplier-city-options"
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="-- Select or Enter City --"
+              className={INPUT_CLS}
+            />
+            <datalist id="supplier-city-options">
+              {cities.map((c) => <option key={c.name} value={c.name} />)}
+            </datalist>
           </div>
 
           <div>
@@ -605,95 +533,80 @@ export const SupplierFormPage: React.FC = () => {
             <input
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
-              placeholder="e.g. 24"
+              placeholder="Enter State Code"
               className={`${INPUT_CLS} font-mono`}
             />
           </div>
 
-          <div>
-            <label className={LABEL_CLS}>City</label>
-            <input
-              list="supplier-city-options"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              placeholder="Select or enter City"
-              className={INPUT_CLS}
-            />
-            <datalist id="supplier-city-options">
-              {cities.map((c) => (
-                <option key={c.name} value={c.name} />
-              ))}
-            </datalist>
-          </div>
-
-          <div>
-            <label className={LABEL_CLS}>District</label>
-            <input
-              value={district}
-              onChange={(e) => setDistrict(e.target.value)}
-              placeholder="Enter District"
-              className={INPUT_CLS}
-            />
-          </div>
-
-          <div>
-            <label className={LABEL_CLS}>Pincode</label>
-            <input
-              value={pincode}
-              onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="e.g. 395010"
-              maxLength={6}
-              className={`${INPUT_CLS} font-mono`}
-            />
+          <div className="flex h-10 items-center self-end">
+            <label className="inline-flex cursor-pointer items-center gap-2 select-none">
+              <input
+                type="checkbox"
+                checked={isActive}
+                onChange={(e) => setIsActive(e.target.checked)}
+                className="h-4 w-4 rounded accent-[#3C9F89]"
+              />
+              <span className="text-xs font-bold text-[#374151]">Is Active</span>
+            </label>
           </div>
         </div>
-      </section>
 
-      {/* D. Supplier Status */}
-      <section className={CARD_CLS}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EBF7F4] text-[#057A70]">
-              <RiToggleLine className="h-4 w-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-extrabold text-[#1F2937]">Supplier Status</h2>
-              <p className="text-[11px] font-medium text-[#6B7280]">
-                Inactive suppliers cannot be selected on new purchase bills.
-              </p>
+        {/* Persisted GST Details (editable) */}
+        {showGstExtras && (
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
+            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
+              Fetched GST Registration Details (Saved with Supplier)
+            </p>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <label className={LABEL_CLS}>Trade Name</label>
+                <input value={tradeName} onChange={(e) => setTradeName(e.target.value)} className={INPUT_CLS} />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Business Type</label>
+                <input value={gstBusinessType} onChange={(e) => setGstBusinessType(e.target.value)} className={INPUT_CLS} />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Registration Date</label>
+                <input value={gstRegistrationDate} onChange={(e) => setGstRegistrationDate(e.target.value)} className={INPUT_CLS} />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>District</label>
+                <input value={district} onChange={(e) => setDistrict(e.target.value)} className={INPUT_CLS} />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Pincode</label>
+                <input
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  maxLength={6}
+                  className={`${INPUT_CLS} font-mono`}
+                />
+              </div>
             </div>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2 text-xs font-extrabold text-[#1F2937] select-none">
-            <input
-              type="checkbox"
-              checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-              className="h-4 w-4 rounded accent-[#3C9F89]"
-            />
-            <span>{isActive ? 'Is Active (Yes)' : 'Inactive (No)'}</span>
-          </label>
-        </div>
-      </section>
+        )}
 
-      {/* Sticky Action Footer (mobile-friendly) */}
-      <div className="sticky bottom-0 z-20 -mx-1 flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-[#E5E7EB] bg-white/95 px-5 py-3.5 shadow-sm backdrop-blur-xs sm:static sm:mx-0">
-        <button
-          type="button"
-          onClick={() => navigate('/contacts/suppliers')}
-          className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#FAF7F2] px-6 text-xs font-bold text-[#374151] hover:bg-[#F1F5F9] cursor-pointer"
-        >
-          <RiCloseLine className="h-4 w-4" />
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#3C9F89] px-7 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#057A70] disabled:opacity-60 cursor-pointer"
-        >
-          {saving ? <RiRefreshLine className="h-4 w-4 animate-spin" /> : <RiSaveLine className="h-4 w-4" />}
-          {saving ? 'Saving...' : isEdit ? 'Update Supplier' : 'Save Supplier'}
-        </button>
-      </div>
-    </form>
+        {/* Footer Buttons */}
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#3C9F89] px-6 text-xs font-extrabold text-white shadow-sm transition-colors hover:bg-[#057A70] disabled:opacity-60 cursor-pointer"
+          >
+            {saving ? <RiRefreshLine className="h-4 w-4 animate-spin" /> : <RiSaveLine className="h-4 w-4" />}
+            {saving ? 'Saving...' : 'Save'}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/contacts/suppliers')}
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAF7F2] px-6 text-xs font-bold text-[#374151] hover:bg-[#F1F5F9] cursor-pointer"
+          >
+            <RiCloseLine className="h-4 w-4" />
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
   );
 };
