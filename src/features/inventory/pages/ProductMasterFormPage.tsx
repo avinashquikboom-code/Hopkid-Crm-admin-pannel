@@ -12,6 +12,7 @@ import {
   RiBox3Line,
   RiDeleteBinLine,
   RiErrorWarningLine,
+  RiFileCopyLine,
   RiImageAddLine,
   RiItalic,
   RiLink,
@@ -168,6 +169,18 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
   const [selectedColor, setSelectedColor] = useState('');
   const [variantMastersLoading, setVariantMastersLoading] = useState(false);
   const [variantMastersError, setVariantMastersError] = useState<string | null>(null);
+  const [autoBarcode, setAutoBarcode] = useState('');
+  const [codesLoading, setCodesLoading] = useState(false);
+
+  const handleCopyCode = async (label: string, value: string) => {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      showToast(`${label} copied: ${value}`);
+    } catch {
+      showToast(`Unable to copy ${label}`, 'error');
+    }
+  };
 
   // UI state
   const [loading, setLoading] = useState(true);
@@ -294,10 +307,21 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
           );
           setDirty(false);
         } else {
-          const codeRes = await inventoryApi.nextItemCode();
-          if (cancelled) return;
-          const preview = codeRes.data?.itemCode || codeRes.itemCode || codeRes.nextCode || 'ITM-0001';
-          setForm((prev) => ({ ...prev, itemCode: preview }));
+          setCodesLoading(true);
+          try {
+            const codeRes = await inventoryApi.nextCodes();
+            if (cancelled) return;
+            const c = codeRes.data || codeRes;
+            setForm((prev) => ({
+              ...prev,
+              patternCode: c.patternCode || '',
+              sku: c.productCode || c.sku || '',
+              itemCode: c.itemCode || '',
+            }));
+            setAutoBarcode(c.barcode || '');
+          } finally {
+            if (!cancelled) setCodesLoading(false);
+          }
           setDirty(false);
         }
       } catch (err: any) {
@@ -479,8 +503,6 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
       showToast(`Variant "${size} / ${color}" already exists.`, 'error');
       return;
     }
-    const baseCode = form.itemCode || form.sku || 'ITM';
-    const code = `${baseCode}-${size.replace(/\s+/g, '').slice(0, 3).toUpperCase()}-${color.replace(/\s+/g, '').slice(0, 3).toUpperCase()}-${variants.length + 1}`;
     setVariants((prev) => [
       ...prev,
       {
@@ -488,8 +510,8 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
         size,
         onlineSize: size,
         color,
-        itemCode: code,
-        sku: code,
+        itemCode: 'AUTO-GENERATED',
+        sku: 'AUTO-GENERATED',
         imageUrl: '',
         purchasePrice: '0',
         landingCost: '0',
@@ -537,9 +559,7 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
     if (!form.categoryId) errs.categoryId = 'Category is required.';
     if (!form.subCategoryId) errs.subCategoryId = 'Sub Category is required.';
     if (!form.brandId) errs.brandId = 'Brand is required.';
-    if (!form.patternCode.trim()) errs.patternCode = 'Pattern Code is required.';
     if (!form.name.trim()) errs.name = 'Product Name is required.';
-    if (!form.sku.trim()) errs.sku = 'Product Code is required.';
     if (!form.price || !Number.isFinite(Number(form.price)) || Number(form.price) <= 0) {
       errs.price = 'Enter a valid price greater than 0.';
     }
@@ -577,10 +597,9 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
         sub_category_name: subCategoryName,
         brand_id: Number(form.brandId),
         brand_name: brandName,
-        pattern_code: form.patternCode.trim(),
+        ...(isEdit ? { pattern_code: form.patternCode.trim(), sku: form.sku.trim() } : {}),
         name: form.name.trim(),
         website_display_name: form.websiteDisplayName.trim() || null,
-        sku: form.sku.trim(),
         mrp: basePrice,
         selling_price: finalSellingPrice,
         discount: disc,
@@ -605,8 +624,8 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
           size_name: v.size,
           online_size: v.onlineSize,
           color_name: v.color,
-          item_code: v.itemCode,
-          barcode: v.sku || v.itemCode,
+          item_code: v.id ? v.itemCode : /^AUTO-/i.test(v.itemCode) ? '' : v.itemCode,
+          barcode: v.id ? (v.sku || v.itemCode) : /^AUTO-/i.test(v.sku) ? '' : v.sku,
           image_url: v.imageUrl || null,
           purchase_price: Number(v.purchasePrice || 0),
           landing_cost: Number(v.landingCost || v.purchasePrice || 0),
@@ -632,10 +651,16 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
         showToast('Product created successfully');
         setDirty(false);
         if (stayOnPage) {
-          // Reset the form and fetch the next auto-generated item code for the next product
-          const nextRes = await inventoryApi.nextItemCode().catch(() => ({ data: undefined, itemCode: undefined, nextCode: undefined }));
-          const nextCode = nextRes?.data?.itemCode || nextRes?.itemCode || nextRes?.nextCode || '';
-          setForm({ ...INITIAL_FORM, itemCode: nextCode });
+          // Reset the form and fetch the next auto-generated codes from the backend
+          const nextRes = await inventoryApi.nextCodes().catch(() => null);
+          const c = nextRes?.data || nextRes;
+          setForm({
+            ...INITIAL_FORM,
+            patternCode: c?.patternCode || '',
+            sku: c?.productCode || c?.sku || '',
+            itemCode: c?.itemCode || '',
+          });
+          setAutoBarcode(c?.barcode || '');
           setImages([]);
           setVariants([]);
           setSelectedSize('');
@@ -781,17 +806,36 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
 
       {/* Section 2: Basic Product Information */}
       <section className="rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between border-b border-[#EBEBEB] pb-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEBEB] pb-3">
           <h2 className="font-brand text-sm font-bold text-[#242424]">2. Basic Product Information</h2>
           <span className="rounded-lg bg-[#EBF7F4] px-2.5 py-1 text-[10px] font-bold text-[#057A70]">
-            Item Code Auto-Generated
+            Codes Auto-Generated by Backend
           </span>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div>
-            <label className={LABEL_CLS}>Pattern Code <span className="text-rose-500">*</span></label>
-            <input value={form.patternCode} onChange={(e) => setField('patternCode', e.target.value)} placeholder="e.g. PT-102" className={`${INPUT_CLS} ${fieldErrors.patternCode ? 'border-rose-400' : ''}`} />
-            {fieldErrors.patternCode && <p className="mt-1 text-[10px] font-semibold text-rose-600">{fieldErrors.patternCode}</p>}
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className="text-[11px] font-bold text-[#545454]">Pattern Code</label>
+              <span className="rounded bg-[#EBF7F4] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#057A70]">Auto-generated</span>
+            </div>
+            <div className="relative">
+              <input
+                value={codesLoading ? 'Generating...' : form.patternCode || '—'}
+                readOnly
+                disabled
+                className="h-10 w-full cursor-not-allowed rounded-xl border border-[#3C9F89]/30 bg-[#EBF7F4]/70 pl-3 pr-9 font-mono text-xs font-extrabold text-[#057A70] outline-none"
+              />
+              {form.patternCode && (
+                <button
+                  type="button"
+                  onClick={() => handleCopyCode('Pattern Code', form.patternCode)}
+                  title="Copy Pattern Code"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#057A70] hover:bg-white"
+                >
+                  <RiFileCopyLine className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
 
           <div>
@@ -806,19 +850,67 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
           </div>
 
           <div>
-            <label className={LABEL_CLS}>Product Code <span className="text-rose-500">*</span></label>
-            <input value={form.sku} onChange={(e) => setField('sku', e.target.value.toUpperCase())} placeholder="e.g. HK-TSH-001" className={`${INPUT_CLS} uppercase ${fieldErrors.sku ? 'border-rose-400' : ''}`} />
-            {fieldErrors.sku && <p className="mt-1 text-[10px] font-semibold text-rose-600">{fieldErrors.sku}</p>}
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className="text-[11px] font-bold text-[#545454]">Product Code (SKU)</label>
+              <span className="rounded bg-[#EBF7F4] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#057A70]">Auto-generated</span>
+            </div>
+            <div className="relative">
+              <input
+                value={codesLoading ? 'Generating...' : form.sku || '—'}
+                readOnly
+                disabled
+                className="h-10 w-full cursor-not-allowed rounded-xl border border-[#3C9F89]/30 bg-[#EBF7F4]/70 pl-3 pr-9 font-mono text-xs font-extrabold uppercase text-[#057A70] outline-none"
+              />
+              {form.sku && (
+                <button
+                  type="button"
+                  onClick={() => handleCopyCode('Product Code', form.sku)}
+                  title="Copy Product Code"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#057A70] hover:bg-white"
+                >
+                  <RiFileCopyLine className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
 
           <div>
-            <label className={LABEL_CLS}>Item Code (Auto Generated) <span className="text-rose-500">*</span></label>
-            <input
-              value={form.itemCode || 'ITM-0001'}
-              readOnly
-              disabled
-              className="h-10 w-full cursor-not-allowed rounded-xl border border-[#3C9F89]/30 bg-[#EBF7F4]/70 px-3 font-mono text-xs font-extrabold text-[#057A70] outline-none"
-            />
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className="text-[11px] font-bold text-[#545454]">Item Code</label>
+              <span className="rounded bg-[#EBF7F4] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#057A70]">Auto-generated</span>
+            </div>
+            <div className="relative">
+              <input
+                value={codesLoading ? 'Generating...' : form.itemCode || '—'}
+                readOnly
+                disabled
+                className="h-10 w-full cursor-not-allowed rounded-xl border border-[#3C9F89]/30 bg-[#EBF7F4]/70 pl-3 pr-9 font-mono text-xs font-extrabold text-[#057A70] outline-none"
+              />
+              {form.itemCode && (
+                <button
+                  type="button"
+                  onClick={() => handleCopyCode('Item Code', form.itemCode)}
+                  title="Copy Item Code"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#057A70] hover:bg-white"
+                >
+                  <RiFileCopyLine className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            {!isEdit && autoBarcode && (
+              <p className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-[#6B7280]">
+                <span>Barcode preview:</span>
+                <span className="font-mono font-bold text-[#057A70]">{autoBarcode}</span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyCode('Barcode', autoBarcode)}
+                  className="rounded p-0.5 text-[#057A70] hover:bg-[#EBF7F4]"
+                  title="Copy Barcode"
+                >
+                  <RiFileCopyLine className="h-3 w-3" />
+                </button>
+              </p>
+            )}
           </div>
 
           <div>
@@ -1212,20 +1304,42 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
                     <td className="px-2.5 py-2 font-bold text-[#242424]">{v.color}</td>
                     <td className="px-2.5 py-2 font-semibold text-[#545454]">{v.size} / {v.color}</td>
                     <td className="px-2.5 py-2">
-                      <input
-                        disabled={readOnly}
-                        value={v.itemCode}
-                        onChange={(e) => updateVariant(v.localId, { itemCode: e.target.value.toUpperCase() })}
-                        className="h-8 w-28 rounded-lg border border-[#EBEBEB] px-2 font-mono text-[11px] font-semibold uppercase outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
-                      />
+                      {!v.id || /^AUTO-/i.test(v.itemCode) ? (
+                        <span className="inline-flex items-center rounded-md bg-[#EBF7F4] px-2 py-1 text-[10px] font-bold text-[#057A70] whitespace-nowrap">
+                          Auto-generated
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          <span className="font-mono text-[11px] font-bold text-[#057A70] whitespace-nowrap">{v.itemCode}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCode('Variant Item Code', v.itemCode)}
+                            title="Copy Variant Item Code"
+                            className="rounded p-0.5 text-[#057A70] hover:bg-[#EBF7F4]"
+                          >
+                            <RiFileCopyLine className="h-3 w-3" />
+                          </button>
+                        </div>
+                      )}
                     </td>
                     <td className="px-2.5 py-2">
-                      <input
-                        disabled={readOnly}
-                        value={v.sku}
-                        onChange={(e) => updateVariant(v.localId, { sku: e.target.value.toUpperCase() })}
-                        className="h-8 w-28 rounded-lg border border-[#EBEBEB] px-2 font-mono text-[11px] font-semibold uppercase outline-none focus:border-[#3C9F89] disabled:bg-[#F8FAFC]"
-                      />
+                      {!v.id || /^AUTO-/i.test(v.sku) ? (
+                        <span className="inline-flex items-center rounded-md bg-[#EBF7F4] px-2 py-1 text-[10px] font-bold text-[#057A70] whitespace-nowrap">
+                          Auto-generated
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-1">
+                          <span className="font-mono text-[11px] font-bold text-[#057A70] whitespace-nowrap">{v.sku}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCode('Variant Barcode/SKU', v.sku)}
+                            title="Copy Variant Barcode/SKU"
+                            className="rounded p-0.5 text-[#057A70] hover:bg-[#EBF7F4]"
+                          >
+                            <RiFileCopyLine className="h-3 w-3" />
+                          </button>
+                        </div>
+                      )}
                     </td>
                     <td className="px-2.5 py-2">
                       <label className={`flex items-center gap-1.5 ${readOnly ? '' : 'cursor-pointer'}`}>
