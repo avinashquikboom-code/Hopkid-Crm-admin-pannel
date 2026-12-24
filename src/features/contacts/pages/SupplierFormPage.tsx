@@ -47,7 +47,7 @@ export const SupplierFormPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gstFetching, setGstFetching] = useState(false);
-  const [gstEnabled, setGstEnabled] = useState<boolean | null>(null);
+  const [gstStatus, setGstStatus] = useState<string | null>(null);
   const [gstError, setGstError] = useState<string | null>(null);
   const [gstDetails, setGstDetails] = useState<{
     gstin: string;
@@ -123,7 +123,7 @@ export const SupplierFormPage: React.FC = () => {
     ]).then(([compRes, countryRes, gstRes]: any) => {
       setCompanies(compRes?.items || compRes?.data || []);
       setCountries(countryRes?.items || countryRes?.data || []);
-      if (gstRes?.config) setGstEnabled(Boolean(gstRes.config.enabled));
+      if (gstRes?.config) setGstStatus(String(gstRes.config.connectionStatus || 'CONFIGURATION_MISSING'));
     });
   }, []);
 
@@ -289,17 +289,35 @@ export const SupplierFormPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleFetchGst}
-                disabled={gstFetching || gstEnabled === false}
-                title={gstEnabled === false ? 'GST Verification integration is disabled.' : 'Fetch registered GST details'}
+                disabled={gstFetching || gstStatus === 'DISABLED'}
+                title={
+                  gstStatus === 'DISABLED'
+                    ? 'GST Verification integration is disabled.'
+                    : gstStatus === 'CONFIGURATION_MISSING'
+                    ? 'Configure GSTINAPI.in under Settings → Integrations.'
+                    : 'Fetch registered GST details'
+                }
                 className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#2A9D8F] px-3.5 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {gstFetching && <RiRefreshLine className="h-3.5 w-3.5 animate-spin" />}
                 {gstFetching ? 'Fetching...' : 'Fetch Details'}
               </button>
             </div>
-            {gstEnabled === false && (
+            {gstStatus === 'DISABLED' && (
               <p className="mt-1.5 text-[11px] font-semibold text-amber-700">
-                GST Verification integration is disabled. You can still enter supplier details manually.
+                GST Verification integration is disabled. You can still enter supplier details manually.{' '}
+                <Link to="/settings/integration" className="font-extrabold underline">
+                  Manage integration
+                </Link>
+              </p>
+            )}
+            {gstStatus === 'CONFIGURATION_MISSING' && (
+              <p className="mt-1.5 text-[11px] font-semibold text-amber-700">
+                GSTINAPI.in is not configured yet.{' '}
+                <Link to="/settings/integration" className="font-extrabold underline">
+                  Configure under Settings → Integrations
+                </Link>{' '}
+                or enter supplier details manually.
               </p>
             )}
             {gstError && (
