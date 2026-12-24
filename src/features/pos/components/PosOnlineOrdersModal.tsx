@@ -59,8 +59,6 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
   const [toast, setToast] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<any | null>(null);
   const [rejectReason, setRejectReason] = useState('');
-  const [handoverTarget, setHandoverTarget] = useState<any | null>(null);
-  const [agentName, setAgentName] = useState('');
   const [assignTarget, setAssignTarget] = useState<any | null>(null);
   const [assignBranchId, setAssignBranchId] = useState('');
   const [assigning, setAssigning] = useState(false);
@@ -137,19 +135,6 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
       loadOrders();
     } catch (err: any) {
       showToast(err?.message || 'Status update failed.');
-    }
-  };
-
-  const handoverOrder = async () => {
-    if (!handoverTarget || !agentName.trim()) return;
-    try {
-      await posApi.handoverOnlineOrder(handoverTarget.id, agentName.trim());
-      showToast(`Order handed over to ${agentName.trim()}.`);
-      setHandoverTarget(null);
-      setAgentName('');
-      loadOrders();
-    } catch (err: any) {
-      showToast(err?.message || 'Handover failed.');
     }
   };
 
@@ -308,7 +293,7 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
                           {String(ord.order_status || '').replace(/_/g, ' ')}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="px-4 py-2.5 whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5 flex-wrap">
                           {canLoad && (
                             <button
@@ -343,18 +328,6 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
                               <button type="button" onClick={() => updateStatus(ord.id, 'ACCEPTED_BY_STORE')} className="rounded-lg bg-[#3C9F89] px-2.5 py-1 font-bold text-white cursor-pointer">Accept</button>
                               <button type="button" onClick={() => setRejectTarget(ord)} className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 font-bold text-rose-700 cursor-pointer">Reject</button>
                             </>
-                          )}
-                          {ord.order_status === 'ACCEPTED_BY_STORE' && (
-                            <button type="button" onClick={() => updateStatus(ord.id, 'PREPARING')} className="rounded-lg bg-indigo-600 px-2.5 py-1 font-bold text-white cursor-pointer">Preparing</button>
-                          )}
-                          {ord.order_status === 'PREPARING' && (
-                            <button type="button" onClick={() => updateStatus(ord.id, 'PACKED')} className="rounded-lg bg-purple-600 px-2.5 py-1 font-bold text-white cursor-pointer">Packed</button>
-                          )}
-                          {ord.order_status === 'PACKED' && (
-                            <button type="button" onClick={() => updateStatus(ord.id, 'READY_FOR_DISPATCH')} className="rounded-lg bg-cyan-600 px-2.5 py-1 font-bold text-white cursor-pointer">Ready</button>
-                          )}
-                          {ord.order_status === 'DELIVERED' && (
-                            <button type="button" onClick={() => updateStatus(ord.id, 'COMPLETED')} className="rounded-lg bg-emerald-600 px-2.5 py-1 font-bold text-white cursor-pointer">Complete</button>
                           )}
                         </div>
                       </td>
@@ -436,19 +409,6 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setRejectTarget(null)} className="rounded-xl border border-[#E5E7EB] px-3 py-1.5 font-bold cursor-pointer">Cancel</button>
               <button type="button" disabled={!rejectReason.trim()} onClick={() => updateStatus(rejectTarget.id, 'REJECTED', rejectReason.trim())} className="rounded-xl bg-rose-600 px-3 py-1.5 font-bold text-white disabled:opacity-50 cursor-pointer">Confirm Reject</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {handoverTarget && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl space-y-3 text-xs">
-            <h3 className="text-sm font-extrabold text-[#1F2937]">Hand Over {handoverTarget.order_no}</h3>
-            <input value={agentName} onChange={(e) => setAgentName(e.target.value)} placeholder="Delivery Agent Name" className="w-full rounded-xl border border-[#E5E7EB] p-2.5" />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setHandoverTarget(null)} className="rounded-xl border border-[#E5E7EB] px-3 py-1.5 font-bold cursor-pointer">Cancel</button>
-              <button type="button" disabled={!agentName.trim()} onClick={handoverOrder} className="rounded-xl bg-[#3C9F89] px-3 py-1.5 font-bold text-white disabled:opacity-50 cursor-pointer">Dispatch</button>
             </div>
           </div>
         </div>
