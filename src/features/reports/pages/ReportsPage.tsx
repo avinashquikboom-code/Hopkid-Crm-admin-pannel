@@ -199,7 +199,7 @@ export const ReportsPage: React.FC = () => {
       setHasLoadedOnce(true);
     } catch (err: any) {
       if (reqId !== reqIdRef.current) return;
-      setError(err?.message || 'Unable to load sales report.');
+      setError(err?.message || `Unable to load ${selectedReport?.label || 'report'}.`);
       setHasLoadedOnce(true);
     } finally {
       if (reqId === reqIdRef.current) setLoading(false);
@@ -527,7 +527,7 @@ export const ReportsPage: React.FC = () => {
               ) : rows.length === 0 ? (
                 <tr>
                   <td colSpan={Math.max(1, columns.length)} className="px-4 py-12 text-center text-xs font-semibold text-[#6B7280]">
-                    {error ? 'Unable to load sales report.' : 'No sales records found.'}
+                    {error ? `Unable to load ${selectedReport?.label || 'report'}.` : 'No records found.'}
                   </td>
                 </tr>
               ) : (
