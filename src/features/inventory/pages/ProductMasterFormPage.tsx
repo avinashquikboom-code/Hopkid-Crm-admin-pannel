@@ -146,7 +146,7 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
   const { id } = useParams<{ id?: string }>();
   const navigate = useNavigate();
   const { showToast } = useToast();
-  const isEdit = Boolean(id);
+  const isEdit = Boolean(id && /^\d+$/.test(id));
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
@@ -309,16 +309,26 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
         } else {
           setCodesLoading(true);
           try {
-            const codeRes = await inventoryApi.nextCodes();
+            let c: { patternCode?: string; productCode?: string; sku?: string; itemCode?: string; barcode?: string } | null = null;
+            try {
+              const codeRes = await inventoryApi.nextCodes();
+              c = codeRes.data || codeRes;
+            } catch {
+              // Graceful fallback if the running backend only exposes /next-item-code
+              const legacyRes = await inventoryApi.nextItemCode().catch(() => null);
+              const legacyCode = legacyRes?.data?.itemCode || legacyRes?.itemCode || legacyRes?.nextCode || '';
+              c = legacyCode ? { itemCode: legacyCode } : null;
+            }
             if (cancelled) return;
-            const c = codeRes.data || codeRes;
-            setForm((prev) => ({
-              ...prev,
-              patternCode: c.patternCode || '',
-              sku: c.productCode || c.sku || '',
-              itemCode: c.itemCode || '',
-            }));
-            setAutoBarcode(c.barcode || '');
+            if (c) {
+              setForm((prev) => ({
+                ...prev,
+                patternCode: c?.patternCode || '',
+                sku: c?.productCode || c?.sku || '',
+                itemCode: c?.itemCode || '',
+              }));
+              setAutoBarcode(c?.barcode || '');
+            }
           } finally {
             if (!cancelled) setCodesLoading(false);
           }
