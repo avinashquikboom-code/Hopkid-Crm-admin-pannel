@@ -10,6 +10,7 @@ import {
 } from '@remixicon/react';
 import { contactsApi } from '@/features/contacts/api';
 import { branchesApi } from '@/features/masters/api';
+import { gstIntegrationApi } from '@/features/settings/api';
 import { useToast } from '@/shared/context/ToastContext';
 
 const INPUT_CLS =
@@ -46,6 +47,7 @@ export const SupplierFormPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [gstFetching, setGstFetching] = useState(false);
+  const [gstEnabled, setGstEnabled] = useState<boolean | null>(null);
   const [gstError, setGstError] = useState<string | null>(null);
   const [gstDetails, setGstDetails] = useState<{
     gstin: string;
@@ -117,9 +119,11 @@ export const SupplierFormPage: React.FC = () => {
     Promise.all([
       branchesApi.companies().catch(() => ({ items: [], data: [] })),
       branchesApi.countries().catch(() => ({ items: [], data: [] })),
-    ]).then(([compRes, countryRes]: any) => {
+      gstIntegrationApi.get().catch(() => null),
+    ]).then(([compRes, countryRes, gstRes]: any) => {
       setCompanies(compRes?.items || compRes?.data || []);
       setCountries(countryRes?.items || countryRes?.data || []);
+      if (gstRes?.config) setGstEnabled(Boolean(gstRes.config.enabled));
     });
   }, []);
 
@@ -285,13 +289,19 @@ export const SupplierFormPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleFetchGst}
-                disabled={gstFetching}
-                className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#2A9D8F] px-3.5 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-60 cursor-pointer"
+                disabled={gstFetching || gstEnabled === false}
+                title={gstEnabled === false ? 'GST Verification integration is disabled.' : 'Fetch registered GST details'}
+                className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#2A9D8F] px-3.5 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {gstFetching && <RiRefreshLine className="h-3.5 w-3.5 animate-spin" />}
                 {gstFetching ? 'Fetching...' : 'Fetch Details'}
               </button>
             </div>
+            {gstEnabled === false && (
+              <p className="mt-1.5 text-[11px] font-semibold text-amber-700">
+                GST Verification integration is disabled. You can still enter supplier details manually.
+              </p>
+            )}
             {gstError && (
               <div className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700">
                 <span>{gstError}</span>
