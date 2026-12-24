@@ -103,6 +103,15 @@ export const inventoryApi = {
     apiRequest<{ itemCode?: string; nextCode?: string; data?: { itemCode?: string; nextCode?: string } }>(
       '/inventory/products/next-item-code'
     ),
+  nextCodes: () =>
+    apiRequest<{
+      patternCode: string;
+      productCode: string;
+      itemCode: string;
+      sku: string;
+      barcode: string;
+      data?: { patternCode: string; productCode: string; itemCode: string; sku: string; barcode: string };
+    }>('/inventory/products/next-codes'),
   uploadProductImage: async (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
