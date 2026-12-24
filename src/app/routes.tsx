@@ -62,6 +62,7 @@ const VoucherStylesPage = page(() => import('@/features/gift-cards/pages/Voucher
 const UserCreationPage = page(() => import('@/features/users/pages/UserCreationPage'), 'UserCreationPage');
 const UserRightsPage = page(() => import('@/features/users/pages/UserRightsPage'), 'UserRightsPage');
 const SettingsConfigPage = page(() => import('@/features/settings/pages/SettingsConfigPage'), 'SettingsConfigPage');
+const IntegrationsPage = page(() => import('@/features/settings/pages/IntegrationsPage'), 'IntegrationsPage');
 const ChangePasswordPage = page(() => import('@/features/settings/pages/ChangePasswordPage'), 'ChangePasswordPage');
 const WebhooksPage = page(() => import('@/features/settings/pages/WebhooksPage'), 'WebhooksPage');
 const ActivityLogsPage = page(() => import('@/features/settings/pages/ActivityLogsPage'), 'ActivityLogsPage');
@@ -187,7 +188,7 @@ export const SHELL_ROUTES: AppRoute[] = [
 
   // Settings
   { path: '/settings/whatsapp', element: <SettingsConfigPage settingKey="whatsapp_config" category="whatsapp" title="WhatsApp Configuration" subtitle="Configure Meta WhatsApp Business API & automated invoice alerts" /> },
-  { path: '/settings/integration', element: <SettingsConfigPage settingKey="integrations" category="integration" title="Integrations" subtitle="Manage HK E-Commerce, HRM Commission, and Barcode sync" /> },
+  { path: '/settings/integration', element: <IntegrationsPage /> },
   { path: '/settings/email', element: <SettingsConfigPage settingKey="email_config" category="email" title="Email Configuration" subtitle="Configure SMTP server and sender settings" /> },
   { path: '/settings/scheduler', element: <SettingsConfigPage settingKey="report_scheduler" category="scheduler" title="Report Scheduler" subtitle="Automate daily sales summary emails" /> },
   { path: '/settings/pos', element: <SettingsConfigPage settingKey="pos_settings" category="pos" title="POS Settings" subtitle="Configure negative stock rules, auto-print, round-off & loyalty" /> },

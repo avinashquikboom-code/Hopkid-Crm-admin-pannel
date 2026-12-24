@@ -10,6 +10,7 @@ import {
 } from '@remixicon/react';
 import { contactsApi } from '@/features/contacts/api';
 import { branchesApi } from '@/features/masters/api';
+import { gstIntegrationApi } from '@/features/settings/api';
 import { useToast } from '@/shared/context/ToastContext';
 
 const INPUT_CLS =
@@ -45,14 +46,84 @@ export const SupplierFormPage: React.FC = () => {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [gstFetching, setGstFetching] = useState(false);
+  const [gstEnabled, setGstEnabled] = useState<boolean | null>(null);
+  const [gstError, setGstError] = useState<string | null>(null);
+  const [gstDetails, setGstDetails] = useState<{
+    gstin: string;
+    legalName: string;
+    tradeName: string;
+    businessType: string;
+    registrationStatus: string;
+    isActive: boolean;
+    registrationDate: string;
+    address: string;
+    city: string;
+    district: string;
+    state: string;
+    stateCode: string;
+    pincode: string;
+  } | null>(null);
+  const [duplicateSupplier, setDuplicateSupplier] = useState<{ id: number; name: string; gstin: string } | null>(null);
+
+  const handleFetchGst = async () => {
+    const clean = gstin.trim().toUpperCase();
+    if (!clean) {
+      setGstError('Enter a 15-character GSTIN first.');
+      return;
+    }
+    if (!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(clean)) {
+      setGstError('Invalid GSTIN format. Expected 15 characters (e.g. 33AAACC1206D1ZN).');
+      return;
+    }
+    setGstFetching(true);
+    setGstError(null);
+    setError(null);
+    setDuplicateSupplier(null);
+    try {
+      const res = await contactsApi.lookupGstin(clean);
+      const d = res.data;
+      setGstDetails(d);
+      setGstin(d.gstin);
+      if (d.legalName || d.tradeName) {
+        setCompanyName(d.legalName || d.tradeName);
+      }
+      if (d.address) {
+        setAddress(d.pincode ? `${d.address} - ${d.pincode}` : d.address);
+      }
+      if (d.stateCode) setStateCode(d.stateCode);
+      if (d.state) {
+        setCountry((prev) => prev || 'India');
+        setState(d.state);
+      }
+      if (d.city || d.district) {
+        setCity(d.city || d.district);
+      }
+      if (res.duplicateSupplier && (!isEdit || String(res.duplicateSupplier.id) !== String(id))) {
+        setDuplicateSupplier(res.duplicateSupplier);
+      }
+      if (!d.isActive) {
+        showToast(`GSTIN status is "${d.registrationStatus}". Please verify before saving.`, 'error');
+      } else {
+        showToast('GST details fetched successfully.');
+      }
+    } catch (err: any) {
+      setGstDetails(null);
+      setGstError(err?.message || 'Unable to fetch GST details. You can enter supplier details manually.');
+    } finally {
+      setGstFetching(false);
+    }
+  };
 
   useEffect(() => {
     Promise.all([
       branchesApi.companies().catch(() => ({ items: [], data: [] })),
       branchesApi.countries().catch(() => ({ items: [], data: [] })),
-    ]).then(([compRes, countryRes]: any) => {
+      gstIntegrationApi.get().catch(() => null),
+    ]).then(([compRes, countryRes, gstRes]: any) => {
       setCompanies(compRes?.items || compRes?.data || []);
       setCountries(countryRes?.items || countryRes?.data || []);
+      if (gstRes?.config) setGstEnabled(Boolean(gstRes.config.enabled));
     });
   }, []);
 
@@ -203,7 +274,79 @@ export const SupplierFormPage: React.FC = () => {
           </div>
           <div>
             <label className={LABEL_CLS}>GSTIN</label>
-            <input value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} placeholder="Enter GSTIN" maxLength={15} className={`${INPUT_CLS} uppercase`} />
+            <div className="flex gap-2">
+              <input
+                value={gstin}
+                onChange={(e) => {
+                  setGstin(e.target.value.toUpperCase());
+                  setGstError(null);
+                  setDuplicateSupplier(null);
+                }}
+                placeholder="Enter 15-char GSTIN"
+                maxLength={15}
+                className={`${INPUT_CLS} uppercase font-mono`}
+              />
+              <button
+                type="button"
+                onClick={handleFetchGst}
+                disabled={gstFetching || gstEnabled === false}
+                title={gstEnabled === false ? 'GST Verification integration is disabled.' : 'Fetch registered GST details'}
+                className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[#2A9D8F] px-3.5 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {gstFetching && <RiRefreshLine className="h-3.5 w-3.5 animate-spin" />}
+                {gstFetching ? 'Fetching...' : 'Fetch Details'}
+              </button>
+            </div>
+            {gstEnabled === false && (
+              <p className="mt-1.5 text-[11px] font-semibold text-amber-700">
+                GST Verification integration is disabled. You can still enter supplier details manually.
+              </p>
+            )}
+            {gstError && (
+              <div className="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700">
+                <span>{gstError}</span>
+                <button
+                  type="button"
+                  onClick={handleFetchGst}
+                  className="shrink-0 font-extrabold underline hover:text-rose-900 cursor-pointer"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+            {duplicateSupplier && (
+              <div className="mt-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800">
+                Existing supplier found with this GSTIN: <strong>{duplicateSupplier.name}</strong>.{' '}
+                <Link to={`/contacts/suppliers/${duplicateSupplier.id}/edit`} className="font-extrabold underline">
+                  Open existing
+                </Link>
+              </div>
+            )}
+            {gstDetails && (
+              <div
+                className={`mt-1.5 rounded-lg border px-2.5 py-2 text-[11px] space-y-0.5 ${
+                  gstDetails.isActive
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                    : 'border-amber-300 bg-amber-50 text-amber-900'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-1 font-bold">
+                  <span>{gstDetails.tradeName || gstDetails.legalName}</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                      gstDetails.isActive ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'
+                    }`}
+                  >
+                    {gstDetails.registrationStatus}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-x-3 text-[10px] opacity-85">
+                  {gstDetails.businessType && <span>Type: {gstDetails.businessType}</span>}
+                  {gstDetails.registrationDate && <span>Reg: {gstDetails.registrationDate}</span>}
+                  {gstDetails.pincode && <span>PIN: {gstDetails.pincode}</span>}
+                </div>
+              </div>
+            )}
           </div>
           <div>
             <label className={LABEL_CLS}>Supplier Company Name<span className="text-rose-500">*</span></label>

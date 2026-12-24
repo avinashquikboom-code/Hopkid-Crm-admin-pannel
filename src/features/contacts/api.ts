@@ -34,6 +34,26 @@ export const contactsApi = {
     }),
   listSuppliers: async () => (await http.get('/contacts/suppliers', listOf(supplierSchema))).items,
   getSupplier: (id: number) => apiRequest<{ item: Record<string, any> }>(`/contacts/suppliers/${id}`),
+  lookupGstin: (gstin: string) =>
+    apiRequest<{
+      success: boolean;
+      data: {
+        gstin: string;
+        legalName: string;
+        tradeName: string;
+        businessType: string;
+        registrationStatus: string;
+        isActive: boolean;
+        registrationDate: string;
+        address: string;
+        city: string;
+        district: string;
+        state: string;
+        stateCode: string;
+        pincode: string;
+      };
+      duplicateSupplier: { id: number; name: string; gstin: string } | null;
+    }>('/suppliers/gst/lookup', { method: 'POST', body: JSON.stringify({ gstin }) }),
   createSupplier: (input: Record<string, any>) =>
     apiRequest<{ item: Record<string, any> }>('/contacts/suppliers', { method: 'POST', body: JSON.stringify(input) }),
   updateSupplier: (id: number, input: Record<string, any>) =>

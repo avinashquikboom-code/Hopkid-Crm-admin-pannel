@@ -26,6 +26,39 @@ export const settingsApi = {
   save: (key: string, category: string, value: Record<string, any>) => http.put(`/settings/${key}`, { category, value }),
 };
 
+export interface GstIntegrationConfig {
+  provider: string;
+  category: string;
+  baseUrl: string;
+  timeoutMs: number;
+  enabled: boolean;
+  hasApiKey: boolean;
+  apiKeyMasked: string | null;
+  source: 'settings' | 'env' | 'none';
+  connectionStatus: 'CONNECTED' | 'NOT_CONNECTED' | 'ERROR';
+  lastSuccessAt: string | null;
+  lastTestAt: string | null;
+  lastLookupAt: string | null;
+  lastErrorAt: string | null;
+  lastError: string | null;
+  successCount: number;
+  failureCount: number;
+}
+
+export const gstIntegrationApi = {
+  get: () => apiRequest<{ success: boolean; config: GstIntegrationConfig }>('/settings/integrations/gstinapi'),
+  save: (input: { baseUrl?: string; apiKey?: string; timeoutMs?: number; enabled?: boolean }) =>
+    apiRequest<{ success: boolean; config: GstIntegrationConfig }>('/settings/integrations/gstinapi', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  test: () =>
+    apiRequest<{ success: boolean; message: string; sample?: Record<string, any>; config: GstIntegrationConfig }>(
+      '/settings/integrations/gstinapi/test',
+      { method: 'POST', body: JSON.stringify({}) }
+    ),
+};
+
 export const webhooksApi = {
   list: async () => (await http.get('/webhooks', listOf(webhookSchema))).items,
   listLogs: async () => (await http.get('/webhook-logs', listOf(webhookLogSchema))).items,
