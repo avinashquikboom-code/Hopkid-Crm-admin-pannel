@@ -166,6 +166,8 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
   // Variant selector state
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
+  const [variantMastersLoading, setVariantMastersLoading] = useState(false);
+  const [variantMastersError, setVariantMastersError] = useState<string | null>(null);
 
   // UI state
   const [loading, setLoading] = useState(true);
@@ -189,6 +191,23 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
     }
   };
 
+  const refreshSizesAndColors = async () => {
+    setVariantMastersLoading(true);
+    setVariantMastersError(null);
+    try {
+      const [sizeList, colorList] = await Promise.all([
+        mastersApi.list('sizes', { active: '1' }),
+        mastersApi.list('colors', { active: '1' }),
+      ]);
+      setSizes(sizeList.filter((s) => Number(s.active) !== 0));
+      setColors(colorList.filter((c) => Number(c.active) !== 0));
+    } catch (err: any) {
+      setVariantMastersError(err?.message || 'Failed to load sizes and colors.');
+    } finally {
+      setVariantMastersLoading(false);
+    }
+  };
+
   // Load lookup masters + product details or next item code
   useEffect(() => {
     let cancelled = false;
@@ -200,8 +219,8 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
           mastersApi.list('categories'),
           mastersApi.list('sub-categories'),
           mastersApi.list('brands'),
-          mastersApi.list('sizes'),
-          mastersApi.list('colors'),
+          mastersApi.list('sizes', { active: '1' }),
+          mastersApi.list('colors', { active: '1' }),
           mastersApi.list('tax-groups'),
         ]);
         if (cancelled) return;
@@ -209,8 +228,8 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
         setCategories(catList);
         setSubCategories(subList);
         setBrands(brandList);
-        setSizes(sizeList);
-        setColors(colorList);
+        setSizes(sizeList.filter((s) => Number(s.active) !== 0));
+        setColors(colorList.filter((c) => Number(c.active) !== 0));
         setTaxGroups(taxList);
 
         if (isEdit && id) {
@@ -343,15 +362,31 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
     [brands]
   );
 
-  const sizeOptions = useMemo<SearchableOption[]>(
-    () => sizes.map((s) => ({ value: s.name, label: s.name })),
-    [sizes]
-  );
+  const sizeOptions = useMemo<SearchableOption[]>(() => {
+    const activeSizes = sizes.filter((s) => Number(s.active) !== 0);
+    const sorted = [...activeSizes].sort((a: any, b: any) => {
+      const oa = Number.isFinite(Number(a.sort_order)) ? Number(a.sort_order) : 9999;
+      const ob = Number.isFinite(Number(b.sort_order)) ? Number(b.sort_order) : 9999;
+      if (oa !== ob) return oa - ob;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+    return sorted.map((s: any) => ({
+      value: s.name,
+      label: s.code ? `${s.name} (${s.code})` : s.name,
+    }));
+  }, [sizes]);
 
-  const colorOptions = useMemo<SearchableOption[]>(
-    () => colors.map((c) => ({ value: c.name, label: c.name })),
-    [colors]
-  );
+  const colorOptions = useMemo<SearchableOption[]>(() => {
+    const activeColors = colors.filter((c) => Number(c.active) !== 0);
+    const sorted = [...activeColors].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+    return sorted.map((c: any) => {
+      const extra = c.hex_code || c.code || '';
+      return {
+        value: c.name,
+        label: extra ? `${c.name} (${extra})` : c.name,
+      };
+    });
+  }, [colors]);
 
   const handleDepartmentChange = (val: string) => {
     setForm((prev) => ({ ...prev, departmentId: val, categoryId: '', subCategoryId: '' }));
@@ -612,7 +647,12 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
         }
       }
     } catch (err: any) {
-      setFormError(err?.message || 'Failed to save product.');
+      const msg = err?.message || 'Failed to save product.';
+      setFormError(msg);
+      if (/^SKU\s+"/i.test(msg)) {
+        setFieldErrors((prev) => ({ ...prev, sku: msg }));
+      }
+      showToast(msg, 'error');
     } finally {
       setSaving(false);
     }
@@ -1060,24 +1100,35 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EBEBEB] pb-3">
           <h2 className="font-brand text-sm font-bold text-[#242424]">6. Product Variants</h2>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="w-40">
+            <div className="w-44">
               <SearchableSelect
                 value={selectedSize}
                 onChange={setSelectedSize}
                 options={sizeOptions}
-                placeholder="Select Size"
+                placeholder={variantMastersLoading ? 'Loading sizes...' : sizeOptions.length === 0 ? 'No active sizes' : 'Select Size'}
                 searchPlaceholder="Search size..."
+                disabled={variantMastersLoading}
               />
             </div>
-            <div className="w-40">
+            <div className="w-48">
               <SearchableSelect
                 value={selectedColor}
                 onChange={setSelectedColor}
                 options={colorOptions}
-                placeholder="Select Color"
+                placeholder={variantMastersLoading ? 'Loading colors...' : colorOptions.length === 0 ? 'No active colors' : 'Select Color'}
                 searchPlaceholder="Search color..."
+                disabled={variantMastersLoading}
               />
             </div>
+            <button
+              type="button"
+              onClick={refreshSizesAndColors}
+              disabled={variantMastersLoading}
+              title="Refresh active sizes and colors"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#EBEBEB] bg-white text-[#545454] hover:border-[#3C9F89] hover:text-[#057A70] disabled:opacity-50"
+            >
+              <RiRefreshLine className={`h-4 w-4 ${variantMastersLoading ? 'animate-spin' : ''}`} />
+            </button>
             <button
               type="button"
               onClick={handleAddVariant}
@@ -1088,6 +1139,19 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
             </button>
           </div>
         </div>
+
+        {variantMastersError && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700">
+            <span>{variantMastersError}</span>
+            <button
+              type="button"
+              onClick={refreshSizesAndColors}
+              className="rounded-lg bg-rose-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-rose-700"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1650px] text-left text-xs">
