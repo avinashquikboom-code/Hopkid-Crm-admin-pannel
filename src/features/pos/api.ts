@@ -146,7 +146,6 @@ export const posApi = {
     http.get('/pos/online-orders', listOf(z.any()), query),
   updateOnlineOrderStatus: (id: number, input: { status: string; reason?: string; branchId?: number }) =>
     http.patch(`/pos/online-orders/${id}/status`, input),
-  handoverOnlineOrder: (id: number, agentName: string) => http.post(`/pos/online-orders/${id}/handover`, { agentName }),
   collectOnlineOrderPayment: (
     id: number,
     input: {
