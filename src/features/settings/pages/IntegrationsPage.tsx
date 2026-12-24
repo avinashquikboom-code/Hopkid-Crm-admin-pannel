@@ -31,8 +31,10 @@ const statusMeta: Record<
   { label: string; badgeClass: string }
 > = {
   CONNECTED: { label: 'Connected', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  ERROR: { label: 'Error', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
-  NOT_CONNECTED: { label: 'Not Connected', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' },
+  DISABLED: { label: 'Disabled', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' },
+  CONFIGURATION_MISSING: { label: 'Configuration Missing', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+  AUTH_FAILED: { label: 'Authentication Failed', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
+  PROVIDER_UNAVAILABLE: { label: 'Provider Unavailable', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
 export const IntegrationsPage: React.FC = () => {
@@ -161,7 +163,7 @@ export const IntegrationsPage: React.FC = () => {
     }
   };
 
-  const status = gstConfig ? statusMeta[gstConfig.connectionStatus] : statusMeta.NOT_CONNECTED;
+  const status = gstConfig ? statusMeta[gstConfig.connectionStatus] : statusMeta.CONFIGURATION_MISSING;
 
   return (
     <div className="space-y-6">

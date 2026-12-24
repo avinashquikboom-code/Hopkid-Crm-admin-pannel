@@ -35,7 +35,12 @@ export interface GstIntegrationConfig {
   hasApiKey: boolean;
   apiKeyMasked: string | null;
   source: 'settings' | 'env' | 'none';
-  connectionStatus: 'CONNECTED' | 'NOT_CONNECTED' | 'ERROR';
+  connectionStatus:
+    | 'CONNECTED'
+    | 'DISABLED'
+    | 'CONFIGURATION_MISSING'
+    | 'AUTH_FAILED'
+    | 'PROVIDER_UNAVAILABLE';
   lastSuccessAt: string | null;
   lastTestAt: string | null;
   lastLookupAt: string | null;
