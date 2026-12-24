@@ -5,14 +5,11 @@ import {
   RiDeleteBinLine,
   RiEditLine,
   RiFileExcel2Line,
-  RiHistoryLine,
   RiSearchLine,
 } from '@remixicon/react';
 import { contactsApi } from '@/features/contacts/api';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/shared/context/ToastContext';
-import { formatCurrency } from '@/shared/lib/format';
-import type { SupplierLedger } from '@/schemas';
 
 const csvCell = (val: unknown) => {
   const s = val === null || val === undefined ? '' : String(val);
@@ -38,7 +35,6 @@ export const SuppliersPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [ledgerData, setLedgerData] = useState<SupplierLedger | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -136,14 +132,6 @@ export const SuppliersPage: React.FC = () => {
       showToast(err?.message || 'Failed to export suppliers.', 'error');
     } finally {
       setExporting(false);
-    }
-  };
-
-  const openLedger = async (row: Record<string, any>) => {
-    try {
-      setLedgerData(await contactsApi.supplierLedger(Number(row.id)));
-    } catch (err: any) {
-      showToast(err?.message || 'Failed to load supplier ledger.', 'error');
     }
   };
 
@@ -279,14 +267,6 @@ export const SuppliersPage: React.FC = () => {
                               <RiDeleteBinLine className="h-4 w-4" />
                             </button>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => void openLedger(row)}
-                            title="Supplier Ledger"
-                            className="rounded-lg p-1.5 text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#057A70] cursor-pointer"
-                          >
-                            <RiHistoryLine className="h-4 w-4" />
-                          </button>
                         </div>
                       </td>
                       <td className="px-4 py-3 font-extrabold uppercase text-[#057A70]">
@@ -350,60 +330,6 @@ export const SuppliersPage: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Supplier Ledger Modal */}
-      {ledgerData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
-            <h2 className="text-lg font-extrabold text-[#242424]">
-              {ledgerData.item.name} — Supplier Ledger
-            </h2>
-            <p className="text-xs text-[#545454]">
-              Payable Balance: {formatCurrency(ledgerData.item.payable_balance)}
-            </p>
-            <div className="mt-4 max-h-72 overflow-y-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#EBEBEB] bg-[#FDF8F0] text-[#A7144C]">
-                  <tr>
-                    <th className="px-3 py-2 font-bold">Bill No</th>
-                    <th className="px-3 py-2 font-bold">Date</th>
-                    <th className="px-3 py-2 font-bold">Total</th>
-                    <th className="px-3 py-2 font-bold">Paid</th>
-                    <th className="px-3 py-2 font-bold">Due</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F1F5F9]">
-                  {(ledgerData.purchases || []).map((p: any) => (
-                    <tr key={p.id}>
-                      <td className="px-3 py-2 font-bold">{p.bill_no}</td>
-                      <td className="px-3 py-2">{p.purchase_date}</td>
-                      <td className="px-3 py-2 font-semibold">{formatCurrency(p.total_amount)}</td>
-                      <td className="px-3 py-2 text-emerald-700 font-semibold">{formatCurrency(p.paid_amount)}</td>
-                      <td className="px-3 py-2 text-rose-700 font-semibold">{formatCurrency(p.due_amount)}</td>
-                    </tr>
-                  ))}
-                  {(!ledgerData.purchases || ledgerData.purchases.length === 0) && (
-                    <tr>
-                      <td colSpan={5} className="px-3 py-6 text-center text-[#6B7280]">
-                        No purchase bills recorded yet.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <div className="mt-4 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setLedgerData(null)}
-                className="rounded-xl border border-[#E2E8F0] px-4 py-2 text-xs font-bold text-[#374151] hover:bg-[#F3F4F6] cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
