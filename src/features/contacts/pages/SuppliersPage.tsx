@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { RiHistoryLine } from '@/shared/components/FaIcons';
+import { useNavigate } from 'react-router-dom';
+import { RiAddLine, RiEditLine, RiHistoryLine } from '@remixicon/react';
 import { CrudModulePage } from '@/shared/components/CrudModulePage';
 import { formatCurrency } from '@/shared/lib/format';
 import { contactsApi } from '@/features/contacts/api';
@@ -7,6 +8,7 @@ import { supplierSchema, type SupplierLedger } from '@/schemas';
 import { useToast } from '@/shared/context/ToastContext';
 
 export const SuppliersPage: React.FC = () => {
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const [ledgerData, setLedgerData] = useState<SupplierLedger | null>(null);
 
@@ -20,6 +22,15 @@ export const SuppliersPage: React.FC = () => {
 
   return (
     <>
+      <div className="mb-3 flex justify-end">
+        <button
+          type="button"
+          onClick={() => navigate('/Supply/SupplyAdd')}
+          className="flex h-9 items-center gap-1.5 rounded-xl bg-[#2A9D8F] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#057A70]"
+        >
+          <RiAddLine className="h-4 w-4" /> Add Supplier (Full Form)
+        </button>
+      </div>
       <CrudModulePage
         title="Suppliers"
         subtitle="Manage apparel vendors, GSTINs, and outstanding payables"
@@ -46,14 +57,24 @@ export const SuppliersPage: React.FC = () => {
           { key: 'address', label: 'Address', type: 'textarea' },
         ]}
         extraActions={(row) => (
-          <button
-            type="button"
-            onClick={() => openLedger(row)}
-            className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70]"
-            title="Supplier Ledger"
-          >
-            <RiHistoryLine className="h-4 w-4" />
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => navigate(`/contacts/suppliers/${row.id}/edit`)}
+              className="rounded-lg p-1.5 text-[#057A70] hover:bg-[#EBF7F4]"
+              title="Edit Supplier (Full Form)"
+            >
+              <RiEditLine className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => openLedger(row)}
+              className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70]"
+              title="Supplier Ledger"
+            >
+              <RiHistoryLine className="h-4 w-4" />
+            </button>
+          </>
         )}
       />
 

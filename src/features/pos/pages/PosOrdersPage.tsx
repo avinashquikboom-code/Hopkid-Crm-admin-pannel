@@ -265,59 +265,27 @@ export const PosOrdersPage: React.FC<{ title?: string }> = ({ title = 'POS Order
   };
 
   const renderOnlineActionButtons = (ord: PosOrderRow) => {
-    const s = ord.order_status;
+    // POS may ONLY Accept or Reject orders awaiting acceptance.
+    // All subsequent dispatch/shipping/delivery lifecycle steps are managed by central Admin.
+    if (ord.order_status !== 'ASSIGNED_TO_STORE') return null;
     return (
       <>
-        {s === 'ASSIGNED_TO_STORE' && (
-          <>
-            <button
-              type="button"
-              disabled={actionBusy}
-              onClick={() => updateOnlineStatus(ord, 'ACCEPTED_BY_STORE')}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#3C9F89] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#318572] disabled:opacity-50 cursor-pointer"
-            >
-              <RiCheckLine className="h-3.5 w-3.5" /> Accept
-            </button>
-            <button
-              type="button"
-              disabled={actionBusy}
-              onClick={() => setRejectTarget(ord)}
-              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
-            >
-              <RiCloseLine className="h-3.5 w-3.5" /> Reject
-            </button>
-          </>
-        )}
-        {s === 'ACCEPTED_BY_STORE' && (
-          <button
-            type="button"
-            disabled={actionBusy}
-            onClick={() => updateOnlineStatus(ord, 'PREPARING')}
-            className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
-          >
-            Mark Preparing
-          </button>
-        )}
-        {s === 'PREPARING' && (
-          <button
-            type="button"
-            disabled={actionBusy}
-            onClick={() => updateOnlineStatus(ord, 'PACKED')}
-            className="rounded-lg bg-purple-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-purple-700 disabled:opacity-50 cursor-pointer"
-          >
-            Mark Packed
-          </button>
-        )}
-        {s === 'PACKED' && (
-          <button
-            type="button"
-            disabled={actionBusy}
-            onClick={() => updateOnlineStatus(ord, 'READY_FOR_DISPATCH')}
-            className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-cyan-700 disabled:opacity-50 cursor-pointer"
-          >
-            <RiTruckLine className="h-3.5 w-3.5" /> Ready for Dispatch
-          </button>
-        )}
+        <button
+          type="button"
+          disabled={actionBusy}
+          onClick={() => updateOnlineStatus(ord, 'ACCEPTED_BY_STORE')}
+          className="inline-flex items-center gap-1 rounded-lg bg-[#3C9F89] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#318572] disabled:opacity-50 cursor-pointer"
+        >
+          <RiCheckLine className="h-3.5 w-3.5" /> Accept
+        </button>
+        <button
+          type="button"
+          disabled={actionBusy}
+          onClick={() => setRejectTarget(ord)}
+          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+        >
+          <RiCloseLine className="h-3.5 w-3.5" /> Reject
+        </button>
       </>
     );
   };

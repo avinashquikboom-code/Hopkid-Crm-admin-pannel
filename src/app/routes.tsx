@@ -38,6 +38,7 @@ const ManageVariantOpsPage = page(() => import('@/features/inventory/pages/Manag
 const DashboardPage = page(() => import('@/features/dashboard/pages/DashboardPage'), 'DashboardPage');
 const CustomersPage = page(() => import('@/features/contacts/pages/CustomersPage'), 'CustomersPage');
 const SuppliersPage = page(() => import('@/features/contacts/pages/SuppliersPage'), 'SuppliersPage');
+const SupplierFormPage = page(() => import('@/features/contacts/pages/SupplierFormPage'), 'SupplierFormPage');
 const PurchaseListPage = page(() => import('@/features/purchase/pages/PurchaseListPage'), 'PurchaseListPage');
 const PurchaseFormPage = page(() => import('@/features/purchase/pages/PurchaseFormPage'), 'PurchaseFormPage');
 const PurchaseReturnListPage = page(() => import('@/features/purchase/pages/PurchaseReturnListPage'), 'PurchaseReturnListPage');
@@ -128,6 +129,9 @@ export const SHELL_ROUTES: AppRoute[] = [
 
   // Contacts
   { path: '/contacts/suppliers', element: <SuppliersPage /> },
+  { path: '/contacts/suppliers/new', element: <SupplierFormPage /> },
+  { path: '/contacts/suppliers/:id/edit', element: <SupplierFormPage /> },
+  { path: '/Supply/SupplyAdd', element: <SupplierFormPage /> },
   { path: '/contacts/customers', element: <CustomersPage /> },
 
   // Purchase
