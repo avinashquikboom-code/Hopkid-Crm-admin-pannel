@@ -38,6 +38,7 @@ interface CrudModulePageProps {
   columns: ColumnDef[];
   fields: FieldDef[];
   hasActiveFilter?: boolean;
+  hideAddButton?: boolean;
   extraActions?: (row: any, reload: () => void) => React.ReactNode;
 }
 
@@ -50,6 +51,7 @@ export const CrudModulePage: React.FC<CrudModulePageProps> = ({
   columns,
   fields,
   hasActiveFilter = true,
+  hideAddButton = false,
   extraActions,
 }) => {
   const { hasPermission } = useAuth();
@@ -206,7 +208,7 @@ export const CrudModulePage: React.FC<CrudModulePageProps> = ({
             <RiFileExcel2Line className="h-4 w-4" />
             Export Excel
           </button>
-          {canCreate && (
+          {canCreate && !hideAddButton && (
             <button
               type="button"
               onClick={openCreate}

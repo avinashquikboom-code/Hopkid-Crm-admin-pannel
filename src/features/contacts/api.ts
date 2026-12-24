@@ -33,7 +33,21 @@ export const contactsApi = {
       body: JSON.stringify(input),
     }),
   listSuppliers: async () => (await http.get('/contacts/suppliers', listOf(supplierSchema))).items,
+  listSuppliersPage: (params: { page?: number; limit?: number; search?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.page) qs.set('page', String(params.page));
+    if (params.limit) qs.set('limit', String(params.limit));
+    if (params.search?.trim()) qs.set('search', params.search.trim());
+    return apiRequest<{
+      items: Array<Record<string, any>>;
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    }>(`/contacts/suppliers${qs.toString() ? `?${qs.toString()}` : ''}`);
+  },
   getSupplier: (id: number) => apiRequest<{ item: Record<string, any> }>(`/contacts/suppliers/${id}`),
+  deleteSupplier: (id: number) => apiRequest<{ ok: boolean }>(`/contacts/suppliers/${id}`, { method: 'DELETE' }),
   lookupGstin: (gstin: string) =>
     apiRequest<{
       success: boolean;
