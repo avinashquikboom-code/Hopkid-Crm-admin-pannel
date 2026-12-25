@@ -48,6 +48,7 @@ const StockRequestsPage = page(() => import('@/features/stock-transfer/pages/Sto
 const StockRequestFormPage = page(() => import('@/features/stock-transfer/pages/StockRequestFormPage'), 'StockRequestFormPage');
 const SalesRegisterPage = page(() => import('@/features/pos/pages/SalesRegisterPage'), 'SalesRegisterPage');
 const SalesExchangesPage = page(() => import('@/features/pos/pages/SalesExchangesPage'), 'SalesExchangesPage');
+const SaleReturnPage = page(() => import('@/features/pos/pages/SaleReturnPage'), 'SaleReturnPage');
 const SalesInvoicesPage = page(() => import('@/features/sales/pages/SalesInvoicesPage'), 'SalesInvoicesPage');
 const PaymentTransactionsPage = page(() => import('@/features/payments/pages/PaymentTransactionsPage'), 'PaymentTransactionsPage');
 const ExpensesPage = page(() => import('@/features/payments/pages/ExpensesPage'), 'ExpensesPage');
@@ -157,6 +158,7 @@ export const SHELL_ROUTES: AppRoute[] = [
   // POS and sales
   { path: '/pos/orders', element: <PosOrdersPage title="POS Order List" /> },
   { path: '/pos/sales-register', element: <SalesRegisterPage /> },
+  { path: '/pos/returns', element: <SaleReturnPage /> },
   { path: '/pos/exchanges', element: <SalesExchangesPage /> },
   { path: '/sales/invoices', element: <SalesInvoicesPage title="Sales Invoices" /> },
 

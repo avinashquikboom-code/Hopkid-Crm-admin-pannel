@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   RiAddLine as RemixAddLine,
+  RiArrowGoBackLine,
   RiDeleteBinLine as RemixDeleteBinLine,
+  RiExchangeLine,
   RiSubtractLine as RemixSubtractLine,
 } from '@remixicon/react';
 import {
@@ -324,15 +326,20 @@ export const PosPage: React.FC = () => {
     }
     const t = setTimeout(() => {
       inventoryApi
-        .listVariants(productQuery)
+        .listVariants(productQuery, { branchId: activeBranchId, activeOnly: true })
         .then(({ items }) => setProductResults(items))
         .catch(() => setProductResults([]));
     }, 180);
     return () => clearTimeout(t);
-  }, [productQuery]);
+  }, [productQuery, activeBranchId]);
 
   const addVariantToBill = (v: any) => {
-    if (v.stock_qty <= 0) {
+    if (v.is_active === false) {
+      showToast(`${v.product_name} (${v.item_code}) is inactive and cannot be billed`, 'error');
+      return;
+    }
+    const availableStock = Number(v.stock_qty ?? 0);
+    if (availableStock <= 0) {
       showToast(`${v.product_name} (${v.item_code}) is out of stock`, 'error');
       return;
     }
@@ -340,8 +347,8 @@ export const PosPage: React.FC = () => {
       const idx = prev.findIndex((i) => i.variant_id === v.id);
       if (idx >= 0) {
         const existing = prev[idx];
-        if (existing.qty + 1 > v.stock_qty) {
-          showToast(`Only ${v.stock_qty} units available`, 'error');
+        if (existing.qty + 1 > availableStock) {
+          showToast(`Only ${availableStock} units available`, 'error');
           return prev;
         }
         const copy = [...prev];
@@ -352,13 +359,13 @@ export const PosPage: React.FC = () => {
         ...prev,
         {
           variant_id: v.id,
-          item_code: v.item_code,
-          barcode: v.barcode,
+          item_code: v.item_code || v.sku || '',
+          barcode: v.barcode || '',
           product_name: v.product_name,
-          mrp: Number(v.mrp),
-          unit_cost: Number(v.selling_price),
+          mrp: Number(v.mrp ?? v.selling_price ?? 0),
+          unit_cost: Number(v.selling_price ?? v.mrp ?? 0),
           qty: 1,
-          stock_qty: Number(v.stock_qty),
+          stock_qty: availableStock,
           discount_percent: 0,
           additional_discount_percent: 0,
           tax_rate: Number(v.tax_rate || 0),
@@ -373,10 +380,10 @@ export const PosPage: React.FC = () => {
     const code = barcodeQuery.trim();
     if (!code) return;
     try {
-      addVariantToBill(await inventoryApi.lookupBarcode(code));
+      addVariantToBill(await inventoryApi.lookupBarcode(code, activeBranchId));
       setBarcodeQuery('');
     } catch (err: any) {
-      showToast(err?.message || 'Barcode not found', 'error');
+      showToast(err?.message || 'Barcode or SKU not found', 'error');
     }
   };
 
@@ -1159,29 +1166,74 @@ export const PosPage: React.FC = () => {
                 disabled={isOnlineOrder}
                 title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
                 onChange={(e) => setProductQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter') return;
+                  e.preventDefault();
+                  const q = productQuery.trim().toLowerCase();
+                  if (!q || productResults.length === 0) return;
+                  const exact = productResults.find(
+                    (v) =>
+                      String(v.item_code || '').toLowerCase() === q ||
+                      String(v.barcode || '').toLowerCase() === q,
+                  );
+                  if (exact) {
+                    addVariantToBill(exact);
+                    setProductQuery('');
+                    setProductResults([]);
+                  } else if (productResults.length === 1) {
+                    addVariantToBill(productResults[0]);
+                    setProductQuery('');
+                    setProductResults([]);
+                  }
+                }}
                 placeholder="Search Product Name / SKU..."
                 className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {productResults.length > 0 && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl z-30">
-                  {productResults.map((v) => (
-                    <button
-                      key={v.id}
-                      type="button"
-                      onClick={() => {
-                        addVariantToBill(v);
-                        setProductQuery('');
-                        setProductResults([]);
-                      }}
-                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left transition-colors hover:bg-[#EBF7F4] cursor-pointer"
-                    >
-                      <div>
-                        <p className="text-xs font-bold text-[#1F2937]">{v.product_name}</p>
-                        <p className="text-[11px] text-[#6B7280]">{v.item_code} · Stock: {v.stock_qty}</p>
-                      </div>
-                      <span className="text-xs font-extrabold tabular-nums text-[#057A70]">{formatCurrency(v.selling_price)}</span>
-                    </button>
-                  ))}
+                <div className="absolute left-0 right-0 top-full mt-1.5 max-h-72 overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl z-30 space-y-0.5">
+                  {productResults.map((v) => {
+                    const outOfStock = Number(v.stock_qty ?? 0) <= 0;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        disabled={outOfStock || v.is_active === false}
+                        onClick={() => {
+                          addVariantToBill(v);
+                          setProductQuery('');
+                          setProductResults([]);
+                        }}
+                        className="flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[#EBF7F4] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {v.image_url ? (
+                            <img src={v.image_url} alt={v.product_name} className="h-9 w-9 shrink-0 rounded-lg border border-[#E5E7EB] object-cover" />
+                          ) : (
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F3F4F6] text-[9px] font-bold text-[#9CA3AF]">
+                              IMG
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-bold text-[#1F2937]">{v.product_name}</p>
+                            <p className="truncate text-[10px] font-semibold text-[#6B7280]">
+                              <span className="font-mono text-[#057A70]">{v.item_code}</span>
+                              {v.barcode ? ` · BC: ${v.barcode}` : ' · No Barcode'}
+                              {(v.size_name || v.color_name) ? ` · ${v.size_name || '—'} / ${v.color_name || '—'}` : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-xs font-extrabold tabular-nums text-[#057A70]">{formatCurrency(v.selling_price ?? v.mrp)}</p>
+                          <p className="text-[10px] tabular-nums text-[#6B7280]">
+                            MRP {formatCurrency(v.mrp ?? v.selling_price)} ·{' '}
+                            <span className={outOfStock ? 'font-bold text-red-600' : 'font-bold text-[#1F2937]'}>
+                              Qty {v.stock_qty ?? 0}
+                            </span>
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1437,8 +1489,64 @@ export const PosPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Horizontal 7-Card Billing Summary Strip */}
+          <div className="rounded-2xl border border-[#EBE3D2] bg-[#FAF5E9] p-2 shadow-2xs">
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
+              <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Quantity</p>
+                <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#1F2937]">{totalQty}</p>
+              </div>
+              <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">MRP</p>
+                <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#1F2937]">{formatCurrency(mrpTotal)}</p>
+              </div>
+              <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Tax Amount</p>
+                <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#1F2937]">{formatCurrency(taxSum)}</p>
+              </div>
+              <div className="rounded-xl border border-[#EBE3D2] bg-white px-2 py-1.5 text-center shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Add Charges (+)</p>
+                <input
+                  type="number"
+                  min={0}
+                  disabled={isOnlineOrder}
+                  title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
+                  value={additionalCharges}
+                  onChange={(e) => !isOnlineOrder && setAdditionalCharges(Number(e.target.value))}
+                  className="mt-0.5 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-center text-xs font-extrabold tabular-nums text-[#1F2937] focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                />
+              </div>
+              <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Discount</p>
+                <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#22C55E]">-{formatCurrency(totalDiscount)}</p>
+              </div>
+              <div className="rounded-xl border border-[#EBE3D2] bg-white px-2 py-1.5 text-center shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Flat Discount (%)</p>
+                <input
+                  type="number"
+                  min={0}
+                  disabled={isOnlineOrder}
+                  title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
+                  value={flatDiscount}
+                  onChange={(e) => !isOnlineOrder && setFlatDiscount(Number(e.target.value))}
+                  className="mt-0.5 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-center text-xs font-extrabold tabular-nums text-[#1F2937] focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                />
+              </div>
+              <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
+                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Round Off</p>
+                <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#1F2937]">
+                  {roundOff >= 0 ? `+${roundOff}` : roundOff}
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Payment Actions Bar */}
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-2xs space-y-2">
+            <div className="flex items-center justify-between rounded-xl border border-[#3BA38B]/25 bg-[#EBF7F4]/70 px-3 py-1.5">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#057A70]">Payable Total</span>
+              <span className="text-base font-extrabold tabular-nums text-[#057A70]">{formatCurrency(finalTotal)}</span>
+            </div>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 md:grid-cols-7">
               <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('PAY_LATER')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Pay Later (F11)</button>
               <button type="button" onClick={() => setActiveModal('COUPON')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Apply Coupon</button>
@@ -1473,13 +1581,16 @@ export const PosPage: React.FC = () => {
               { label: 'Receive Amount', key: 'RECEIVE_AMOUNT' },
               { label: 'Online Orders', key: 'ONLINE_ORDERS' },
               { label: 'Stock Request', key: 'STOCK_REQUEST' },
-              { label: 'Sales Exchange', key: 'SALES_EXCHANGE' },
+              { label: 'Sale Return', key: 'SALE_RETURN' },
+              { label: 'Sale Exchange', key: 'SALES_EXCHANGE' },
               { label: 'Find Bill', key: 'FIND_BILL' },
               { label: 'Find Product', key: 'FIND_PRODUCT' },
             ].map((btn) => {
               const restricted =
                 (isOnlineOrder && ['REDEEM_LOYALTY'].includes(btn.key)) ||
                 (isOnlineOrder && !isPaymentAllowed && ['MULTIPLE_PAYMENT', 'RECEIVE_AMOUNT'].includes(btn.key));
+              const isExchange = btn.key === 'SALES_EXCHANGE';
+              const isReturn = btn.key === 'SALE_RETURN';
               const tip = restricted
                 ? btn.key === 'MULTIPLE_PAYMENT' || btn.key === 'RECEIVE_AMOUNT'
                   ? paymentButtonTooltip
@@ -1494,12 +1605,19 @@ export const PosPage: React.FC = () => {
                   onClick={() => {
                     if (restricted) return;
                     if (btn.key === 'STOCK_REQUEST') navigate('/stock-transfer/requests');
+                    else if (btn.key === 'SALE_RETURN') navigate('/pos/returns');
                     else if (btn.key === 'SALES_EXCHANGE') navigate('/pos/exchanges');
                     else if (btn.key === 'RECEIVE_AMOUNT') navigate('/sales/invoices');
                     else openActionModal(btn.key);
                   }}
-                  className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-2 text-[11px] font-bold text-[#1F2937] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className={
+                    isExchange || isReturn
+                      ? 'flex items-center justify-center gap-1 rounded-xl border border-[#3C9F89] bg-[#3C9F89] px-2 py-2 text-[11px] font-bold text-white shadow-sm transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed'
+                      : 'rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-2 text-[11px] font-bold text-[#1F2937] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed'
+                  }
                 >
+                  {isReturn && <RiArrowGoBackLine className="h-3.5 w-3.5 shrink-0" />}
+                  {isExchange && <RiExchangeLine className="h-3.5 w-3.5 shrink-0" />}
                   {btn.label}
                 </button>
               );
@@ -1544,35 +1662,9 @@ export const PosPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Billing Summary */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 text-xs shadow-2xs space-y-1 flex-1 flex flex-col justify-between min-h-0">
-            <div className="space-y-1 text-[11px]">
-              <div className="flex justify-between"><span className="text-[#6B7280]">Quantity</span><span className="font-bold tabular-nums text-[#1F2937]">{totalQty}</span></div>
-              <div className="flex justify-between"><span className="text-[#6B7280]">MRP</span><span className="font-bold tabular-nums text-[#1F2937]">{formatCurrency(mrpTotal)}</span></div>
-              <div className="flex justify-between"><span className="text-[#6B7280]">Tax Amount</span><span className="font-bold tabular-nums text-[#1F2937]">{formatCurrency(taxSum)}</span></div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#6B7280]">Additional Charges</span>
-                <input type="number" min={0} disabled={isOnlineOrder} title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined} value={additionalCharges} onChange={(e) => !isOnlineOrder && setAdditionalCharges(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed" />
-              </div>
-              <div className="flex justify-between"><span className="text-[#6B7280]">Discount</span><span className="font-bold tabular-nums text-[#22C55E]">-{formatCurrency(totalDiscount)}</span></div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#6B7280]">Flat Discount</span>
-                <input type="number" min={0} disabled={isOnlineOrder} title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined} value={flatDiscount} onChange={(e) => !isOnlineOrder && setFlatDiscount(Number(e.target.value))} className="w-20 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-right font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed" />
-              </div>
-              <div className="flex justify-between"><span className="text-[#6B7280]">Redeemed Credits</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(redeemedCredits)}</span></div>
-              <div className="flex justify-between"><span className="text-[#6B7280]">Redeemed Loyalty</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(redeemedLoyalty)}</span></div>
-              <div className="flex justify-between"><span className="text-[#6B7280]">Gift Voucher</span><span className="font-bold tabular-nums text-[#1F2937]">-{formatCurrency(voucherAmount)}</span></div>
-              <div className="flex justify-between"><span className="text-[#6B7280]">Round Off</span><span className="font-bold tabular-nums text-[#1F2937]">{roundOff >= 0 ? `+${roundOff}` : roundOff}</span></div>
-            </div>
-
-            <div className="mt-2 flex items-center justify-between rounded-xl bg-gradient-to-r from-[#EBF7F4] to-[#DFF3ED] px-3.5 py-2.5 border border-[#3BA38B]/30">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[#057A70]">Final Total</span>
-              <span className="text-lg font-extrabold tabular-nums text-[#057A70]">{formatCurrency(finalTotal)}</span>
-            </div>
-
-            {/* Last Bill Print & Resend WhatsApp */}
-            <div className="mt-2 border-t border-[#E5E7EB] pt-2 space-y-1.5">
-              <div className="space-y-0.5 text-[11px]">
+          {/* Last Bill Print & Resend WhatsApp (separate Total panel removed) */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 text-xs shadow-2xs space-y-1.5 shrink-0">
+            <div className="space-y-0.5 text-[11px]">
                 <div className="flex justify-between gap-2">
                   <span className="font-bold text-[#4B5563]">Last Bill No. :</span>
                   <span className="font-extrabold text-[#1F2937] truncate">{lastBill?.invoice_no || '—'}</span>
@@ -1606,7 +1698,6 @@ export const PosPage: React.FC = () => {
                   <span className="truncate">Resend WhatsApp</span>
                 </button>
               </div>
-            </div>
           </div>
         </div>
       </div>
