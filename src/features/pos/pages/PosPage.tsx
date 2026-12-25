@@ -92,6 +92,7 @@ export const PosPage: React.FC = () => {
 
   const barcodeInputRef = useRef<HTMLInputElement>(null);
   const lastResetKeyRef = useRef<string | null>(null);
+  const barcodeInFlightRef = useRef(false);
 
   const [connectionStatus, setConnectionStatus] = useState<'checking' | 'online' | 'offline'>('checking');
   const [lastConnectedAt, setLastConnectedAt] = useState<string | null>(null);
@@ -399,13 +400,29 @@ export const PosPage: React.FC = () => {
 
   const handleBarcodeScan = async (e: React.FormEvent) => {
     e.preventDefault();
-    const code = barcodeQuery.trim();
-    if (!code) return;
+    const code = String(barcodeQuery || '').trim();
+    if (!code || barcodeInFlightRef.current) return;
+    barcodeInFlightRef.current = true;
     try {
-      addVariantToBill(await inventoryApi.lookupBarcode(code, activeBranchId));
+      const variant = await inventoryApi.lookupBarcode(code, activeBranchId);
+      if (!variant) {
+        showToast('No product found for this barcode.', 'error');
+        return;
+      }
+      if (variant.is_active === false) {
+        showToast('This product is inactive.', 'error');
+        return;
+      }
+      if (Number(variant.stock_qty ?? 0) <= 0) {
+        showToast('This product is unavailable at your store.', 'error');
+        return;
+      }
+      addVariantToBill(variant);
       setBarcodeQuery('');
     } catch (err: any) {
-      showToast(err?.message || 'Barcode or SKU not found', 'error');
+      showToast(err?.message || 'No product found for this barcode.', 'error');
+    } finally {
+      barcodeInFlightRef.current = false;
     }
   };
 
@@ -1207,48 +1224,78 @@ export const PosPage: React.FC = () => {
 
           {/* Second Row: Cream/White Search & Billing Controls Toolbar */}
           <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#EBE3D2] bg-[#FAF5E9] p-2 shadow-2xs sm:grid-cols-2 lg:grid-cols-12 items-center">
-            <form onSubmit={handleBarcodeScan} className="relative lg:col-span-3">
+            <div className="relative lg:col-span-6">
               <RiBarcodeLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3C9F89]" />
               <input
                 ref={barcodeInputRef}
-                value={barcodeQuery}
-                disabled={isOnlineOrder}
-                title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
-                onChange={(e) => setBarcodeQuery(e.target.value)}
-                placeholder="Scan Barcode (Enter)..."
-                autoFocus
-                className="w-full rounded-xl border border-[#E5E0D5] bg-white py-2 pl-9 pr-3 text-xs font-bold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/15 disabled:opacity-50 disabled:cursor-not-allowed"
-              />
-            </form>
-
-            <div className="relative lg:col-span-4">
-              <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
-              <input
                 value={productQuery}
                 disabled={isOnlineOrder}
-                title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
+                title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Scan barcode or search by Product Name, SKU, or Item Code'}
                 onChange={(e) => setProductQuery(e.target.value)}
-                onKeyDown={(e) => {
+                autoFocus
+                onKeyDown={async (e) => {
                   if (e.key !== 'Enter') return;
                   e.preventDefault();
-                  const q = productQuery.trim().toLowerCase();
-                  if (!q || productResults.length === 0) return;
+                  const q = String(productQuery || '').trim();
+                  if (!q || barcodeInFlightRef.current) return;
+                  const ql = q.toLowerCase();
                   const exact = productResults.find(
                     (v) =>
-                      String(v.item_code || '').toLowerCase() === q ||
-                      String(v.barcode || '').toLowerCase() === q,
+                      String(v.barcode || '').trim().toLowerCase() === ql ||
+                      String(v.item_code || '').trim().toLowerCase() === ql ||
+                      String(v.sku || '').trim().toLowerCase() === ql,
                   );
                   if (exact) {
-                    addVariantToBill(exact);
+                    if (exact.is_active === false) {
+                      showToast('This product is inactive.', 'error');
+                    } else if (Number(exact.stock_qty ?? 0) <= 0) {
+                      showToast('This product is unavailable at your store.', 'error');
+                    } else {
+                      addVariantToBill(exact);
+                      setProductQuery('');
+                      setProductResults([]);
+                    }
+                    return;
+                  }
+                  if (productResults.length === 1) {
+                    const only = productResults[0];
+                    if (only.is_active === false) {
+                      showToast('This product is inactive.', 'error');
+                    } else if (Number(only.stock_qty ?? 0) <= 0) {
+                      showToast('This product is unavailable at your store.', 'error');
+                    } else {
+                      addVariantToBill(only);
+                      setProductQuery('');
+                      setProductResults([]);
+                    }
+                    return;
+                  }
+                  // Fast direct lookup for scanner / pasted barcode or exact SKU/item code
+                  barcodeInFlightRef.current = true;
+                  try {
+                    const variant = await inventoryApi.lookupBarcode(q, activeBranchId);
+                    if (!variant) {
+                      showToast('No product found for this barcode.', 'error');
+                      return;
+                    }
+                    if (variant.is_active === false) {
+                      showToast('This product is inactive.', 'error');
+                      return;
+                    }
+                    if (Number(variant.stock_qty ?? 0) <= 0) {
+                      showToast('This product is unavailable at your store.', 'error');
+                      return;
+                    }
+                    addVariantToBill(variant);
                     setProductQuery('');
                     setProductResults([]);
-                  } else if (productResults.length === 1) {
-                    addVariantToBill(productResults[0]);
-                    setProductQuery('');
-                    setProductResults([]);
+                  } catch (err: any) {
+                    showToast(err?.message || 'No product found for this barcode or SKU.', 'error');
+                  } finally {
+                    barcodeInFlightRef.current = false;
                   }
                 }}
-                placeholder="Product Name / SKU..."
+                placeholder="Scan Barcode or Search Product Name / SKU / Item Code..."
                 className="w-full rounded-xl border border-[#E5E0D5] bg-white py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/15 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {productResults.length > 0 && (
@@ -1300,7 +1347,7 @@ export const PosPage: React.FC = () => {
               )}
             </div>
 
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-4">
               <CustomerAutocomplete
                 value={customerMobile}
                 disabled={isOnlineOrder}
