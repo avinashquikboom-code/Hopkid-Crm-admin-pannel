@@ -144,6 +144,24 @@ export const inventoryApi = {
       ...(options?.branchId ? { branchId: options.branchId } : {}),
       ...(options?.activeOnly ? { activeOnly: 'true' } : {}),
     }),
+  searchBarcodeUtility: (params: {
+    mode: 'product' | 'barcode' | 'designNo' | 'purchase' | 'stockTransfer';
+    q?: string;
+    page?: number;
+    limit?: number;
+    branchId?: number | null;
+  }) => {
+    const qs = buildQuery(params);
+    return apiRequest<{
+      success: boolean;
+      mode: string;
+      items: Array<Record<string, any>>;
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    }>(`/inventory/barcode-utility/search${qs ? `?${qs}` : ''}`);
+  },
   lookupBarcode: async (barcode: string, branchId?: number | null) =>
     (
       await http.get('/inventory/lookup', z.looseObject({ variant: variantSchema }), {
