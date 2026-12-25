@@ -3,9 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import {
   RiAddLine as RemixAddLine,
   RiArrowGoBackLine,
+  RiBankCardLine,
+  RiBillLine,
+  RiCoinLine,
   RiDeleteBinLine as RemixDeleteBinLine,
   RiExchangeLine,
+  RiFileList3Line,
+  RiFileSearchLine,
+  RiGlobalLine,
+  RiHandCoinLine,
+  RiPauseCircleLine,
+  RiSearchEyeLine,
+  RiShoppingBag3Line,
   RiSubtractLine as RemixSubtractLine,
+  RiTruckLine,
+  RiUser3Line,
+  RiWallet3Line,
 } from '@remixicon/react';
 import {
   RiAddLine,
@@ -33,6 +46,8 @@ import { SearchableSalesmanDropdown } from '@/features/pos/components/Searchable
 import { ThermalReceiptModal } from '@/features/pos/components/ThermalReceipt';
 import { PosOrderListModal } from '@/features/pos/components/PosOrderListModal';
 import { PosOnlineOrdersModal } from '@/features/pos/components/PosOnlineOrdersModal';
+import { SaleReturnPage } from '@/features/pos/pages/SaleReturnPage';
+import { SalesExchangesPage } from '@/features/pos/pages/SalesExchangesPage';
 import { CloseRegisterModal } from '@/features/pos/components/CloseRegisterModal';
 import { CustomerAutocomplete } from '@/features/pos/components/CustomerAutocomplete';
 import { OrderSoundToggle } from '@/features/pos/components/OrderSoundToggle';
@@ -78,6 +93,7 @@ export const PosPage: React.FC = () => {
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [orderType, setOrderType] = useState<'WALK_IN' | 'ONLINE'>('WALK_IN');
+  const [workspace, setWorkspace] = useState<'billing' | 'saleReturn' | 'saleExchange'>('billing');
   const [salesmen, setSalesmen] = useState<any[]>([]);
   const [salesmenLoading, setSalesmenLoading] = useState(false);
   const [salesmenError, setSalesmenError] = useState<string | null>(null);
@@ -1096,8 +1112,19 @@ export const PosPage: React.FC = () => {
 
       {/* Main POS Workspace */}
       <div className="flex-1 grid grid-cols-1 gap-2.5 p-2.5 lg:grid-cols-12 lg:min-h-0 lg:overflow-hidden no-print">
-        {/* Left/Center Billing Workspace */}
+        {/* Left/Center Main Workspace (switches inline between Billing, Sale Return & Sale Exchange) */}
         <div className="flex flex-col gap-2.5 lg:col-span-9 lg:min-h-0 lg:overflow-hidden">
+          {workspace === 'saleReturn' && (
+            <div className="flex-1 min-h-0 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3 shadow-2xs">
+              <SaleReturnPage embedded onBackToBilling={() => setWorkspace('billing')} />
+            </div>
+          )}
+          {workspace === 'saleExchange' && (
+            <div className="flex-1 min-h-0 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3 shadow-2xs">
+              <SalesExchangesPage embedded onBackToBilling={() => setWorkspace('billing')} />
+            </div>
+          )}
+          <div className={workspace === 'billing' ? 'flex flex-1 flex-col gap-2.5 lg:min-h-0 lg:overflow-hidden' : 'hidden'}>
           {/* Loaded Online Order Banner */}
           {loadedOnlineOrder && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#3C9F89]/40 bg-[#EBF7F4] px-3.5 py-2 text-xs">
@@ -1565,139 +1592,172 @@ export const PosPage: React.FC = () => {
               <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('CASH', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Cash & Print (F8)</button>
             </div>
           </div>
+          </div>
         </div>
 
-        {/* Right-Side POS Action Panel + Customer + Billing Summary */}
-        <div className="flex flex-col gap-2 lg:col-span-3 lg:min-h-0 lg:overflow-y-auto">
-          {/* 12 Functional Action Buttons */}
-          <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[#E5E7EB] bg-white p-2 shadow-2xs shrink-0">
-            {[
-              { label: 'Hold Bill', key: 'HOLD_BILL' },
-              { label: 'Orders', key: 'ORDERS' },
-              { label: 'Add Payment', key: 'MULTIPLE_PAYMENT' },
-              { label: 'Cash Control', key: 'CASH_CONTROL' },
-              { label: 'Redeem Loyalty', key: 'REDEEM_LOYALTY' },
-              { label: 'Credit Note', key: 'CREDIT_NOTE' },
-              { label: 'Receive Amount', key: 'RECEIVE_AMOUNT' },
-              { label: 'Online Orders', key: 'ONLINE_ORDERS' },
-              { label: 'Stock Request', key: 'STOCK_REQUEST' },
-              { label: 'Sale Return', key: 'SALE_RETURN' },
-              { label: 'Sale Exchange', key: 'SALES_EXCHANGE' },
-              { label: 'Find Bill', key: 'FIND_BILL' },
-              { label: 'Find Product', key: 'FIND_PRODUCT' },
-            ].map((btn) => {
-              const restricted =
-                (isOnlineOrder && ['REDEEM_LOYALTY'].includes(btn.key)) ||
-                (isOnlineOrder && !isPaymentAllowed && ['MULTIPLE_PAYMENT', 'RECEIVE_AMOUNT'].includes(btn.key));
-              const isExchange = btn.key === 'SALES_EXCHANGE';
-              const isReturn = btn.key === 'SALE_RETURN';
-              const tip = restricted
-                ? btn.key === 'MULTIPLE_PAYMENT' || btn.key === 'RECEIVE_AMOUNT'
-                  ? paymentButtonTooltip
-                  : ONLINE_DISABLED_TOOLTIP
-                : undefined;
-              return (
-                <button
-                  key={btn.key}
-                  type="button"
-                  disabled={restricted}
-                  title={tip}
-                  onClick={() => {
-                    if (restricted) return;
-                    if (btn.key === 'STOCK_REQUEST') navigate('/stock-transfer/requests');
-                    else if (btn.key === 'SALE_RETURN') navigate('/pos/returns');
-                    else if (btn.key === 'SALES_EXCHANGE') navigate('/pos/exchanges');
-                    else if (btn.key === 'RECEIVE_AMOUNT') navigate('/sales/invoices');
-                    else openActionModal(btn.key);
-                  }}
-                  className={
-                    isExchange || isReturn
-                      ? 'flex items-center justify-center gap-1 rounded-xl border border-[#3C9F89] bg-[#3C9F89] px-2 py-2 text-[11px] font-bold text-white shadow-sm transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed'
-                      : 'rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-2 text-[11px] font-bold text-[#1F2937] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed'
-                  }
-                >
-                  {isReturn && <RiArrowGoBackLine className="h-3.5 w-3.5 shrink-0" />}
-                  {isExchange && <RiExchangeLine className="h-3.5 w-3.5 shrink-0" />}
-                  {btn.label}
-                </button>
-              );
-            })}
+        {/* Right-Side POS Action Panel + Customer Details + Last Bill */}
+        <div className="flex flex-col gap-2.5 lg:col-span-3 lg:min-h-0 lg:overflow-y-auto">
+          {/* 13 Functional Action Buttons */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-sm shrink-0">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              {[
+                { label: 'Hold Bill', key: 'HOLD_BILL', icon: RiPauseCircleLine },
+                { label: 'Orders', key: 'ORDERS', icon: RiShoppingBag3Line },
+                { label: 'Add Payment', key: 'MULTIPLE_PAYMENT', icon: RiBankCardLine },
+                { label: 'Cash Control', key: 'CASH_CONTROL', icon: RiWallet3Line },
+                { label: 'Redeem Loyalty', key: 'REDEEM_LOYALTY', icon: RiCoinLine },
+                { label: 'Credit Note', key: 'CREDIT_NOTE', icon: RiFileList3Line },
+                { label: 'Receive Amount', key: 'RECEIVE_AMOUNT', icon: RiHandCoinLine },
+                { label: 'Online Orders', key: 'ONLINE_ORDERS', icon: RiGlobalLine },
+                { label: 'Stock Request', key: 'STOCK_REQUEST', icon: RiTruckLine },
+                { label: 'Sale Return', key: 'SALE_RETURN', icon: RiArrowGoBackLine, primary: true },
+                { label: 'Sale Exchange', key: 'SALES_EXCHANGE', icon: RiExchangeLine, primary: true },
+                { label: 'Find Bill', key: 'FIND_BILL', icon: RiFileSearchLine },
+                { label: 'Find Product', key: 'FIND_PRODUCT', icon: RiSearchEyeLine },
+              ].map((btn) => {
+                const Icon = btn.icon;
+                const restricted =
+                  (isOnlineOrder && ['REDEEM_LOYALTY'].includes(btn.key)) ||
+                  (isOnlineOrder && !isPaymentAllowed && ['MULTIPLE_PAYMENT', 'RECEIVE_AMOUNT'].includes(btn.key));
+                const tip = restricted
+                  ? btn.key === 'MULTIPLE_PAYMENT' || btn.key === 'RECEIVE_AMOUNT'
+                    ? paymentButtonTooltip
+                    : ONLINE_DISABLED_TOOLTIP
+                  : btn.label;
+                return (
+                  <button
+                    key={btn.key}
+                    type="button"
+                    disabled={restricted}
+                    title={tip}
+                    onClick={() => {
+                      if (restricted) return;
+                      if (btn.key === 'STOCK_REQUEST') navigate('/stock-transfer/requests');
+                      else if (btn.key === 'SALE_RETURN') setWorkspace((prev) => (prev === 'saleReturn' ? 'billing' : 'saleReturn'));
+                      else if (btn.key === 'SALES_EXCHANGE') setWorkspace((prev) => (prev === 'saleExchange' ? 'billing' : 'saleExchange'));
+                      else if (btn.key === 'RECEIVE_AMOUNT') navigate('/sales/invoices');
+                      else openActionModal(btn.key);
+                    }}
+                    className={
+                      btn.primary
+                        ? `flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border border-[#3C9F89] bg-[#3C9F89] px-1.5 py-2 text-center text-[10.5px] font-bold leading-tight text-white shadow-sm transition-all hover:bg-[#057A70] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.97] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                            (btn.key === 'SALE_RETURN' && workspace === 'saleReturn') ||
+                            (btn.key === 'SALES_EXCHANGE' && workspace === 'saleExchange')
+                              ? 'ring-2 ring-[#057A70] ring-offset-1 bg-[#057A70]'
+                              : ''
+                          }`
+                        : 'flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-1.5 py-2 text-center text-[10.5px] font-bold leading-tight text-[#1F2937] shadow-2xs transition-all hover:border-[#3C9F89]/60 hover:bg-[#EBF7F4] hover:text-[#057A70] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/25 active:scale-[0.97] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed'
+                    }
+                  >
+                    <Icon className={`h-4 w-4 shrink-0 ${btn.primary ? 'text-white' : 'text-[#3C9F89]'}`} />
+                    <span className="line-clamp-2 break-words">{btn.label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Customer Details Panel */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 text-xs shadow-2xs space-y-1.5 shrink-0">
-            <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-1.5">
-              <span className="font-extrabold text-[#057A70]">Customer Details</span>
-              <span className="rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-extrabold text-[#057A70]">
+          {/* Customer Details Card */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3 text-xs shadow-sm shrink-0">
+            <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 mb-2">
+              <div className="flex items-center gap-1.5">
+                <RiUser3Line className="h-4 w-4 text-[#057A70]" />
+                <span className="font-brand text-xs font-extrabold text-[#057A70]">Customer Details</span>
+              </div>
+              <span className="rounded-full border border-[#3C9F89]/25 bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-extrabold text-[#057A70]">
                 {customer?.membership_tier || 'Walk-In'}
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
-              <span className="text-[#6B7280]">Mobile:</span>
-              <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer?.mobile || '—'}</span>
+            <div className="divide-y divide-[#F8FAFC] text-[11px]">
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Mobile</span>
+                <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer?.mobile || '—'}</span>
+              </div>
               {customer?.gstin && (
-                <>
-                  <span className="text-[#6B7280]">GSTIN:</span>
-                  <span className="font-bold text-right text-[#057A70] truncate">{customer.gstin}</span>
-                </>
+                <div className="flex items-center justify-between gap-2 py-1">
+                  <span className="text-[#6B7280] font-medium">GSTIN</span>
+                  <span className="font-bold text-right font-mono text-[#057A70] truncate">{customer.gstin}</span>
+                </div>
               )}
-              <span className="text-[#6B7280]">Last Visited:</span>
-              <span className="font-bold text-right text-[#1F2937]">{customer?.last_visited || '—'}</span>
-              <span className="text-[#6B7280]">Last Bill No:</span>
-              <span className="font-bold text-right text-[#1F2937]">{customer?.last_bill_no || '—'}</span>
-              <span className="text-[#6B7280]">Last Bill Amt:</span>
-              <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer ? formatCurrency(customer.last_bill_amount) : '—'}</span>
-              <span className="text-[#6B7280]">Most Purchased:</span>
-              <span className="font-bold text-right truncate text-[#1F2937]">{customer?.most_purchased_item || '—'}</span>
-              <span className="text-[#6B7280]">Payment Mode:</span>
-              <span className="font-bold text-right text-[#1F2937]">{customer?.preferred_payment_mode || '—'}</span>
-              <span className="text-[#6B7280]">Due Payment:</span>
-              <span className="font-bold text-right tabular-nums text-[#DB1215]">{customer ? formatCurrency(customer.due_payment) : '₹0.00'}</span>
-              <span className="text-[#6B7280]">Total Purchase:</span>
-              <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer ? formatCurrency(customer.total_purchase) : '₹0.00'}</span>
-              <span className="text-[#6B7280]">Loyalty Points:</span>
-              <span className="font-extrabold text-right tabular-nums text-[#3BA38B]">{customer?.loyalty_points ?? 0}</span>
-              <span className="text-[#6B7280]">Credits:</span>
-              <span className="font-extrabold text-right tabular-nums text-[#057A70]">{customer ? formatCurrency(customer.credit_balance) : '₹0.00'}</span>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Last Visited</span>
+                <span className="font-bold text-right text-[#1F2937]">{customer?.last_visited || '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Last Bill No.</span>
+                <span className="font-bold text-right font-mono text-[#1F2937]">{customer?.last_bill_no || '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Last Bill Amount</span>
+                <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer ? formatCurrency(customer.last_bill_amount) : '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Most Purchased</span>
+                <span className="font-bold text-right truncate max-w-[140px] text-[#1F2937]">{customer?.most_purchased_item || '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Payment Mode</span>
+                <span className="font-bold text-right text-[#1F2937]">{customer?.preferred_payment_mode || '—'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Due Payment</span>
+                <span className="font-extrabold text-right tabular-nums text-[#DC2626]">{customer ? formatCurrency(customer.due_payment) : '₹0.00'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Total Purchase</span>
+                <span className="font-bold text-right tabular-nums text-[#1F2937]">{customer ? formatCurrency(customer.total_purchase) : '₹0.00'}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Loyalty Points</span>
+                <span className="font-extrabold text-right tabular-nums text-[#3C9F89]">{customer?.loyalty_points ?? 0}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 py-1">
+                <span className="text-[#6B7280] font-medium">Credits</span>
+                <span className="font-extrabold text-right tabular-nums text-[#057A70]">{customer ? formatCurrency(customer.credit_balance) : '₹0.00'}</span>
+              </div>
             </div>
           </div>
 
-          {/* Last Bill Print & Resend WhatsApp (separate Total panel removed) */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 text-xs shadow-2xs space-y-1.5 shrink-0">
-            <div className="space-y-0.5 text-[11px]">
-                <div className="flex justify-between gap-2">
-                  <span className="font-bold text-[#4B5563]">Last Bill No. :</span>
-                  <span className="font-extrabold text-[#1F2937] truncate">{lastBill?.invoice_no || '—'}</span>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <span className="font-bold text-[#4B5563]">Last Bill Amount:</span>
-                  <span className="font-extrabold tabular-nums text-[#1F2937]">
-                    {lastBill ? formatCurrency(lastBill.total_amount) : '₹0.00'}
-                  </span>
-                </div>
+          {/* Last Bill Information Card */}
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3 text-xs shadow-sm space-y-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 border-b border-[#F1F5F9] pb-2">
+              <RiBillLine className="h-4 w-4 text-[#057A70]" />
+              <span className="font-brand text-xs font-extrabold text-[#057A70]">Last Bill Information</span>
+            </div>
+            <div className="space-y-1 text-[11px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-[#6B7280]">Last Bill No.</span>
+                <span className="font-mono font-extrabold text-[#1F2937] truncate">{lastBill?.invoice_no || '—'}</span>
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  disabled={!lastBill || lastBillBusy}
-                  onClick={handleLastBillPrint}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#F59E0B] px-2 py-2 text-[11px] font-extrabold text-[#1F2937] shadow-2xs transition-colors hover:bg-[#D97706] hover:text-white disabled:opacity-45 cursor-pointer"
-                  title={lastBill ? `Print ${lastBill.invoice_no}` : 'No previous bill'}
-                >
-                  <RiPrinterLine className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{lastBillBusy ? 'Loading...' : 'Last Bill Print'}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={!lastBill}
-                  onClick={handleResendWhatsApp}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#22C55E] px-2 py-2 text-[11px] font-extrabold text-white shadow-2xs transition-colors hover:bg-[#16A34A] disabled:opacity-45 cursor-pointer"
-                  title={lastBill ? `Resend ${lastBill.invoice_no} on WhatsApp` : 'No previous bill'}
-                >
-                  <RiWhatsappLine className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">Resend WhatsApp</span>
-                </button>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-[#6B7280]">Last Bill Amount</span>
+                <span className="font-extrabold tabular-nums text-[#1F2937]">
+                  {lastBill ? formatCurrency(lastBill.total_amount) : '₹0.00'}
+                </span>
               </div>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                disabled={!lastBill || lastBillBusy}
+                onClick={handleLastBillPrint}
+                className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-[#F59E0B] px-2.5 py-2 text-[11px] font-extrabold text-[#1F2937] shadow-sm transition-all hover:bg-[#D97706] hover:text-white active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                title={lastBill ? `Print ${lastBill.invoice_no}` : 'No previous bill'}
+              >
+                <RiPrinterLine className="h-4 w-4 shrink-0" />
+                <span className="truncate">{lastBillBusy ? 'Loading...' : 'Last Bill Print'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={!lastBill}
+                onClick={handleResendWhatsApp}
+                className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-[#22C55E] px-2.5 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:bg-[#16A34A] active:scale-[0.98] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                title={lastBill ? `Resend ${lastBill.invoice_no} on WhatsApp` : 'No previous bill'}
+              >
+                <RiWhatsappLine className="h-4 w-4 shrink-0" />
+                <span className="truncate">Resend WhatsApp</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -50,7 +50,12 @@ interface ExchangeCartItem {
   qty: number;
 }
 
-export const SalesExchangesPage: React.FC = () => {
+export interface SalesExchangesPageProps {
+  embedded?: boolean;
+  onBackToBilling?: () => void;
+}
+
+export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded = false, onBackToBilling }) => {
   const navigate = useNavigate();
   const { activeBranchId, branches } = useAuth();
   const { showToast } = useToast();
@@ -380,7 +385,7 @@ export const SalesExchangesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className={embedded ? 'h-full overflow-y-auto space-y-3 pr-0.5' : 'space-y-4'}>
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -399,11 +404,11 @@ export const SalesExchangesPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => navigate('/POS/Pos1')}
+            onClick={() => (embedded && onBackToBilling ? onBackToBilling() : navigate('/POS/Pos1'))}
             className="flex items-center gap-1.5 rounded-xl border border-[#EBEBEB] bg-white px-3.5 py-2 text-xs font-bold text-[#242424] hover:bg-[#EBF7F4] cursor-pointer"
           >
             <RiArrowLeftLine className="h-4 w-4" />
-            Back to POS
+            {embedded ? 'Back to Billing' : 'Back to POS'}
           </button>
           <div className="flex overflow-hidden rounded-xl border border-[#EBEBEB] bg-white p-0.5 text-xs font-bold">
             <button
