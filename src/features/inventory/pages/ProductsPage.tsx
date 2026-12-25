@@ -23,6 +23,7 @@ import {
 import { formatCurrency } from '@/shared/lib/format';
 import { useToast } from '@/shared/context/ToastContext';
 import { inventoryApi, type ProductListCounts } from '@/features/inventory/api';
+import { VariantBarcodesModal } from '@/features/inventory/components/VariantBarcodesModal';
 import { mastersApi } from '@/features/masters/api';
 import type { MasterRecord } from '@/schemas';
 import { SearchableSelect, type SearchableOption } from '@/shared/components/SearchableSelect';
@@ -730,44 +731,13 @@ export const ProductsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Barcode Print Modal */}
+      {/* Variant Barcodes Modal (fetches latest saved variants & barcodes from backend) */}
       {barcodeProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#EBEBEB] pb-3">
-              <h3 className="font-brand text-base font-extrabold text-[#242424]">Print Barcode</h3>
-              <button type="button" onClick={() => setBarcodeProduct(null)} className="rounded-lg p-1 hover:bg-[#F8FAFC]">
-                <RiCloseLine className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="my-5 rounded-xl border border-dashed border-[#3C9F89] bg-[#F8FAFC] p-5 text-center">
-              <div className="text-xs font-extrabold text-[#242424]">{barcodeProduct.name}</div>
-              <div className="mt-2 font-mono text-2xl font-black tracking-[0.25em] text-[#242424]">
-                {barcodeProduct.barcode || barcodeProduct.item_code || barcodeProduct.sku}
-              </div>
-              <div className="mt-2 text-xs font-bold text-[#057A70]">
-                MRP: {formatCurrency(Number(barcodeProduct.mrp || 0))}
-              </div>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setBarcodeProduct(null)}
-                className="rounded-xl border border-[#EBEBEB] px-4 py-2 text-xs font-bold text-[#545454]"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-bold text-white hover:bg-[#057A70]"
-              >
-                <RiPrinterLine className="h-4 w-4" />
-                Print
-              </button>
-            </div>
-          </div>
-        </div>
+        <VariantBarcodesModal
+          productId={Number(barcodeProduct.id)}
+          productName={String(barcodeProduct.name || '')}
+          onClose={() => setBarcodeProduct(null)}
+        />
       )}
 
       {/* Import Modal (Products / DesignNo) */}

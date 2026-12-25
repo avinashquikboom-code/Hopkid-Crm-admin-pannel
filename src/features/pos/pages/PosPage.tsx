@@ -969,24 +969,40 @@ export const PosPage: React.FC = () => {
 
   return (
     <div className="font-body flex min-h-screen flex-col bg-[#F3F5F7] text-[#1F2937] lg:h-screen lg:overflow-hidden">
-      {/* Top POS Toolbar */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] bg-white px-4 py-2 shadow-2xs no-print">
+      {/* Top POS Header — Dark Green Hopkid Theme */}
+      <header className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#083D31] via-[#0B4F3F] to-[#0D5C49] px-3 sm:px-4 py-2 text-white shadow-md no-print">
+        {/* Left: Logo + Billing Date */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center pr-3 border-r border-[#E5E7EB]">
-            <img src="/hopkid-wordmark.png" alt="Hopkid" className="h-8 sm:h-9 w-auto object-contain" />
+          <div className="flex items-center pr-3 border-r border-white/20">
+            <img
+              src="/hopkid-wordmark.png"
+              alt="Hopkid"
+              className="h-7 sm:h-8 w-auto object-contain brightness-0 invert"
+            />
           </div>
 
-          <span className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-[11px] font-bold text-[#4B5563]">
+          <span className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white/95 whitespace-nowrap">
             {new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
           </span>
+        </div>
 
-          <div className="flex rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-0.5 text-[11px] font-bold">
+        {/* Middle: Walk In / Online Toggle + Salesman + Reference No */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex rounded-xl border border-white/20 bg-white/10 p-0.5 text-[11px] font-bold">
             <button
               type="button"
               disabled={isOnlineOrder}
               title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
-              onClick={() => !isOnlineOrder && setOrderType('WALK_IN')}
-              className={`rounded-lg px-3 py-1 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${orderType === 'WALK_IN' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
+              onClick={() => {
+                if (isOnlineOrder || orderType === 'WALK_IN') return;
+                if (billItems.length > 0 && !window.confirm('Switch to Walk In mode?')) return;
+                setOrderType('WALK_IN');
+              }}
+              className={`rounded-lg px-3 py-1 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                orderType === 'WALK_IN'
+                  ? 'bg-[#3C9F89] text-white shadow-sm'
+                  : 'text-white/80 hover:text-white'
+              }`}
             >
               Walk In
             </button>
@@ -994,28 +1010,39 @@ export const PosPage: React.FC = () => {
               type="button"
               disabled={isOnlineOrder}
               title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
-              onClick={() => !isOnlineOrder && setOrderType('ONLINE')}
-              className={`rounded-lg px-3 py-1 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${orderType === 'ONLINE' ? 'bg-[#3BA38B] text-white shadow-xs' : 'text-[#4B5563] hover:text-[#111827]'}`}
+              onClick={() => {
+                if (isOnlineOrder || orderType === 'ONLINE') return;
+                if (billItems.length > 0 && !window.confirm('Switch to Online mode?')) return;
+                setOrderType('ONLINE');
+              }}
+              className={`rounded-lg px-3 py-1 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                orderType === 'ONLINE'
+                  ? 'bg-[#3C9F89] text-white shadow-sm'
+                  : 'text-white/80 hover:text-white'
+              }`}
             >
               Online
             </button>
           </div>
 
-          <SearchableSalesmanDropdown
-            value={selectedSalesmanId}
-            branchId={activeBranchId}
-            initialOptions={salesmen}
-            onChange={(emp) => {
-              if (!emp) {
-                setSelectedSalesmanId('');
-                return;
-              }
-              setSelectedSalesmanId(emp.id);
-              setSalesmen((prev) =>
-                prev.some((s: any) => s.id === emp.id) ? prev : [emp, ...prev]
-              );
-            }}
-          />
+          <div className="flex items-center gap-1.5 text-[#1F2937]">
+            <span className="hidden sm:inline text-[11px] font-bold text-white/85 whitespace-nowrap">Salesman:</span>
+            <SearchableSalesmanDropdown
+              value={selectedSalesmanId}
+              branchId={activeBranchId}
+              initialOptions={salesmen}
+              onChange={(emp) => {
+                if (!emp) {
+                  setSelectedSalesmanId('');
+                  return;
+                }
+                setSelectedSalesmanId(emp.id);
+                setSalesmen((prev) =>
+                  prev.some((s: any) => s.id === emp.id) ? prev : [emp, ...prev]
+                );
+              }}
+            />
+          </div>
 
           <input
             type="text"
@@ -1024,10 +1051,11 @@ export const PosPage: React.FC = () => {
             value={refNo}
             onChange={(e) => setRefNo(e.target.value)}
             placeholder="Ref No..."
-            className="w-28 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs font-semibold text-[#1F2937] placeholder:text-[#9CA3AF] focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-55 disabled:cursor-not-allowed"
+            className="w-28 sm:w-32 rounded-xl border border-white/25 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white placeholder:text-white/60 focus:border-[#7BE0C9] focus:bg-white/20 focus:outline-none disabled:opacity-55 disabled:cursor-not-allowed"
           />
         </div>
 
+        {/* Right: Connection Status + Header Icon Actions */}
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -1041,19 +1069,19 @@ export const PosPage: React.FC = () => {
             }
             className={`mr-1 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
               connectionStatus === 'online'
-                ? 'border-[#3BA38B]/30 bg-[#EBF7F4] text-[#057A70] hover:bg-[#DDF2EC]'
+                ? 'border-emerald-300/40 bg-emerald-500/20 text-emerald-100 hover:bg-emerald-500/30'
                 : connectionStatus === 'checking'
-                  ? 'border-amber-200 bg-amber-50 text-amber-700'
-                  : 'border-rose-200 bg-rose-50 text-[#DB1215] hover:bg-rose-100'
+                  ? 'border-amber-300/40 bg-amber-500/20 text-amber-100'
+                  : 'border-rose-300/40 bg-rose-500/25 text-rose-100 hover:bg-rose-500/35'
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
                 connectionStatus === 'online'
-                  ? 'bg-[#22C55E]'
+                  ? 'bg-emerald-300'
                   : connectionStatus === 'checking'
-                    ? 'animate-pulse bg-amber-500'
-                    : 'bg-[#DB1215]'
+                    ? 'animate-pulse bg-amber-300'
+                    : 'bg-rose-300'
               }`}
             />
             {connectionStatus === 'online' ? (
@@ -1063,7 +1091,7 @@ export const PosPage: React.FC = () => {
             ) : (
               <RiWifiOffLine className="h-3.5 w-3.5" />
             )}
-            <span>
+            <span className="hidden sm:inline">
               {connectionStatus === 'online'
                 ? 'Online'
                 : connectionStatus === 'checking'
@@ -1078,16 +1106,16 @@ export const PosPage: React.FC = () => {
             onVolumeChange={orderAlerts.setVolume}
             onTestSound={orderAlerts.testSound}
           />
-          <button type="button" onClick={() => setActiveModal('SHORTCUTS')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Keyboard Shortcuts">
+          <button type="button" onClick={() => setActiveModal('SHORTCUTS')} className="rounded-lg p-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white cursor-pointer" title="Keyboard Shortcuts">
             <RiInformationLine className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => navigate('/Dashboard/Index')} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Home">
+          <button type="button" onClick={() => navigate('/Dashboard/Index')} className="rounded-lg p-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white cursor-pointer" title="Home">
             <RiHome4Line className="h-4 w-4" />
           </button>
-          <button type="button" onClick={loadContext} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Refresh">
+          <button type="button" onClick={loadContext} className="rounded-lg p-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white cursor-pointer" title="Refresh">
             <RiRefreshLine className="h-4 w-4" />
           </button>
-          <button type="button" onClick={toggleFullscreen} className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-[#EBF7F4] hover:text-[#3BA38B] cursor-pointer" title="Full Screen">
+          <button type="button" onClick={toggleFullscreen} className="rounded-lg p-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white cursor-pointer" title="Full Screen">
             {isFullscreen ? <RiFullscreenExitLine className="h-4 w-4" /> : <RiFullscreenLine className="h-4 w-4" />}
           </button>
           <button
@@ -1099,12 +1127,12 @@ export const PosPage: React.FC = () => {
                 navigate('/pos/orders');
               }
             }}
-            className="rounded-lg p-1.5 text-[#4B5563] transition-colors hover:bg-rose-50 hover:text-[#DB1215] cursor-pointer"
+            className="rounded-lg p-1.5 text-white/85 transition-colors hover:bg-rose-500/30 hover:text-rose-100 cursor-pointer"
             title={activeRegister?.id ? 'Close Register' : 'Close POS'}
           >
             <RiCloseLine className="h-4 w-4" />
           </button>
-          <button type="button" onClick={() => { setActiveModal('NONE'); logout(); navigate('/user/userlogin', { replace: true }); }} className="rounded-lg p-1.5 text-[#DB1215] transition-colors hover:bg-rose-50 cursor-pointer" title="Logout">
+          <button type="button" onClick={() => { setActiveModal('NONE'); logout(); navigate('/user/userlogin', { replace: true }); }} className="rounded-lg p-1.5 text-rose-200 transition-colors hover:bg-rose-500/30 hover:text-white cursor-pointer" title="Logout">
             <RiLogoutBoxRLine className="h-4 w-4" />
           </button>
         </div>
@@ -1170,10 +1198,10 @@ export const PosPage: React.FC = () => {
             </div>
           )}
 
-          {/* Product Search Bar */}
-          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-2xs sm:grid-cols-12 items-center">
-            <form onSubmit={handleBarcodeScan} className="relative sm:col-span-3">
-              <RiBarcodeLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3BA38B]" />
+          {/* Second Row: Cream/White Search & Billing Controls Toolbar */}
+          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#EBE3D2] bg-[#FAF5E9] p-2 shadow-2xs sm:grid-cols-2 lg:grid-cols-12 items-center">
+            <form onSubmit={handleBarcodeScan} className="relative lg:col-span-3">
+              <RiBarcodeLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3C9F89]" />
               <input
                 ref={barcodeInputRef}
                 value={barcodeQuery}
@@ -1182,11 +1210,11 @@ export const PosPage: React.FC = () => {
                 onChange={(e) => setBarcodeQuery(e.target.value)}
                 placeholder="Scan Barcode (Enter)..."
                 autoFocus
-                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-bold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full rounded-xl border border-[#E5E0D5] bg-white py-2 pl-9 pr-3 text-xs font-bold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/15 disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </form>
 
-            <div className="relative sm:col-span-5">
+            <div className="relative lg:col-span-3">
               <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
               <input
                 value={productQuery}
@@ -1213,8 +1241,8 @@ export const PosPage: React.FC = () => {
                     setProductResults([]);
                   }
                 }}
-                placeholder="Search Product Name / SKU..."
-                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15 disabled:opacity-50 disabled:cursor-not-allowed"
+                placeholder="Product Name / SKU..."
+                className="w-full rounded-xl border border-[#E5E0D5] bg-white py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/15 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {productResults.length > 0 && (
                 <div className="absolute left-0 right-0 top-full mt-1.5 max-h-72 overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl z-30 space-y-0.5">
@@ -1304,7 +1332,7 @@ export const PosPage: React.FC = () => {
               )}
             </div>
 
-            <div className="sm:col-span-2">
+            <div className="lg:col-span-2">
               <input
                 value={scanInvoiceNo}
                 onChange={(e) => setScanInvoiceNo(e.target.value)}
@@ -1313,9 +1341,28 @@ export const PosPage: React.FC = () => {
                     openActionModal('FIND_BILL');
                   }
                 }}
-                placeholder="Scan Invoice..."
-                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3BA38B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3BA38B]/15"
+                placeholder="Scan Sales Invoice..."
+                className="w-full rounded-xl border border-[#E5E0D5] bg-white px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/15"
               />
+            </div>
+
+            <div className="lg:col-span-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    billItems.length > 0 &&
+                    !window.confirm('Start a new POS bill? Unsaved items in the current bill will be cleared.')
+                  ) {
+                    return;
+                  }
+                  resetBill();
+                  setWorkspace('billing');
+                }}
+                className="w-full rounded-xl bg-[#F97316] px-3 py-2 text-xs font-extrabold tracking-wide text-white shadow-sm transition-all hover:bg-[#EA580C] active:scale-[0.98] cursor-pointer whitespace-nowrap"
+              >
+                POS - NEW
+              </button>
             </div>
           </div>
 
