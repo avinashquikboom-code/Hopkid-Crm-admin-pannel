@@ -7,6 +7,7 @@ import {
 } from '@/shared/components/FaIcons';
 import { SIDEBAR_NAV, type NavGroup } from '@/app/navigation';
 import { useAuth } from '@/features/auth/AuthContext';
+import { isCashierRole } from '@/features/auth/roleUtils';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -24,7 +25,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
 }) => {
   const { pathname } = useLocation();
-  const { hasPermission } = useAuth();
+  const { hasPermission, user } = useAuth();
+  const isCashier = isCashierRole(user);
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {
     try {
@@ -56,7 +58,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const visibleGroups = SIDEBAR_NAV.filter((g) => hasPermission(g.module, 'canView'));
+  const visibleGroups = SIDEBAR_NAV.filter((g) => {
+    if (isCashier) {
+      if (g.id === 'dashboard' || g.id === 'pos' || g.id === 'sales') return true;
+      if (g.id === 'online_orders') return hasPermission('online_orders', 'canView');
+      return false;
+    }
+    return hasPermission(g.module, 'canView');
+  }).map((g) => {
+    if (!isCashier || !g.children) return g;
+    if (g.id === 'pos') {
+      const hasBilling = g.children.some((c) => c.path === '/POS/Pos1');
+      const allowedChildren = g.children.filter((c) =>
+        ['/POS/Pos1', '/pos/orders', '/pos/sales-register'].includes(c.path),
+      );
+      return {
+        ...g,
+        children: hasBilling
+          ? allowedChildren
+          : [{ label: 'POS Billing', path: '/POS/Pos1', icon: g.icon }, ...allowedChildren],
+      };
+    }
+    return g;
+  });
 
   const isGroupActive = (group: NavGroup) => {
     if (group.path && (pathname === group.path || (group.id === 'dashboard' && pathname === '/'))) {

@@ -109,7 +109,28 @@ export const posApi = {
   validateVoucher: async (code: string, billAmount: number) =>
     parseResponse(voucherCheckSchema, await http.post('/pos/validate-voucher', { code, billAmount }), '/pos/validate-voucher'),
 
-  listRegisters: async () => (await http.get('/pos/sales-register', listOf(registerSchema))).items,
+  listRegisters: async (params?: Record<string, string | number | undefined>) => {
+    const qs = new URLSearchParams();
+    Object.entries(params || {}).forEach(([k, v]) => {
+      if (v !== undefined && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return (await http.get(`/pos/sales-register${suffix}`, listOf(registerSchema))).items;
+  },
+  consolidatedRegisterSummary: (params?: Record<string, string | number | undefined>) => {
+    const qs = new URLSearchParams();
+    Object.entries(params || {}).forEach(([k, v]) => {
+      if (v !== undefined && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return apiRequest<{
+      success: boolean;
+      scope: 'SINGLE_STORE' | 'ALL_STORES';
+      branch_id: number | null;
+      can_view_all_stores: boolean;
+      totals: Record<string, number>;
+    }>(`/pos/sales-register/consolidated-summary${suffix}`);
+  },
   registerSummary: (id: number) =>
     apiRequest<{
       success: boolean;

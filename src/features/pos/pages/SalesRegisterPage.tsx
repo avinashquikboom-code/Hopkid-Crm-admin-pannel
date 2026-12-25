@@ -31,9 +31,13 @@ export const SalesRegisterPage: React.FC = () => {
   const { showToast } = useToast();
   const [registers, setRegisters] = useState<Array<Register & Record<string, any>>>([]);
   const [loading, setLoading] = useState(true);
-  const { activeBranchId, hasPermission } = useAuth();
+  const { activeBranchId, branches, user, hasPermission } = useAuth();
   const [openingCash, setOpeningCash] = useState(0);
   const [selectedRegisterId, setSelectedRegisterId] = useState<number | null>(null);
+
+  const [canViewAllStores, setCanViewAllStores] = useState(false);
+  const [storeFilter, setStoreFilter] = useState<string>('');
+  const [summaryTotals, setSummaryTotals] = useState<Record<string, number> | null>(null);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -45,7 +49,19 @@ export const SalesRegisterPage: React.FC = () => {
   const load = async () => {
     setLoading(true);
     try {
-      setRegisters(await posApi.listRegisters());
+      const params: Record<string, string | number | undefined> = {
+        ...(storeFilter ? { branchId: storeFilter } : {}),
+        ...(statusFilter !== 'ALL' ? { status: statusFilter } : {}),
+        ...(startDate ? { startDate } : {}),
+        ...(endDate ? { endDate } : {}),
+      };
+      const [regList, summaryRes] = await Promise.all([
+        posApi.listRegisters(params),
+        posApi.consolidatedRegisterSummary(params),
+      ]);
+      setRegisters(regList);
+      setCanViewAllStores(!!summaryRes?.can_view_all_stores);
+      setSummaryTotals(summaryRes?.totals || null);
     } catch (err: any) {
       showToast(err?.message || 'Failed to load sales registers', 'error');
     } finally {
@@ -55,7 +71,7 @@ export const SalesRegisterPage: React.FC = () => {
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [storeFilter, statusFilter, startDate, endDate, activeBranchId]);
 
   const cashiers = useMemo(() => {
     const set = new Set<string>();
@@ -171,8 +187,66 @@ export const SalesRegisterPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Consolidated Role-Scoped Financial Summary */}
+      {summaryTotals && (
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="rounded-2xl border border-[#EBEBEB] bg-white p-3 shadow-sm">
+            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#6B7280]">Gross Sales</p>
+            <p className="mt-1 text-base font-extrabold tabular-nums text-[#242424]">
+              {formatCurrency(summaryTotals.gross_sales || 0)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-rose-200 bg-rose-50/60 p-3 shadow-sm">
+            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#DB1215]">Sales Return</p>
+            <p className="mt-1 text-base font-extrabold tabular-nums text-[#DB1215]">
+              {(summaryTotals.sales_return || 0) > 0 ? `-${formatCurrency(summaryTotals.sales_return || 0)}` : formatCurrency(0)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#3C9F89]/35 bg-[#EBF7F4]/60 p-3 shadow-sm">
+            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">Net Sales</p>
+            <p className="mt-1 text-base font-extrabold tabular-nums text-[#057A70]">
+              {formatCurrency(summaryTotals.net_sales || 0)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#EBEBEB] bg-white p-3 shadow-sm">
+            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#6B7280]">Cash / UPI / Card</p>
+            <p className="mt-1 text-[11px] font-bold tabular-nums text-[#242424]">
+              {formatCurrency(summaryTotals.cash_payment || 0)} · {formatCurrency(summaryTotals.upi_payment || 0)} · {formatCurrency(summaryTotals.card_payment || 0)}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#EBEBEB] bg-white p-3 shadow-sm">
+            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#6B7280]">Cash / Bank Refund</p>
+            <p className="mt-1 text-[11px] font-bold tabular-nums text-[#DB1215]">
+              {formatCurrency(summaryTotals.cash_refund || 0)} · {formatCurrency((summaryTotals.bank_refund || 0) + (summaryTotals.upi_refund || 0))}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[#3C9F89]/30 bg-white p-3 shadow-sm">
+            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">Expected Cash</p>
+            <p className="mt-1 text-base font-extrabold tabular-nums text-[#057A70]">
+              {formatCurrency(summaryTotals.system_cash || 0)}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-6">
+        {canViewAllStores ? (
+          <select
+            value={storeFilter}
+            onChange={(e) => setStoreFilter(e.target.value)}
+            className="h-9 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4]/50 px-3 text-xs font-bold text-[#057A70]"
+          >
+            <option value="">All Stores</option>
+            {branches.map((b: any) => (
+              <option key={b.id} value={String(b.id)}>{b.name}</option>
+            ))}
+          </select>
+        ) : (
+          <div className="flex h-9 items-center rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-bold text-[#545454] truncate">
+            {branches.find((b: any) => Number(b.id) === Number(user?.branchId || activeBranchId))?.name || 'Assigned Store'}
+          </div>
+        )}
         <div className="relative">
           <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9CA3AF]" />
           <input
