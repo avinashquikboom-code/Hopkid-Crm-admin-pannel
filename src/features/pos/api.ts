@@ -48,6 +48,53 @@ export const posApi = {
       body: JSON.stringify(payload),
     }),
 
+  // Walk-in Sale Returns (physical POS sales only — excludes Ecommerce/online orders)
+  lookupWalkinReturnInvoices: (params: { q?: string; date?: string; branch_id?: number }) => {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set('q', params.q);
+    if (params.date) qs.set('date', params.date);
+    if (params.branch_id) qs.set('branch_id', String(params.branch_id));
+    return apiRequest<{ success: boolean; items: any[] }>(`/pos/returns/lookup?${qs.toString()}`);
+  },
+  listWalkinReturns: (params: Record<string, string | number | undefined>) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    return apiRequest<{ success: boolean; items: any[]; total: number; pagination: any }>(`/pos/returns?${qs.toString()}`);
+  },
+  getWalkinReturn: (id: number) => apiRequest<{ success: boolean; item: any }>(`/pos/returns/${id}`),
+  createWalkinReturn: (payload: Record<string, unknown>) =>
+    apiRequest<{ success: boolean; duplicate?: boolean; item: any }>('/pos/returns', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  approveWalkinReturn: (id: number, remarks?: string) =>
+    apiRequest<{ success: boolean; item: any }>(`/pos/returns/${id}/approve`, {
+      method: 'POST',
+      body: JSON.stringify({ remarks }),
+    }),
+  rejectWalkinReturn: (id: number, reason: string) =>
+    apiRequest<{ success: boolean; item: any }>(`/pos/returns/${id}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }),
+  inspectWalkinReturn: (id: number, items: Array<Record<string, unknown>>) =>
+    apiRequest<{ success: boolean; item: any }>(`/pos/returns/${id}/inspect`, {
+      method: 'PATCH',
+      body: JSON.stringify({ items }),
+    }),
+  refundWalkinReturn: (id: number, payload: { refund_method?: string; refund_reference?: string; refund_amount?: number; confirm_refunded?: boolean }) =>
+    apiRequest<{ success: boolean; item: any }>(`/pos/returns/${id}/refund`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  cancelWalkinReturn: (id: number, reason?: string) =>
+    apiRequest<{ success: boolean; item: any }>(`/pos/returns/${id}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }),
+
   validateCoupon: async (code: string, billAmount: number) =>
     parseResponse(couponSchema, await http.post('/pos/validate-coupon', { code, billAmount }), '/pos/validate-coupon'),
   validateVoucher: async (code: string, billAmount: number) =>

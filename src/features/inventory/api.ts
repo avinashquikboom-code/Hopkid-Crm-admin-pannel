@@ -138,9 +138,19 @@ export const inventoryApi = {
   updateCommission: (productId: number, commission_percent: number) =>
     http.patch(`/inventory/products/${productId}/commission`, { commission_percent }),
 
-  listVariants: (search = '') => http.get('/inventory/variants', listOf(variantSchema), { search: search.trim() }),
-  lookupBarcode: async (barcode: string) =>
-    (await http.get('/inventory/lookup', z.looseObject({ variant: variantSchema }), { barcode })).variant,
+  listVariants: (search = '', options?: { branchId?: number | null; activeOnly?: boolean }) =>
+    http.get('/inventory/variants', listOf(variantSchema), {
+      search: search.trim(),
+      ...(options?.branchId ? { branchId: options.branchId } : {}),
+      ...(options?.activeOnly ? { activeOnly: 'true' } : {}),
+    }),
+  lookupBarcode: async (barcode: string, branchId?: number | null) =>
+    (
+      await http.get('/inventory/lookup', z.looseObject({ variant: variantSchema }), {
+        barcode,
+        ...(branchId ? { branchId } : {}),
+      })
+    ).variant,
   updateBarcode: (id: number, input: { barcode: string; item_code: string }) =>
     http.patch(`/inventory/variants/${id}/barcode`, input),
   updatePrice: (id: number, input: { mrp: number; selling_price: number }) =>
