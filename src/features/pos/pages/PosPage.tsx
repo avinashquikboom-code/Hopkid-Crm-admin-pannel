@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   RiAddLine as RemixAddLine,
   RiDeleteBinLine as RemixDeleteBinLine,
+  RiExchangeLine,
   RiSubtractLine as RemixSubtractLine,
 } from '@remixicon/react';
 import {
@@ -1473,13 +1474,14 @@ export const PosPage: React.FC = () => {
               { label: 'Receive Amount', key: 'RECEIVE_AMOUNT' },
               { label: 'Online Orders', key: 'ONLINE_ORDERS' },
               { label: 'Stock Request', key: 'STOCK_REQUEST' },
-              { label: 'Sales Exchange', key: 'SALES_EXCHANGE' },
+              { label: 'Sale Exchange', key: 'SALES_EXCHANGE' },
               { label: 'Find Bill', key: 'FIND_BILL' },
               { label: 'Find Product', key: 'FIND_PRODUCT' },
             ].map((btn) => {
               const restricted =
                 (isOnlineOrder && ['REDEEM_LOYALTY'].includes(btn.key)) ||
                 (isOnlineOrder && !isPaymentAllowed && ['MULTIPLE_PAYMENT', 'RECEIVE_AMOUNT'].includes(btn.key));
+              const isExchange = btn.key === 'SALES_EXCHANGE';
               const tip = restricted
                 ? btn.key === 'MULTIPLE_PAYMENT' || btn.key === 'RECEIVE_AMOUNT'
                   ? paymentButtonTooltip
@@ -1498,8 +1500,13 @@ export const PosPage: React.FC = () => {
                     else if (btn.key === 'RECEIVE_AMOUNT') navigate('/sales/invoices');
                     else openActionModal(btn.key);
                   }}
-                  className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-2 text-[11px] font-bold text-[#1F2937] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className={
+                    isExchange
+                      ? 'flex items-center justify-center gap-1 rounded-xl border border-[#3C9F89] bg-[#3C9F89] px-2 py-2 text-[11px] font-bold text-white shadow-sm transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed'
+                      : 'rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-2 text-[11px] font-bold text-[#1F2937] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed'
+                  }
                 >
+                  {isExchange && <RiExchangeLine className="h-3.5 w-3.5 shrink-0" />}
                   {btn.label}
                 </button>
               );
