@@ -38,8 +38,11 @@ const PAYMENT_SECTIONS: SummarySection[] = [
   {
     title: 'SALES RETURN',
     rows: [
+      { key: 'sales_return', label: 'Total Sales Return', tone: 'negative' },
       { key: 'cash_refund', label: 'Cash Refund', tone: 'negative' },
       { key: 'bank_refund', label: 'Bank Refund', tone: 'negative' },
+      { key: 'upi_refund', label: 'UPI Refund', tone: 'negative' },
+      { key: 'store_credit_refund', label: 'Store Credit Refund', tone: 'negative' },
     ],
   },
   {
@@ -200,7 +203,9 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
   );
 
   const systemCash = Number(summary.system_cash || 0);
-  const totalSales = Number(summary.total_sales || 0);
+  const grossSales = Number(summary.gross_sales ?? summary.total_sales ?? 0);
+  const salesReturn = Number(summary.sales_return || 0);
+  const totalSales = Number(summary.net_sales ?? summary.total_sales ?? Math.max(0, grossSales - salesReturn));
   const parsedPhysical = physicalAmount.trim() === '' ? null : Number(physicalAmount);
   const activeCounted = parsedPhysical !== null && Number.isFinite(parsedPhysical) ? parsedPhysical : countedCash;
   const difference = Math.round((activeCounted - systemCash) * 100) / 100;
@@ -372,36 +377,60 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
             </div>
           )}
 
-          {/* Top 4 Summary Cards */}
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3.5 shadow-2xs">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B7280]">Total Sales</p>
+          {/* Top Summary Cards: Gross Sales, Sales Return, Net Sales, Cash in Drawer, Counted, Difference */}
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-6">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3 shadow-2xs">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B7280]">Gross Sales</p>
               {loading && !hasLoaded ? (
-                <div className="mt-2 h-7 w-28 animate-pulse rounded-lg bg-[#E5E7EB]" />
+                <div className="mt-2 h-6 w-20 animate-pulse rounded-lg bg-[#E5E7EB]" />
               ) : error && !hasLoaded ? (
-                <p className="mt-1.5 text-lg font-extrabold text-[#9CA3AF]">—</p>
+                <p className="mt-1.5 text-base font-extrabold text-[#9CA3AF]">—</p>
               ) : (
-                <p className="mt-1 text-xl font-extrabold tabular-nums text-[#057A70]">{formatCurrency(totalSales)}</p>
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#1F2937]">{formatCurrency(grossSales)}</p>
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#3C9F89]/35 bg-gradient-to-br from-[#EBF7F4] to-white p-3.5 shadow-2xs">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#057A70]">Cash in Drawer (System)</p>
+            <div className="rounded-2xl border border-rose-200 bg-rose-50/50 p-3 shadow-2xs">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#DB1215]">Sales Return</p>
               {loading && !hasLoaded ? (
-                <div className="mt-2 h-7 w-28 animate-pulse rounded-lg bg-[#D1EAE3]" />
+                <div className="mt-2 h-6 w-20 animate-pulse rounded-lg bg-rose-100" />
               ) : error && !hasLoaded ? (
-                <p className="mt-1.5 text-lg font-extrabold text-[#9CA3AF]">—</p>
+                <p className="mt-1.5 text-base font-extrabold text-[#9CA3AF]">—</p>
               ) : (
-                <p className="mt-1 text-xl font-extrabold tabular-nums text-[#057A70]">{formatCurrency(systemCash)}</p>
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#DB1215]">
+                  {salesReturn > 0 ? `-${formatCurrency(salesReturn)}` : formatCurrency(0)}
+                </p>
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3.5 shadow-2xs">
+            <div className="rounded-2xl border border-[#3C9F89]/30 bg-white p-3 shadow-2xs">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#057A70]">Net Sales</p>
+              {loading && !hasLoaded ? (
+                <div className="mt-2 h-6 w-20 animate-pulse rounded-lg bg-[#E5E7EB]" />
+              ) : error && !hasLoaded ? (
+                <p className="mt-1.5 text-base font-extrabold text-[#9CA3AF]">—</p>
+              ) : (
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#057A70]">{formatCurrency(totalSales)}</p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-[#3C9F89]/35 bg-gradient-to-br from-[#EBF7F4] to-white p-3 shadow-2xs">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#057A70]">Cash in Drawer</p>
+              {loading && !hasLoaded ? (
+                <div className="mt-2 h-6 w-20 animate-pulse rounded-lg bg-[#D1EAE3]" />
+              ) : error && !hasLoaded ? (
+                <p className="mt-1.5 text-base font-extrabold text-[#9CA3AF]">—</p>
+              ) : (
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#057A70]">{formatCurrency(systemCash)}</p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3 shadow-2xs">
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B7280]">Counted</p>
-              <p className="mt-1 text-xl font-extrabold tabular-nums text-[#1F2937]">{formatCurrency(activeCounted)}</p>
+              <p className="mt-1 text-lg font-extrabold tabular-nums text-[#1F2937]">{formatCurrency(activeCounted)}</p>
             </div>
 
-            <div className={`rounded-2xl border p-3.5 shadow-2xs ${
+            <div className={`rounded-2xl border p-3 shadow-2xs ${
               !hasLoaded
                 ? 'border-[#E5E7EB] bg-white'
                 : difference === 0
@@ -412,9 +441,9 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
             }`}>
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B7280]">Difference</p>
               {!hasLoaded ? (
-                <p className="mt-1.5 text-lg font-extrabold text-[#9CA3AF]">—</p>
+                <p className="mt-1.5 text-base font-extrabold text-[#9CA3AF]">—</p>
               ) : (
-                <p className={`mt-1 text-xl font-extrabold tabular-nums ${
+                <p className={`mt-1 text-lg font-extrabold tabular-nums ${
                   difference === 0 ? 'text-[#057A70]' : difference > 0 ? 'text-blue-700' : 'text-[#DB1215]'
                 }`}>
                   {difference > 0 ? '+' : ''}{formatCurrency(difference)}
@@ -472,11 +501,23 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t border-[#3C9F89]/30 bg-gradient-to-r from-[#EBF7F4] to-[#DFF3ED] px-4 py-3">
-                <span className="text-xs font-extrabold uppercase tracking-wide text-[#057A70]">Total Sales</span>
-                <span className="text-base font-extrabold tabular-nums text-[#057A70]">
-                  {hasLoaded && !error ? formatCurrency(totalSales) : '—'}
-                </span>
+              <div className="border-t border-[#3C9F89]/30 bg-gradient-to-r from-[#EBF7F4] to-[#DFF3ED] px-4 py-2.5 space-y-1">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#545454]">
+                  <span>Gross Sales</span>
+                  <span className="tabular-nums">{hasLoaded && !error ? formatCurrency(grossSales) : '—'}</span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#DB1215]">
+                  <span>Sales Return</span>
+                  <span className="tabular-nums">
+                    {hasLoaded && !error ? (salesReturn > 0 ? `-${formatCurrency(salesReturn)}` : formatCurrency(0)) : '—'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-t border-[#3C9F89]/25 pt-1">
+                  <span className="text-xs font-extrabold uppercase tracking-wide text-[#057A70]">Net Sales</span>
+                  <span className="text-base font-extrabold tabular-nums text-[#057A70]">
+                    {hasLoaded && !error ? formatCurrency(totalSales) : '—'}
+                  </span>
+                </div>
               </div>
             </div>
 

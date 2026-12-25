@@ -23,6 +23,15 @@ export const posApi = {
 
   listCreditNotes: async () => (await http.get('/pos/credit-notes', listOf(z.any()))).items,
   listExchanges: async () => (await http.get('/pos/exchanges', listOf(exchangeSchema))).items,
+  listEligibleExchangeBills: (params: Record<string, string | number | undefined>) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    return apiRequest<{ success: boolean; items: any[]; total: number; pagination: any }>(
+      `/pos/exchanges/eligible-bills?${qs.toString()}`
+    );
+  },
   lookupExchangeInvoices: (params: { q?: string; date?: string }) => {
     const qs = new URLSearchParams();
     if (params.q) qs.set('q', params.q);
