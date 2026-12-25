@@ -8,6 +8,7 @@ import {
   RiArrowLeftLine,
   RiArrowLeftSLine,
   RiArrowRightSLine,
+  RiBarcodeLine,
   RiBold,
   RiBox3Line,
   RiDeleteBinLine,
@@ -29,6 +30,7 @@ import {
 import { SearchableSelect, type SearchableOption } from '@/shared/components/SearchableSelect';
 import { useToast } from '@/shared/context/ToastContext';
 import { inventoryApi } from '@/features/inventory/api';
+import { VariantBarcodesModal, type VariantBarcodeItem } from '@/features/inventory/components/VariantBarcodesModal';
 import { mastersApi } from '@/features/masters/api';
 import type { MasterRecord } from '@/schemas';
 
@@ -171,6 +173,7 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
   const [variantMastersError, setVariantMastersError] = useState<string | null>(null);
   const [autoBarcode, setAutoBarcode] = useState('');
   const [codesLoading, setCodesLoading] = useState(false);
+  const [barcodeModalVariant, setBarcodeModalVariant] = useState<VariantBarcodeItem | null>(null);
 
   const handleCopyCode = async (label: string, value: string) => {
     if (!value) return;
@@ -666,7 +669,7 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
           online_size: v.onlineSize,
           color_name: v.color,
           item_code: v.id ? v.itemCode : /^AUTO-/i.test(v.itemCode) ? '' : v.itemCode,
-          barcode: v.id ? (v.sku || v.itemCode) : /^AUTO-/i.test(v.sku) ? '' : v.sku,
+          barcode: v.id ? (v.sku ? String(v.sku).trim() : null) : /^AUTO-/i.test(v.sku) ? '' : v.sku,
           image_url: v.imageUrl || null,
           purchase_price: Number(v.purchasePrice || 0),
           landing_cost: Number(v.landingCost || v.purchasePrice || 0),
@@ -1370,15 +1373,38 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
                         </span>
                       ) : (
                         <div className="flex items-center gap-1">
-                          <span className="font-mono text-[11px] font-bold text-[#057A70] whitespace-nowrap">{v.sku}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyCode('Variant Barcode/SKU', v.sku)}
-                            title="Copy Variant Barcode/SKU"
-                            className="rounded p-0.5 text-[#057A70] hover:bg-[#EBF7F4]"
-                          >
-                            <RiFileCopyLine className="h-3 w-3" />
-                          </button>
+                          <span className="font-mono text-[11px] font-bold text-[#057A70] whitespace-nowrap">
+                            {v.sku ? v.sku : 'No barcode'}
+                          </span>
+                          {v.sku && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopyCode('Barcode', v.sku)}
+                              title="Copy Barcode"
+                              className="rounded p-0.5 text-[#057A70] hover:bg-[#EBF7F4] cursor-pointer"
+                            >
+                              <RiFileCopyLine className="h-3 w-3" />
+                            </button>
+                          )}
+                          {v.id && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setBarcodeModalVariant({
+                                  id: v.id!,
+                                  item_code: v.itemCode,
+                                  barcode: v.sku || null,
+                                  size_name: v.size,
+                                  color_name: v.color,
+                                  product_name: form.name,
+                                })
+                              }
+                              title="Manage Variant Barcode"
+                              className="rounded p-0.5 text-[#242424] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer"
+                            >
+                              <RiBarcodeLine className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                         </div>
                       )}
                     </td>
@@ -1549,6 +1575,22 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
           </>
         )}
       </div>
+
+      {barcodeModalVariant && isEdit && id && (
+        <VariantBarcodesModal
+          productId={Number(id)}
+          productName={form.name || 'Product'}
+          focusVariant={barcodeModalVariant}
+          onClose={() => setBarcodeModalVariant(null)}
+          onBarcodeUpdated={(variantId, nextBarcode) => {
+            setVariants((prev) =>
+              prev.map((row) =>
+                row.id === variantId ? { ...row, sku: nextBarcode || '' } : row,
+              ),
+            );
+          }}
+        />
+      )}
     </div>
   );
 };
