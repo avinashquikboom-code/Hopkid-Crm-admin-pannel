@@ -28,6 +28,8 @@ import {
 import { useAuth } from '@/features/auth/AuthContext';
 import { formatCurrency, formatNumber } from '@/shared/lib/format';
 import { dashboardApi } from '@/features/dashboard/api';
+import { isCashierRole } from '@/features/auth/roleUtils';
+import { CashierDashboard } from '@/features/dashboard/components/CashierDashboard';
 
 interface KpiCard {
   key: string;
@@ -149,7 +151,7 @@ const AnimatedNumber: React.FC<AnimatedNumberProps> = ({ value, format, reducedM
   return <>{formatNumber(rounded)}</>;
 };
 
-export const DashboardPage: React.FC = () => {
+const AdminDashboard: React.FC = () => {
   const { financialYear, activeBranchId, branches } = useAuth();
   const navigate = useNavigate();
   const reducedMotion = usePrefersReducedMotion();
@@ -811,4 +813,9 @@ export const DashboardPage: React.FC = () => {
       )}
     </div>
   );
+};
+
+export const DashboardPage: React.FC = () => {
+  const { user } = useAuth();
+  return isCashierRole(user) ? <CashierDashboard /> : <AdminDashboard />;
 };
