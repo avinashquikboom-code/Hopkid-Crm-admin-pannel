@@ -6,16 +6,22 @@ import {
   RiBankCardLine,
   RiBillLine,
   RiCoinLine,
+  RiCoupon3Line,
   RiDeleteBinLine as RemixDeleteBinLine,
   RiExchangeLine,
   RiFileList3Line,
   RiFileSearchLine,
+  RiGiftLine,
   RiGlobalLine,
   RiHandCoinLine,
+  RiMoneyRupeeCircleLine,
   RiPauseCircleLine,
+  RiPrinterFill,
+  RiQrCodeLine,
   RiSearchEyeLine,
   RiShoppingBag3Line,
   RiSubtractLine as RemixSubtractLine,
+  RiTimeLine,
   RiTruckLine,
   RiUser3Line,
   RiWallet3Line,
@@ -786,9 +792,10 @@ export const PosPage: React.FC = () => {
   // Keyboard shortcuts (F3-F12)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      // Do not trigger POS shortcuts while typing in forms/textareas or when a modal/popup is open
+      // Do not trigger POS shortcuts while typing in forms/inputs, in non-billing workspace, processing payment, or when a modal is open
       const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (workspace !== 'billing' || isPaymentProcessing) return;
       if (activeModal || addCustomerOpen || closeRegisterOpen || openingCashModalOpen || orderListOpen || onlineOrdersOpen) return;
       if (!['F3', 'F4', 'F5', 'F6', 'F8', 'F9', 'F10', 'F11', 'F12'].includes(e.key)) return;
       // In Online mode, F6 (Hold) remains enabled; F3, F4, F5, F8, F9, F10, F11, F12 are disabled.
@@ -1214,7 +1221,7 @@ export const PosPage: React.FC = () => {
               />
             </form>
 
-            <div className="relative lg:col-span-3">
+            <div className="relative lg:col-span-4">
               <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
               <input
                 value={productQuery}
@@ -1293,7 +1300,7 @@ export const PosPage: React.FC = () => {
               )}
             </div>
 
-            <div className="sm:col-span-2">
+            <div className="lg:col-span-3">
               <CustomerAutocomplete
                 value={customerMobile}
                 disabled={isOnlineOrder}
@@ -1344,25 +1351,6 @@ export const PosPage: React.FC = () => {
                 placeholder="Scan Sales Invoice..."
                 className="w-full rounded-xl border border-[#E5E0D5] bg-white px-3 py-2 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/15"
               />
-            </div>
-
-            <div className="lg:col-span-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (
-                    billItems.length > 0 &&
-                    !window.confirm('Start a new POS bill? Unsaved items in the current bill will be cleared.')
-                  ) {
-                    return;
-                  }
-                  resetBill();
-                  setWorkspace('billing');
-                }}
-                className="w-full rounded-xl bg-[#F97316] px-3 py-2 text-xs font-extrabold tracking-wide text-white shadow-sm transition-all hover:bg-[#EA580C] active:scale-[0.98] cursor-pointer whitespace-nowrap"
-              >
-                POS - NEW
-              </button>
             </div>
           </div>
 
@@ -1616,27 +1604,152 @@ export const PosPage: React.FC = () => {
           </div>
 
           {/* Payment Actions Bar */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-2xs space-y-2">
-            <div className="flex items-center justify-between rounded-xl border border-[#3BA38B]/25 bg-[#EBF7F4]/70 px-3 py-1.5">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#057A70]">Payable Total</span>
-              <span className="text-base font-extrabold tabular-nums text-[#057A70]">{formatCurrency(finalTotal)}</span>
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-sm space-y-2">
+            <div className="flex items-center justify-between rounded-xl border border-[#0B4F3F]/20 bg-[#EBF7F4] px-3.5 py-1.5">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#083D31]">Payable Total</span>
+              <span className="text-lg font-extrabold tabular-nums text-[#083D31]">{formatCurrency(finalTotal)}</span>
             </div>
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 md:grid-cols-7">
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('PAY_LATER')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Pay Later (F11)</button>
-              <button type="button" onClick={() => setActiveModal('COUPON')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Apply Coupon</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && setActiveModal('REDEEM_CREDIT')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Redeem Credit</button>
-              <button type="button" disabled={!isOnlineOrderMode || !isPaymentAllowed || isPaymentProcessing} title={!isOnlineOrderMode ? 'Load an Ecommerce online order to use Online Payment.' : paymentButtonTooltip} onClick={() => isOnlineOrderMode && performCheckout('ONLINE')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Online Payment</button>
-              <button type="button" onClick={() => performCheckout('HOLD', { hold: true })} className="rounded-xl bg-[#FABF14] py-2 px-2 text-[11px] font-extrabold text-[#1F2937] shadow-2xs transition-all hover:brightness-95 active:scale-[0.98] cursor-pointer">Hold (F6)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('UPI')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">UPI (F5)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('CASH')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Cash (F4)</button>
+
+            {/* Row 1: 8 Primary Dark Green Payment Actions */}
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-8">
+              <button
+                type="button"
+                disabled={isOnlineOrderMode || isPaymentProcessing}
+                title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Pay Later (F11)'}
+                onClick={() => !isOnlineOrderMode && performCheckout('PAY_LATER')}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiTimeLine className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Pay Later (F11)</span>
+              </button>
+              <button
+                type="button"
+                disabled={isPaymentProcessing}
+                onClick={() => setActiveModal('COUPON')}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiCoupon3Line className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Apply Coupon</span>
+              </button>
+              <button
+                type="button"
+                disabled={isOnlineOrderMode || isPaymentProcessing}
+                title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Redeem Credit'}
+                onClick={() => !isOnlineOrderMode && setActiveModal('REDEEM_CREDIT')}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiCoinLine className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Redeem Credit</span>
+              </button>
+              <button
+                type="button"
+                disabled={!isOnlineOrderMode || !isPaymentAllowed || isPaymentProcessing}
+                title={!isOnlineOrderMode ? 'Load an Ecommerce online order to use Online Payment.' : paymentButtonTooltip}
+                onClick={() => isOnlineOrderMode && performCheckout('ONLINE')}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiGlobalLine className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Online Payment</span>
+              </button>
+              <button
+                type="button"
+                disabled={isPaymentProcessing}
+                onClick={() => performCheckout('HOLD', { hold: true })}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiPauseCircleLine className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Hold (F6)</span>
+              </button>
+              <button
+                type="button"
+                disabled={isOnlineOrderMode || isPaymentProcessing}
+                title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'UPI (F5)'}
+                onClick={() => !isOnlineOrderMode && performCheckout('UPI')}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiQrCodeLine className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">UPI (F5)</span>
+              </button>
+              <button
+                type="button"
+                disabled={isOnlineOrderMode || isPaymentProcessing}
+                title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Cash (F4)'}
+                onClick={() => !isOnlineOrderMode && performCheckout('CASH')}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiMoneyRupeeCircleLine className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Cash (F4)</span>
+              </button>
+              <button
+                type="button"
+                disabled={isOnlineOrderMode || isPaymentProcessing}
+                title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Card (F3)'}
+                onClick={() => !isOnlineOrderMode && performCheckout('CARD')}
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiBankCardLine className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Card (F3)</span>
+              </button>
             </div>
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-6">
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('CARD')} className="rounded-xl bg-[#3BA38B] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:bg-[#057A70] active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Card (F3)</button>
-              <button type="button" onClick={() => setActiveModal('VOUCHER')} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] py-2 px-2 text-[11px] font-bold text-[#374151] transition-all hover:border-[#3BA38B] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer">Apply Voucher</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => { if (!isOnlineOrderMode) { setSplitCash(finalTotal); setSplitUpi(0); setSplitCard(0); setActiveModal('MULTIPLE_PAYMENT'); } }} className="rounded-xl bg-[#A7144C] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Multiple (F12)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('UPI', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">UPI & Print (F10)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('CARD', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Card & Print (F9)</button>
-              <button type="button" disabled={isOnlineOrderMode} title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : undefined} onClick={() => !isOnlineOrderMode && performCheckout('CASH', { print: true })} className="rounded-xl bg-[#057A70] py-2 px-2 text-[11px] font-extrabold text-white shadow-2xs transition-all hover:opacity-90 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">Cash & Print (F8)</button>
+
+            {/* Row 2: 2 Dark Green + 3 Prominent Pink Gradient Print Buttons */}
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-8">
+              <button
+                type="button"
+                disabled={isPaymentProcessing}
+                onClick={() => setActiveModal('VOUCHER')}
+                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiGiftLine className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Apply Voucher</span>
+              </button>
+              <button
+                type="button"
+                disabled={isOnlineOrderMode || isPaymentProcessing}
+                title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Multiple (F12)'}
+                onClick={() => {
+                  if (!isOnlineOrderMode) {
+                    setSplitCash(finalTotal);
+                    setSplitUpi(0);
+                    setSplitCard(0);
+                    setActiveModal('MULTIPLE_PAYMENT');
+                  }
+                }}
+                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiWallet3Line className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Multiple (F12)</span>
+              </button>
+              <button
+                type="button"
+                disabled={isOnlineOrderMode || isPaymentProcessing}
+                title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'UPI & Print (F10)'}
+                onClick={() => !isOnlineOrderMode && performCheckout('UPI', { print: true })}
+                className="lg:col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#C2185B] via-[#D81B60] to-[#A7144C] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#D81B60]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiPrinterFill className="h-4 w-4 shrink-0" />
+                <span className="truncate">UPI &amp; Print (F10)</span>
+              </button>
+              <button
+                type="button"
+                disabled={isOnlineOrderMode || isPaymentProcessing}
+                title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Card & Print (F9)'}
+                onClick={() => !isOnlineOrderMode && performCheckout('CARD', { print: true })}
+                className="lg:col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#C2185B] via-[#D81B60] to-[#A7144C] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#D81B60]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiPrinterFill className="h-4 w-4 shrink-0" />
+                <span className="truncate">Card &amp; Print (F9)</span>
+              </button>
+              <button
+                type="button"
+                disabled={isOnlineOrderMode || isPaymentProcessing}
+                title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Cash & Print (F8)'}
+                onClick={() => !isOnlineOrderMode && performCheckout('CASH', { print: true })}
+                className="lg:col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#C2185B] via-[#D81B60] to-[#A7144C] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#D81B60]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <RiPrinterFill className="h-4 w-4 shrink-0" />
+                <span className="truncate">Cash &amp; Print (F8)</span>
+              </button>
             </div>
           </div>
           </div>
