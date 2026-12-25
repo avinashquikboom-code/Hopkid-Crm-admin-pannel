@@ -37,7 +37,12 @@ export interface RoleFullRecord {
 
 export const usersApi = {
   list: async () => (await http.get('/users', listOf(userSchema))).items,
+  listFull: () => apiRequest<{ items: Array<Record<string, any>> }>('/users'),
   create: async (input: z.input<typeof userInputSchema>) => http.post('/users', validate(userInputSchema, input)),
+  createFull: (payload: Record<string, unknown>) =>
+    apiRequest<{ item: Record<string, any> }>('/users', { method: 'POST', body: JSON.stringify(payload) }),
+  updateFull: (id: number, payload: Record<string, unknown>) =>
+    apiRequest<{ item: Record<string, any> }>(`/users/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   remove: (id: number) => http.delete(`/users/${id}`),
   listRoles: () => http.get('/roles', rolesSchema),
   listRolesFull: () =>

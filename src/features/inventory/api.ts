@@ -138,6 +138,25 @@ export const inventoryApi = {
   updateCommission: (productId: number, commission_percent: number) =>
     http.patch(`/inventory/products/${productId}/commission`, { commission_percent }),
 
+  // Variant Stock Level Management
+  listStockLevels: (params: Record<string, string | number | undefined>) =>
+    apiRequest<{ success: boolean; items: any[]; total: number; page: number; limit: number; totalPages: number }>(
+      `/inventory/variant-stock-levels?${buildQuery(params)}`,
+    ),
+  searchNewStockLevels: (params: Record<string, string | number | undefined>) =>
+    apiRequest<{ success: boolean; items: any[]; total: number }>(
+      `/inventory/variant-stock-levels/search-new?${buildQuery(params)}`,
+    ),
+  loadStockLevelRecords: (params: Record<string, string | number | undefined>) =>
+    apiRequest<{ success: boolean; items: any[]; total: number }>(
+      `/inventory/variant-stock-levels/load-records?${buildQuery(params)}`,
+    ),
+  saveStockLevels: (payload: { branchId: number; items: Array<Record<string, unknown>> }) =>
+    apiRequest<{ success: boolean; created: number; updated: number; errors: any[] }>(
+      '/inventory/variant-stock-levels/save',
+      { method: 'POST', body: JSON.stringify(payload) },
+    ),
+
   listVariants: (search = '', options?: { branchId?: number | null; activeOnly?: boolean }) =>
     http.get('/inventory/variants', listOf(variantSchema), {
       search: search.trim(),
