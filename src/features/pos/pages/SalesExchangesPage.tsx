@@ -62,9 +62,15 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
 
   const [tab, setTab] = useState<'NEW' | 'HISTORY'>('NEW');
 
-  // Left Panel: Original Invoice Lookup state
+  // Left Panel: Eligible Bills List & Original Invoice Lookup state
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupDate, setLookupDate] = useState('');
+  const [lookupEligibility, setLookupEligibility] = useState('ELIGIBLE');
+  const [lookupPage, setLookupPage] = useState(1);
+  const [lookupLimit, setLookupLimit] = useState(10);
+  const [lookupTotalPages, setLookupTotalPages] = useState(1);
+  const [lookupTotal, setLookupTotal] = useState(0);
+  const [lookupError, setLookupError] = useState<string | null>(null);
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupResults, setLookupResults] = useState<any[]>([]);
   const [selectedInvoice, setSelectedInvoice] = useState<any | null>(null);
@@ -97,27 +103,56 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
   const [refundStatusInput, setRefundStatusInput] = useState('REFUNDED');
   const [refundRefInput, setRefundRefInput] = useState('');
 
+  const fetchEligibleBills = useCallback(
+    async (opts?: { q?: string; date?: string; eligibility?: string; page?: number; limit?: number; signal?: { cancelled: boolean } }) => {
+      const q = opts?.q ?? lookupQuery;
+      const date = opts?.date ?? lookupDate;
+      const eligibility = opts?.eligibility ?? lookupEligibility;
+      const page = opts?.page ?? lookupPage;
+      const limit = opts?.limit ?? lookupLimit;
+      setLookupLoading(true);
+      setLookupError(null);
+      try {
+        const res = await posApi.listEligibleExchangeBills({
+          q: q.trim() || undefined,
+          date: date || undefined,
+          eligibility,
+          page,
+          limit,
+          ...(activeBranchId ? { branch_id: activeBranchId } : {}),
+        });
+        if (opts?.signal?.cancelled) return;
+        setLookupResults(res.items || []);
+        setLookupTotal(Number(res.total || 0));
+        setLookupTotalPages(Number(res.pagination?.totalPages || 1));
+      } catch (err: any) {
+        if (opts?.signal?.cancelled) return;
+        setLookupError(err?.message || 'Failed to load eligible bills.');
+        setLookupResults([]);
+      } finally {
+        if (!opts?.signal?.cancelled) setLookupLoading(false);
+      }
+    },
+    [lookupQuery, lookupDate, lookupEligibility, lookupPage, lookupLimit, activeBranchId],
+  );
+
+  // Automatically load eligible bills on mount & whenever search/filter/page changes (debounced)
+  useEffect(() => {
+    if (tab !== 'NEW' || selectedInvoice) return;
+    const signal = { cancelled: false };
+    const timer = setTimeout(() => {
+      void fetchEligibleBills({ signal });
+    }, lookupQuery.trim() ? 250 : 0);
+    return () => {
+      signal.cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [tab, selectedInvoice, lookupQuery, lookupDate, lookupEligibility, lookupPage, lookupLimit, activeBranchId, fetchEligibleBills]);
+
   const handleLookup = async (e?: React.FormEvent) => {
     e?.preventDefault();
-    setLookupLoading(true);
-    try {
-      const res = await posApi.lookupExchangeInvoices({
-        q: lookupQuery.trim(),
-        date: lookupDate,
-        ...(activeBranchId ? { branch_id: activeBranchId } : {}),
-      });
-      const items = res.items || [];
-      setLookupResults(items);
-      if (items.length === 1) {
-        selectInvoice(items[0]);
-      } else if (items.length === 0) {
-        showToast('No completed invoices found matching your search.', 'error');
-      }
-    } catch (err: any) {
-      showToast(err?.message || 'Failed to lookup invoice', 'error');
-    } finally {
-      setLookupLoading(false);
-    }
+    setLookupPage(1);
+    await fetchEligibleBills({ page: 1 });
   };
 
   const selectInvoice = (inv: any) => {
@@ -457,60 +492,64 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                 </div>
               </div>
 
-              {/* Invoice & Customer Search */}
-              <div className="border-b border-[#EBEBEB] p-3.5 space-y-2.5">
-                <form onSubmit={handleLookup} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-                  <div className="relative sm:col-span-6">
-                    <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-                    <input
-                      value={lookupQuery}
-                      onChange={(e) => setLookupQuery(e.target.value)}
-                      placeholder="Bill Number or Customer Mobile..."
-                      className="h-9 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] pl-9 pr-3 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
-                    />
-                  </div>
-                  <input
-                    type="date"
-                    value={lookupDate}
-                    onChange={(e) => setLookupDate(e.target.value)}
-                    className="h-9 sm:col-span-3 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-2.5 text-xs font-semibold outline-none focus:border-[#3C9F89]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={lookupLoading}
-                    className="flex h-9 sm:col-span-3 items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-3 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-60 cursor-pointer"
-                  >
-                    {lookupLoading ? <RiRefreshLine className="h-3.5 w-3.5 animate-spin" /> : <RiSearchLine className="h-3.5 w-3.5" />}
-                    Find Bill
-                  </button>
-                </form>
-
-                {/* Lookup Results */}
-                {!selectedInvoice && lookupResults.length > 0 && (
-                  <div className="grid max-h-56 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
-                    {lookupResults.map((inv) => (
-                      <button
-                        key={inv.id}
-                        type="button"
-                        onClick={() => selectInvoice(inv)}
-                        className="rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] p-2.5 text-left text-xs transition hover:border-[#3C9F89] hover:bg-[#EBF7F4]/50 cursor-pointer"
+              {/* Invoice & Customer Search + Filters */}
+              <div className="border-b border-[#EBEBEB] p-3 space-y-2">
+                {!selectedInvoice ? (
+                  <>
+                    <form onSubmit={handleLookup} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+                      <div className="relative sm:col-span-5">
+                        <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
+                        <input
+                          value={lookupQuery}
+                          onChange={(e) => {
+                            setLookupQuery(e.target.value);
+                            setLookupPage(1);
+                          }}
+                          placeholder="Bill No, Customer Name, Mobile..."
+                          className="h-9 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] pl-9 pr-3 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
+                        />
+                      </div>
+                      <input
+                        type="date"
+                        value={lookupDate}
+                        onChange={(e) => {
+                          setLookupDate(e.target.value);
+                          setLookupPage(1);
+                        }}
+                        className="h-9 sm:col-span-3 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+                      />
+                      <select
+                        value={lookupEligibility}
+                        onChange={(e) => {
+                          setLookupEligibility(e.target.value);
+                          setLookupPage(1);
+                        }}
+                        className="h-9 sm:col-span-2 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-2 text-[11px] font-semibold outline-none focus:border-[#3C9F89]"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono font-extrabold text-[#057A70]">{inv.invoice_no}</span>
-                          <span className="font-extrabold text-[#242424]">{formatCurrency(inv.grand_total)}</span>
-                        </div>
-                        <p className="mt-0.5 truncate font-bold text-[#242424]">{inv.customer_name}</p>
-                        <p className="truncate text-[10px] font-semibold text-[#6B7280]">
-                          {inv.invoice_date} · {inv.customer_mobile || 'No mobile'}
-                          {inv.previous_exchanges?.length > 0 ? ` · ${inv.previous_exchanges.length} prior exch.` : ''}
-                        </p>
+                        <option value="ELIGIBLE">Eligible</option>
+                        <option value="PARTIALLY_RETURNED">Partial Ret.</option>
+                        <option value="ALL">All Bills</option>
+                      </select>
+                      <button
+                        type="submit"
+                        disabled={lookupLoading}
+                        className="flex h-9 sm:col-span-2 items-center justify-center gap-1 rounded-xl bg-[#3C9F89] px-2 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-60 cursor-pointer"
+                      >
+                        <RiRefreshLine className={`h-3.5 w-3.5 ${lookupLoading ? 'animate-spin' : ''}`} />
+                        Refresh
                       </button>
-                    ))}
-                  </div>
-                )}
+                    </form>
 
-                {/* Selected Invoice Strip */}
-                {selectedInvoice && (
+                    {lookupError && (
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">
+                        <span>{lookupError}</span>
+                        <button type="button" onClick={() => fetchEligibleBills()} className="font-bold underline cursor-pointer">
+                          Retry
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#3C9F89]/30 bg-[#EBF7F4]/40 px-3 py-2 text-xs">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -533,9 +572,9 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                       <button
                         type="button"
                         onClick={() => setSelectedInvoice(null)}
-                        className="text-[11px] font-bold text-[#A7144C] hover:underline cursor-pointer"
+                        className="rounded-lg border border-[#3C9F89]/30 bg-white px-2.5 py-1 text-[11px] font-bold text-[#057A70] hover:bg-[#EBF7F4] cursor-pointer"
                       >
-                        Change
+                        ← Back to Bills
                       </button>
                     </div>
                   </div>
@@ -667,14 +706,116 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                       })}
                     </tbody>
                   </table>
+                ) : lookupLoading ? (
+                  <div className="p-4 space-y-2">
+                    {[1, 2, 3, 4].map((n) => (
+                      <div key={n} className="h-11 animate-pulse rounded-xl bg-[#F1F5F9]" />
+                    ))}
+                  </div>
+                ) : lookupResults.length > 0 ? (
+                  <div className="flex flex-col">
+                    <table className="w-full min-w-[560px] text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[#EBEBEB] bg-[#F8FAFC] text-[10px] font-extrabold uppercase text-[#545454]">
+                          <th className="px-3 py-2">Bill No.</th>
+                          <th className="px-2 py-2">Date</th>
+                          <th className="px-2 py-2">Customer</th>
+                          <th className="px-2 py-2 text-right">Amount</th>
+                          <th className="px-2 py-2 text-center">Status</th>
+                          <th className="px-3 py-2 text-right">Select</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EBEBEB]">
+                        {lookupResults.map((inv) => (
+                          <tr key={inv.id} className="hover:bg-[#EBF7F4]/40 transition-colors">
+                            <td className="px-3 py-2 font-mono font-extrabold text-[#057A70] whitespace-nowrap">
+                              {inv.invoice_no}
+                            </td>
+                            <td className="px-2 py-2 text-[11px] font-semibold text-[#545454] whitespace-nowrap">
+                              {inv.invoice_date}
+                            </td>
+                            <td className="px-2 py-2">
+                              <p className="font-bold text-[#242424] truncate max-w-[140px]">{inv.customer_name}</p>
+                              <p className="text-[10px] text-[#6B7280] tabular-nums">{inv.customer_mobile || 'Walk-in'}</p>
+                            </td>
+                            <td className="px-2 py-2 text-right font-extrabold tabular-nums text-[#242424]">
+                              {formatCurrency(inv.grand_total)}
+                            </td>
+                            <td className="px-2 py-2 text-center">
+                              <span
+                                className={`inline-block rounded-md px-1.5 py-0.5 text-[9.5px] font-bold ${
+                                  inv.eligibility_status === 'PARTIALLY_RETURNED'
+                                    ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                                    : inv.eligibility_status === 'FULLY_RETURNED'
+                                      ? 'bg-red-50 text-red-700 border border-red-200'
+                                      : 'bg-[#EBF7F4] text-[#057A70]'
+                                }`}
+                              >
+                                {inv.eligibility_status === 'PARTIALLY_RETURNED'
+                                  ? `Partial (${inv.total_remaining_qty} left)`
+                                  : inv.eligibility_status === 'FULLY_RETURNED'
+                                    ? 'Returned'
+                                    : `Eligible (${inv.total_remaining_qty})`}
+                              </span>
+                            </td>
+                            <td className="px-3 py-2 text-right">
+                              <button
+                                type="button"
+                                disabled={inv.total_remaining_qty <= 0}
+                                onClick={() => selectInvoice(inv)}
+                                className="rounded-lg bg-[#3C9F89] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#057A70] disabled:opacity-40 cursor-pointer"
+                              >
+                                Select
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EBEBEB] bg-[#F8FAFC] px-3 py-2 text-[11px] font-semibold text-[#545454]">
+                      <span>
+                        {lookupTotal} bill(s) · Page {lookupPage} of {lookupTotalPages}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={lookupLimit}
+                          onChange={(e) => {
+                            setLookupLimit(Number(e.target.value));
+                            setLookupPage(1);
+                          }}
+                          className="h-6 rounded-md border border-[#EBEBEB] bg-white px-1.5 text-[10px] font-bold"
+                        >
+                          <option value={10}>10</option>
+                          <option value={20}>20</option>
+                          <option value={50}>50</option>
+                        </select>
+                        <button
+                          type="button"
+                          disabled={lookupPage <= 1}
+                          onClick={() => setLookupPage((p) => p - 1)}
+                          className="rounded-md border border-[#EBEBEB] bg-white px-2 py-0.5 text-[10px] font-bold disabled:opacity-40 cursor-pointer"
+                        >
+                          Prev
+                        </button>
+                        <button
+                          type="button"
+                          disabled={lookupPage >= lookupTotalPages}
+                          onClick={() => setLookupPage((p) => p + 1)}
+                          className="rounded-md border border-[#EBEBEB] bg-white px-2 py-0.5 text-[10px] font-bold disabled:opacity-40 cursor-pointer"
+                        >
+                          Next
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 ) : (
-                  <div className="flex h-full min-h-[220px] flex-col items-center justify-center p-6 text-center">
+                  <div className="flex h-full min-h-[200px] flex-col items-center justify-center p-6 text-center">
                     <RiSearchLine className="h-8 w-8 text-[#CBD5E1]" />
                     <p className="mt-2 text-xs font-bold text-[#545454]">
-                      Search a Bill Number or Customer Mobile above
+                      No eligible sales bills found
                     </p>
                     <p className="mt-0.5 text-[11px] font-medium text-[#9CA3AF]">
-                      Original items, pricing, and remaining eligible return quantities will load here.
+                      Try changing the search text, date, or eligibility filter.
                     </p>
                   </div>
                 )}
