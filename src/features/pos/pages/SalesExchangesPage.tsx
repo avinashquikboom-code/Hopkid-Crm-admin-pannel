@@ -606,7 +606,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                       setLookupResults([]);
                     }
                   }}
-                  placeholder="Type at least 2 characters (name, mobile e.g. 7058, or CUST-1)..."
+                  placeholder="Search customer by name, mobile number or customer code..."
                   className="h-9 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] pl-9 pr-8 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
                 />
                 {selectedCustomer && (
@@ -753,18 +753,6 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                 {!selectedInvoice ? (
                   <>
                     <form onSubmit={handleLookup} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-                      <div className="relative sm:col-span-5">
-                        <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-                        <input
-                          value={lookupQuery}
-                          onChange={(e) => {
-                            setLookupQuery(e.target.value);
-                            setLookupPage(1);
-                          }}
-                          placeholder="Bill No, Customer Name, Mobile..."
-                          className="h-9 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] pl-9 pr-3 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
-                        />
-                      </div>
                       <input
                         type="date"
                         value={lookupDate}
@@ -772,7 +760,8 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                           setLookupDate(e.target.value);
                           setLookupPage(1);
                         }}
-                        className="h-9 sm:col-span-3 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-2 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+                        aria-label="Filter by Date"
+                        className="h-9 sm:col-span-4 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
                       />
                       <select
                         value={lookupEligibility}
@@ -780,16 +769,17 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                           setLookupEligibility(e.target.value);
                           setLookupPage(1);
                         }}
-                        className="h-9 sm:col-span-2 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-2 text-[11px] font-semibold outline-none focus:border-[#3C9F89]"
+                        aria-label="Invoice Status"
+                        className="h-9 sm:col-span-5 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
                       >
-                        <option value="ELIGIBLE">Eligible</option>
-                        <option value="PARTIALLY_RETURNED">Partial Ret.</option>
+                        <option value="ELIGIBLE">Eligible Bills</option>
+                        <option value="PARTIALLY_RETURNED">Partially Returned</option>
                         <option value="ALL">All Bills</option>
                       </select>
                       <button
                         type="submit"
-                        disabled={lookupLoading}
-                        className="flex h-9 sm:col-span-2 items-center justify-center gap-1 rounded-xl bg-[#3C9F89] px-2 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-60 cursor-pointer"
+                        disabled={lookupLoading || !selectedCustomer}
+                        className="flex h-9 sm:col-span-3 items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-3 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-50 cursor-pointer"
                       >
                         <RiRefreshLine className={`h-3.5 w-3.5 ${lookupLoading ? 'animate-spin' : ''}`} />
                         Refresh
