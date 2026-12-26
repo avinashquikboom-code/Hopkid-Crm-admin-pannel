@@ -144,6 +144,16 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
     void loadMasters();
   }, [open, resetForm, loadMasters]);
 
+  // Escape key closes modal unless processing
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, submitting, onClose]);
+
   // Debounced product search (barcode / name / SKU)
   useEffect(() => {
     if (!open) return;

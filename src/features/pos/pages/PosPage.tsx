@@ -103,6 +103,7 @@ export const PosPage: React.FC = () => {
   const [orderType, setOrderType] = useState<'WALK_IN' | 'ONLINE'>('WALK_IN');
   const [workspace, setWorkspace] = useState<'billing' | 'saleReturn' | 'saleExchange'>('billing');
   const [directReturnOpen, setDirectReturnOpen] = useState(false);
+  const [saleExchangeOpen, setSaleExchangeOpen] = useState(false);
   const [salesmen, setSalesmen] = useState<any[]>([]);
   const [salesmenLoading, setSalesmenLoading] = useState(false);
   const [salesmenError, setSalesmenError] = useState<string | null>(null);
@@ -1843,7 +1844,7 @@ export const PosPage: React.FC = () => {
                       if (restricted) return;
                       if (btn.key === 'STOCK_REQUEST') navigate('/stock-transfer/requests');
                       else if (btn.key === 'SALE_RETURN') setDirectReturnOpen(true);
-                      else if (btn.key === 'SALES_EXCHANGE') setWorkspace((prev) => (prev === 'saleExchange' ? 'billing' : 'saleExchange'));
+                      else if (btn.key === 'SALES_EXCHANGE') setSaleExchangeOpen(true);
                       else if (btn.key === 'RECEIVE_AMOUNT') navigate('/sales/invoices');
                       else openActionModal(btn.key);
                     }}
@@ -2389,6 +2390,25 @@ export const PosPage: React.FC = () => {
         open={directReturnOpen}
         onClose={() => setDirectReturnOpen(false)}
       />
+
+      {saleExchangeOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sale Exchange"
+          onClick={() => setSaleExchangeOpen(false)}
+        >
+          <div
+            className="flex flex-col w-full h-full sm:w-[95vw] sm:max-w-[1380px] sm:h-[92vh] bg-[#F8FAFC] sm:rounded-2xl shadow-2xl overflow-hidden border border-[#E5E7EB]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex-1 min-h-0 overflow-hidden p-3 sm:p-4">
+              <SalesExchangesPage embedded onBackToBilling={() => setSaleExchangeOpen(false)} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
