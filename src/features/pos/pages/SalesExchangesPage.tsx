@@ -748,54 +748,19 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                 </div>
               </div>
 
-              {/* Invoice & Customer Search + Filters */}
-              <div className="border-b border-[#EBEBEB] p-3 space-y-2">
-                {!selectedInvoice ? (
-                  <>
-                    <form onSubmit={handleLookup} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-                      <input
-                        type="date"
-                        value={lookupDate}
-                        onChange={(e) => {
-                          setLookupDate(e.target.value);
-                          setLookupPage(1);
-                        }}
-                        aria-label="Filter by Date"
-                        className="h-9 sm:col-span-4 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
-                      />
-                      <select
-                        value={lookupEligibility}
-                        onChange={(e) => {
-                          setLookupEligibility(e.target.value);
-                          setLookupPage(1);
-                        }}
-                        aria-label="Invoice Status"
-                        className="h-9 sm:col-span-5 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
-                      >
-                        <option value="ELIGIBLE">Eligible Bills</option>
-                        <option value="PARTIALLY_RETURNED">Partially Returned</option>
-                        <option value="ALL">All Bills</option>
-                      </select>
-                      <button
-                        type="submit"
-                        disabled={lookupLoading || !selectedCustomer}
-                        className="flex h-9 sm:col-span-3 items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-3 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-50 cursor-pointer"
-                      >
-                        <RiRefreshLine className={`h-3.5 w-3.5 ${lookupLoading ? 'animate-spin' : ''}`} />
-                        Refresh
-                      </button>
-                    </form>
-
-                    {lookupError && (
+              {/* Selected Invoice Banner / Error */}
+              {(!selectedInvoice ? Boolean(lookupError) : true) && (
+                <div className="border-b border-[#EBEBEB] p-3 space-y-2">
+                  {!selectedInvoice ? (
+                    lookupError && (
                       <div className="flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">
                         <span>{lookupError}</span>
                         <button type="button" onClick={() => fetchEligibleBills()} className="font-bold underline cursor-pointer">
                           Retry
                         </button>
                       </div>
-                    )}
-                  </>
-                ) : (
+                    )
+                  ) : (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#3C9F89]/30 bg-[#EBF7F4]/40 px-3 py-2 text-xs">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -826,6 +791,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   </div>
                 )}
               </div>
+              )}
 
               {/* Left Panel Table */}
               <div className="flex-1 overflow-x-auto">
