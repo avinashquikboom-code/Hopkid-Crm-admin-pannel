@@ -321,6 +321,10 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
               </p>
               <p className="text-white/80">
                 Opened: {formatDateTime(registerInfo?.opened_at)}
+                {registerInfo?.opened_at && (() => {
+                  const mins = Math.max(0, Math.floor((Date.now() - new Date(registerInfo.opened_at).getTime()) / 60000));
+                  return ` · ${Math.floor(mins / 60)}h ${mins % 60}m`;
+                })()}
               </p>
             </div>
           </div>
