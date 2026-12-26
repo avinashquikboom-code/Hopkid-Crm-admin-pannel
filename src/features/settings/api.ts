@@ -64,6 +64,102 @@ export const gstIntegrationApi = {
     ),
 };
 
+export type IntegrationConnectionStatus = GstIntegrationConfig['connectionStatus'];
+
+export interface WhatsAppIntegrationConfig {
+  provider: string;
+  category: string;
+  apiBaseUrl: string;
+  phoneNumberId: string;
+  businessAccountId: string;
+  defaultTemplateName: string;
+  defaultLanguageCode: string;
+  timeoutMs: number;
+  enabled: boolean;
+  hasAccessToken: boolean;
+  accessTokenMasked: string | null;
+  hasWebhookVerifyToken: boolean;
+  webhookVerifyTokenMasked: string | null;
+  source: 'settings' | 'env' | 'none';
+  connectionStatus: IntegrationConnectionStatus;
+  lastSuccessAt: string | null;
+  lastTestAt: string | null;
+  lastErrorAt: string | null;
+  lastError: string | null;
+  successCount: number;
+  failureCount: number;
+}
+
+export const whatsappIntegrationApi = {
+  get: () => apiRequest<{ success: boolean; config: WhatsAppIntegrationConfig }>('/settings/integrations/whatsapp'),
+  save: (input: {
+    providerName?: string;
+    apiBaseUrl?: string;
+    phoneNumberId?: string;
+    businessAccountId?: string;
+    accessToken?: string;
+    defaultTemplateName?: string;
+    defaultLanguageCode?: string;
+    webhookVerifyToken?: string;
+    timeoutMs?: number;
+    enabled?: boolean;
+  }) =>
+    apiRequest<{ success: boolean; config: WhatsAppIntegrationConfig }>('/settings/integrations/whatsapp', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  test: () =>
+    apiRequest<{ success: boolean; message: string; config: WhatsAppIntegrationConfig }>(
+      '/settings/integrations/whatsapp/test',
+      { method: 'POST', body: JSON.stringify({}) }
+    ),
+};
+
+export interface Msg91IntegrationConfig {
+  provider: string;
+  category: string;
+  apiBaseUrl: string;
+  senderId: string;
+  otpTemplateId: string;
+  invoiceTemplateId: string;
+  route: string;
+  timeoutMs: number;
+  enabled: boolean;
+  hasAuthKey: boolean;
+  authKeyMasked: string | null;
+  source: 'settings' | 'env' | 'none';
+  connectionStatus: IntegrationConnectionStatus;
+  lastSuccessAt: string | null;
+  lastTestAt: string | null;
+  lastErrorAt: string | null;
+  lastError: string | null;
+  successCount: number;
+  failureCount: number;
+}
+
+export const msg91IntegrationApi = {
+  get: () => apiRequest<{ success: boolean; config: Msg91IntegrationConfig }>('/settings/integrations/msg91'),
+  save: (input: {
+    apiBaseUrl?: string;
+    senderId?: string;
+    authKey?: string;
+    otpTemplateId?: string;
+    invoiceTemplateId?: string;
+    route?: string;
+    timeoutMs?: number;
+    enabled?: boolean;
+  }) =>
+    apiRequest<{ success: boolean; config: Msg91IntegrationConfig }>('/settings/integrations/msg91', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  test: () =>
+    apiRequest<{ success: boolean; message: string; balance?: string; config: Msg91IntegrationConfig }>(
+      '/settings/integrations/msg91/test',
+      { method: 'POST', body: JSON.stringify({}) }
+    ),
+};
+
 export const webhooksApi = {
   list: async () => (await http.get('/webhooks', listOf(webhookSchema))).items,
   listLogs: async () => (await http.get('/webhook-logs', listOf(webhookLogSchema))).items,
