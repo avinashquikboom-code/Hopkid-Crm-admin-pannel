@@ -22,6 +22,13 @@ export const posApi = {
   deleteHold: (id: number) => http.delete(`/pos/holds/${id}`),
 
   listCreditNotes: async () => (await http.get('/pos/credit-notes', listOf(z.any()))).items,
+  searchPosCustomers: (search: string, limit = 20) => {
+    const qs = new URLSearchParams({ search: search.trim(), limit: String(limit) });
+    return apiRequest<{
+      success: boolean;
+      items: Array<{ id: number | null; code?: string; name: string; mobile: string; email?: string; source?: string }>;
+    }>(`/pos/customers/search?${qs.toString()}`);
+  },
   listExchanges: async () => (await http.get('/pos/exchanges', listOf(exchangeSchema))).items,
   listEligibleExchangeBills: (params: Record<string, string | number | undefined>) => {
     const qs = new URLSearchParams();

@@ -30,6 +30,7 @@ import { formatCurrency, formatNumber } from '@/shared/lib/format';
 import { dashboardApi } from '@/features/dashboard/api';
 import { isCashierRole } from '@/features/auth/roleUtils';
 import { CashierDashboard } from '@/features/dashboard/components/CashierDashboard';
+import { RecentSalesInvoicesSection } from '@/features/dashboard/components/RecentSalesInvoicesSection';
 
 interface KpiCard {
   key: string;
@@ -605,103 +606,12 @@ const AdminDashboard: React.FC = () => {
       </div>
 
       {/* Recent Sales Invoices */}
-      <div className="rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-extrabold text-[#242424]">Recent Sales Invoices</h2>
-            <p className="text-xs font-semibold text-[#545454]">
-              Click any invoice row to inspect bill details · {invoiceTotal} total
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('/sales/invoices')}
-            className="text-xs font-bold text-[#057A70] hover:underline"
-          >
-            View All Invoices →
-          </button>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] text-left text-xs">
-            <thead>
-              <tr className="border-b border-[#EBEBEB] text-[11px] font-extrabold uppercase text-[#545454]">
-                <th className="py-2.5 pr-3">Invoice No</th>
-                <th className="py-2.5 px-3">Date</th>
-                <th className="py-2.5 px-3">Customer</th>
-                <th className="py-2.5 px-3">Salesman</th>
-                <th className="py-2.5 px-3">Payment</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 pl-3 text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EBEBEB]">
-              {recentInvoices.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-8 text-center font-semibold text-[#545454]">
-                    No invoices generated yet. Create your first bill in POS Billing.
-                  </td>
-                </tr>
-              ) : (
-                recentInvoices.map((inv) => (
-                  <tr
-                    key={inv.id}
-                    onClick={() => setSelectedInvoice(inv)}
-                    className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
-                  >
-                    <td className="py-3 pr-3 font-extrabold text-[#057A70]">{inv.invoice_no}</td>
-                    <td className="py-3 px-3 font-semibold text-[#545454]">{inv.invoice_date}</td>
-                    <td className="py-3 px-3 font-bold text-[#242424]">{inv.customer_name}</td>
-                    <td className="py-3 px-3 font-semibold text-[#545454]">
-                      {inv.salesman_name || '—'}
-                    </td>
-                    <td className="py-3 px-3">
-                      <span className="rounded-lg bg-[#EBF7F4] px-2 py-0.5 text-[11px] font-bold text-[#057A70]">
-                        {inv.payment_mode}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3">
-                      <span className="rounded-lg bg-[#F1F3CD] px-2 py-0.5 text-[11px] font-bold text-[#242424]">
-                        {inv.payment_status}
-                      </span>
-                    </td>
-                    <td className="py-3 pl-3 text-right font-extrabold text-[#242424] tabular-nums">
-                      {formatCurrency(inv.total_amount)}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {invoiceTotalPages > 1 && (
-          <div className="mt-4 flex items-center justify-between border-t border-[#EBEBEB] pt-3 text-xs font-semibold text-[#545454]">
-            <span>
-              Page {invoicePage} of {invoiceTotalPages}
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={invoicePage <= 1}
-                onClick={() => setInvoicePage((p) => Math.max(1, p - 1))}
-                className="rounded-lg border border-[#EBEBEB] px-3 py-1 font-bold text-[#242424] hover:bg-[#EBF7F4] disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                disabled={invoicePage >= invoiceTotalPages}
-                onClick={() => setInvoicePage((p) => Math.min(invoiceTotalPages, p + 1))}
-                className="flex items-center gap-1 rounded-lg border border-[#EBEBEB] px-3 py-1 font-bold text-[#242424] hover:bg-[#EBF7F4] disabled:opacity-40"
-              >
-                Next
-                <RiArrowRightSLine className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+      <RecentSalesInvoicesSection
+        branchId={activeBranchId}
+        financialYear={financialYear}
+        onSelectInvoice={(inv) => setSelectedInvoice(inv)}
+        onViewAll={() => navigate('/sales/invoices')}
+      />
 
       {/* Invoice Quick Detail Modal */}
       {selectedInvoice && (
