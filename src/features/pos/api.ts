@@ -73,6 +73,13 @@ export const posApi = {
     return apiRequest<{ success: boolean; items: any[]; total: number; pagination: any }>(`/pos/returns?${qs.toString()}`);
   },
   getWalkinReturn: (id: number) => apiRequest<{ success: boolean; item: any }>(`/pos/returns/${id}`),
+  getReturnReasons: () =>
+    apiRequest<{ success: boolean; items: string[] }>('/pos/returns/reasons'),
+  createDirectReturn: (payload: Record<string, unknown>) =>
+    apiRequest<{ success: boolean; duplicate?: boolean; item: any }>('/pos/returns/direct', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   createWalkinReturn: (payload: Record<string, unknown>) =>
     apiRequest<{ success: boolean; duplicate?: boolean; item: any }>('/pos/returns', {
       method: 'POST',

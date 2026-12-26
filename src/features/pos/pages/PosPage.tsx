@@ -53,6 +53,7 @@ import { ThermalReceiptModal } from '@/features/pos/components/ThermalReceipt';
 import { PosOrderListModal } from '@/features/pos/components/PosOrderListModal';
 import { PosOnlineOrdersModal } from '@/features/pos/components/PosOnlineOrdersModal';
 import { SaleReturnPage } from '@/features/pos/pages/SaleReturnPage';
+import { DirectProductReturnModal } from '@/features/pos/components/DirectProductReturnModal';
 import { SalesExchangesPage } from '@/features/pos/pages/SalesExchangesPage';
 import { CloseRegisterModal } from '@/features/pos/components/CloseRegisterModal';
 import { CustomerAutocomplete } from '@/features/pos/components/CustomerAutocomplete';
@@ -101,6 +102,7 @@ export const PosPage: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [orderType, setOrderType] = useState<'WALK_IN' | 'ONLINE'>('WALK_IN');
   const [workspace, setWorkspace] = useState<'billing' | 'saleReturn' | 'saleExchange'>('billing');
+  const [directReturnOpen, setDirectReturnOpen] = useState(false);
   const [salesmen, setSalesmen] = useState<any[]>([]);
   const [salesmenLoading, setSalesmenLoading] = useState(false);
   const [salesmenError, setSalesmenError] = useState<string | null>(null);
@@ -1840,7 +1842,7 @@ export const PosPage: React.FC = () => {
                     onClick={() => {
                       if (restricted) return;
                       if (btn.key === 'STOCK_REQUEST') navigate('/stock-transfer/requests');
-                      else if (btn.key === 'SALE_RETURN') setWorkspace((prev) => (prev === 'saleReturn' ? 'billing' : 'saleReturn'));
+                      else if (btn.key === 'SALE_RETURN') setDirectReturnOpen(true);
                       else if (btn.key === 'SALES_EXCHANGE') setWorkspace((prev) => (prev === 'saleExchange' ? 'billing' : 'saleExchange'));
                       else if (btn.key === 'RECEIVE_AMOUNT') navigate('/sales/invoices');
                       else openActionModal(btn.key);
@@ -2383,6 +2385,10 @@ export const PosPage: React.FC = () => {
           </div>
         </div>
       )}
+      <DirectProductReturnModal
+        open={directReturnOpen}
+        onClose={() => setDirectReturnOpen(false)}
+      />
     </div>
   );
 };
