@@ -61,6 +61,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
   const { showToast } = useToast();
 
   const [tab, setTab] = useState<'NEW' | 'HISTORY'>('NEW');
+  const [mobilePanel, setMobilePanel] = useState<'OLD' | 'NEW'>('OLD');
 
   // Left Panel: Eligible Bills List & Original Invoice Lookup state
   const [lookupQuery, setLookupQuery] = useState('');
@@ -157,10 +158,16 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
 
   const selectInvoice = (inv: any) => {
     setSelectedInvoice(inv);
+    const items = inv.items || [];
+    const eligibleIndices = items
+      .map((it: any, idx: number) => (it.returnable_qty > 0 ? idx : -1))
+      .filter((idx: number) => idx >= 0);
+    // Auto-select when the invoice has a single eligible item so qty=1 immediately reflects in Total (A).
+    const autoSelectAll = eligibleIndices.length === 1;
     const map: Record<number, ReturnSelection> = {};
-    (inv.items || []).forEach((it: any, idx: number) => {
+    items.forEach((it: any, idx: number) => {
       map[idx] = {
-        selected: false,
+        selected: autoSelectAll && it.returnable_qty > 0,
         qty: it.returnable_qty > 0 ? 1 : 0,
         reason: 'Size Issue',
         condition: 'SELLABLE',
@@ -169,6 +176,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
     setSelections(map);
     setExchangeItems([]);
     setNotes('');
+    setMobilePanel('OLD');
   };
 
   useEffect(() => {
@@ -178,19 +186,20 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
       setVariantLoading(false);
       return;
     }
+    const branchId = activeBranchId || selectedInvoice?.branch_id || null;
     setVariantLoading(true);
     const timer = setTimeout(() => {
       inventoryApi
-        .listVariants(q)
+        .listVariants(q, { branchId, activeOnly: true })
         .then((res) => setVariantResults(res.items || []))
         .catch(() => setVariantResults([]))
         .finally(() => setVariantLoading(false));
     }, 220);
     return () => clearTimeout(timer);
-  }, [variantQuery]);
+  }, [variantQuery, activeBranchId, selectedInvoice?.branch_id]);
 
   const addExchangeVariant = (v: any) => {
-    const stockQty = Number(v.stock_qty ?? 0);
+    const stockQty = Number(v.branch_stock ?? v.available_stock ?? v.stock_qty ?? 0);
     const existing = exchangeItems.find((e) => e.variant_id === v.id);
     if (existing) {
       if (existing.qty >= stockQty) {
@@ -467,10 +476,34 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
 
       {tab === 'NEW' ? (
         <div className="space-y-4">
+          {/* Mobile / Tablet panel toggle (< 1280px) */}
+          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#EBEBEB] bg-white p-1.5 shadow-sm xl:hidden">
+            <button
+              type="button"
+              onClick={() => setMobilePanel('OLD')}
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition cursor-pointer ${
+                mobilePanel === 'OLD' ? 'bg-[#3C9F89] text-white shadow-sm' : 'text-[#545454] hover:bg-[#F8FAFC]'
+              }`}
+            >
+              <RiExchangeLine className="h-3.5 w-3.5" />
+              Old ({summary.selectedLines.length}) · {formatCurrency(summary.returnCredit)}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobilePanel('NEW')}
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition cursor-pointer ${
+                mobilePanel === 'NEW' ? 'bg-[#057A70] text-white shadow-sm' : 'text-[#545454] hover:bg-[#F8FAFC]'
+              }`}
+            >
+              <RiShoppingBag3Line className="h-3.5 w-3.5" />
+              New ({exchangeItems.length}) · {formatCurrency(summary.newTotal)}
+            </button>
+          </div>
+
           {/* Two-Part Side-by-Side Workspace */}
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 items-stretch">
             {/* LEFT PANEL: Old Product (From Invoice) */}
-            <section className="flex flex-col overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
+            <section className={`${mobilePanel === 'NEW' ? 'hidden xl:flex' : 'flex'} flex-col overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm`}>
               {/* Panel Header */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEBEB] bg-[#EBF7F4]/70 px-4 py-3">
                 <div className="flex items-center gap-2.5">
@@ -584,128 +617,211 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               {/* Left Panel Table */}
               <div className="flex-1 overflow-x-auto">
                 {selectedInvoice ? (
-                  <table className="w-full min-w-[680px] text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-[#EBEBEB] bg-[#F8FAFC] text-[10px] font-extrabold uppercase text-[#545454]">
-                        <th className="px-2.5 py-2 w-10 text-center">Sel</th>
-                        <th className="px-2.5 py-2">Product</th>
-                        <th className="px-2.5 py-2">Size / Variant</th>
-                        <th className="px-2 py-2 text-center">Sold / Left</th>
-                        <th className="px-2 py-2 text-center">Exch Qty</th>
-                        <th className="px-2 py-2 text-right">Orig. Rate</th>
-                        <th className="px-2.5 py-2 text-right">Return Amt</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#EBEBEB]">
-                      {(selectedInvoice.items || []).map((it: any, idx: number) => {
-                        const sel = selections[idx] || {
-                          selected: false,
-                          qty: 0,
-                          reason: 'Size Issue',
-                          condition: 'SELLABLE' as const,
-                        };
-                        const disabled = it.returnable_qty <= 0;
-                        const rowTotal = sel.selected ? Number(it.per_unit_net || 0) * Math.min(sel.qty, it.returnable_qty) : 0;
-                        return (
-                          <tr key={idx} className={sel.selected ? 'bg-[#EBF7F4]/40' : disabled ? 'opacity-50' : ''}>
-                            <td className="px-2.5 py-2 text-center align-top">
-                              <input
-                                type="checkbox"
-                                disabled={disabled}
-                                checked={sel.selected}
-                                onChange={(e) =>
-                                  setSelections((prev) => ({
-                                    ...prev,
-                                    [idx]: {
-                                      ...sel,
-                                      selected: e.target.checked,
-                                      qty: e.target.checked ? Math.max(1, sel.qty) : sel.qty,
-                                    },
-                                  }))
-                                }
-                                className="mt-1 h-4 w-4 accent-[#3C9F89] cursor-pointer"
-                              />
-                            </td>
-                            <td className="px-2.5 py-2 align-top">
-                              <p className="font-bold text-[#242424]">{it.product_name}</p>
-                              <p className="font-mono text-[10px] text-[#057A70]">{it.item_code}</p>
-                              {sel.selected && (
-                                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                                  <select
-                                    value={sel.reason}
-                                    onChange={(e) =>
+                  <>
+                    {summary.selectedLines.length === 0 && (
+                      <div className="mx-3 mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-800">
+                        Select at least one old product below (click a row, check the box, or adjust Exch Qty) to calculate Return Total (A).
+                      </div>
+                    )}
+                    <table className="w-full min-w-[680px] text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-[#EBEBEB] bg-[#F8FAFC] text-[10px] font-extrabold uppercase text-[#545454]">
+                          <th className="px-2.5 py-2 w-10 text-center">
+                            <input
+                              type="checkbox"
+                              title="Select all eligible items"
+                              checked={
+                                (selectedInvoice.items || []).some((it: any) => it.returnable_qty > 0) &&
+                                (selectedInvoice.items || []).every(
+                                  (it: any, i: number) => it.returnable_qty <= 0 || selections[i]?.selected,
+                                )
+                              }
+                              onChange={(e) => {
+                                const check = e.target.checked;
+                                setSelections((prev) => {
+                                  const next = { ...prev };
+                                  (selectedInvoice.items || []).forEach((it: any, i: number) => {
+                                    if (it.returnable_qty <= 0) return;
+                                    const cur = prev[i] || {
+                                      selected: false,
+                                      qty: 1,
+                                      reason: 'Size Issue',
+                                      condition: 'SELLABLE' as const,
+                                    };
+                                    next[i] = { ...cur, selected: check, qty: check ? Math.max(1, cur.qty) : cur.qty };
+                                  });
+                                  return next;
+                                });
+                              }}
+                              className="h-4 w-4 accent-[#3C9F89] cursor-pointer"
+                            />
+                          </th>
+                          <th className="px-2.5 py-2">Product</th>
+                          <th className="px-2.5 py-2">Size / Variant</th>
+                          <th className="px-2 py-2 text-center">Sold / Left</th>
+                          <th className="px-2 py-2 text-center">Exch Qty</th>
+                          <th className="px-2 py-2 text-right">Orig. Rate</th>
+                          <th className="px-2.5 py-2 text-right">Return Amt</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EBEBEB]">
+                        {(selectedInvoice.items || []).map((it: any, idx: number) => {
+                          const sel = selections[idx] || {
+                            selected: false,
+                            qty: it.returnable_qty > 0 ? 1 : 0,
+                            reason: 'Size Issue',
+                            condition: 'SELLABLE' as const,
+                          };
+                          const disabled = it.returnable_qty <= 0;
+                          const effectiveQty = Math.min(Math.max(1, sel.qty || 1), Math.max(0, it.returnable_qty));
+                          const rowTotal = sel.selected ? Number(it.per_unit_net || 0) * effectiveQty : 0;
+                          const toggleRow = () => {
+                            if (disabled) return;
+                            setSelections((prev) => ({
+                              ...prev,
+                              [idx]: {
+                                ...sel,
+                                selected: !sel.selected,
+                                qty: !sel.selected ? Math.max(1, sel.qty || 1) : sel.qty,
+                              },
+                            }));
+                          };
+                          return (
+                            <tr
+                              key={idx}
+                              onClick={toggleRow}
+                              className={`transition-colors ${
+                                sel.selected
+                                  ? 'bg-[#EBF7F4]/55 border-l-4 border-l-[#3C9F89]'
+                                  : disabled
+                                    ? 'opacity-50'
+                                    : 'hover:bg-[#F8FAFC] cursor-pointer'
+                              }`}
+                            >
+                              <td className="px-2.5 py-2 text-center align-top" onClick={(e) => e.stopPropagation()}>
+                                <input
+                                  type="checkbox"
+                                  disabled={disabled}
+                                  checked={sel.selected}
+                                  onChange={toggleRow}
+                                  className="mt-1 h-4 w-4 accent-[#3C9F89] cursor-pointer"
+                                />
+                              </td>
+                              <td className="px-2.5 py-2 align-top">
+                                <p className="font-bold text-[#242424]">{it.product_name}</p>
+                                <p className="font-mono text-[10px] text-[#057A70]">{it.item_code}</p>
+                                {sel.selected && (
+                                  <div className="mt-1.5 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
+                                    <select
+                                      value={sel.reason}
+                                      onChange={(e) =>
+                                        setSelections((prev) => ({
+                                          ...prev,
+                                          [idx]: { ...sel, reason: e.target.value },
+                                        }))
+                                      }
+                                      className="h-6 rounded-md border border-[#EBEBEB] bg-white px-1.5 text-[10px] font-semibold"
+                                    >
+                                      {RETURN_REASONS.map((r) => (
+                                        <option key={r} value={r}>{r}</option>
+                                      ))}
+                                    </select>
+                                    <select
+                                      value={sel.condition}
+                                      onChange={(e) =>
+                                        setSelections((prev) => ({
+                                          ...prev,
+                                          [idx]: { ...sel, condition: e.target.value as 'SELLABLE' | 'DAMAGED' },
+                                        }))
+                                      }
+                                      className={`h-6 rounded-md border px-1.5 text-[10px] font-bold ${
+                                        sel.condition === 'DAMAGED'
+                                          ? 'border-red-200 bg-red-50 text-red-700'
+                                          : 'border-[#3C9F89]/30 bg-[#EBF7F4] text-[#057A70]'
+                                      }`}
+                                    >
+                                      <option value="SELLABLE">Restockable</option>
+                                      <option value="DAMAGED">Damaged</option>
+                                    </select>
+                                  </div>
+                                )}
+                              </td>
+                              <td className="px-2.5 py-2 align-top font-semibold text-[#545454]">
+                                {it.size_name} / {it.color_name}
+                              </td>
+                              <td className="px-2 py-2 align-top text-center font-bold">
+                                <span>{it.purchased_qty}</span>
+                                <span className="text-[#9CA3AF]"> / </span>
+                                <span className={disabled ? 'text-[#A7144C]' : 'text-[#057A70]'}>{it.returnable_qty}</span>
+                                {it.returned_qty > 0 && (
+                                  <p className="text-[9px] font-semibold text-[#A7144C]">{it.returned_qty} prev ret.</p>
+                                )}
+                              </td>
+                              <td className="px-2 py-2 align-top text-center" onClick={(e) => e.stopPropagation()}>
+                                <div className="inline-flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={disabled}
+                                    onClick={() =>
                                       setSelections((prev) => ({
                                         ...prev,
-                                        [idx]: { ...sel, reason: e.target.value },
+                                        [idx]: {
+                                          ...sel,
+                                          selected: true,
+                                          qty: Math.max(1, (sel.qty || 1) - 1),
+                                        },
                                       }))
                                     }
-                                    className="h-6 rounded-md border border-[#EBEBEB] bg-white px-1.5 text-[10px] font-semibold"
+                                    className="flex h-6 w-6 items-center justify-center rounded-md border border-[#EBEBEB] bg-white hover:bg-[#EBF7F4] disabled:opacity-40 cursor-pointer"
                                   >
-                                    {RETURN_REASONS.map((r) => (
-                                      <option key={r} value={r}>{r}</option>
-                                    ))}
-                                  </select>
-                                  <select
-                                    value={sel.condition}
-                                    onChange={(e) =>
+                                    <RiSubtractLine className="h-3 w-3" />
+                                  </button>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={it.returnable_qty}
+                                    disabled={disabled}
+                                    value={sel.qty}
+                                    onChange={(e) => {
+                                      const nextQty = Math.max(1, Math.min(it.returnable_qty, Number(e.target.value) || 1));
                                       setSelections((prev) => ({
                                         ...prev,
-                                        [idx]: { ...sel, condition: e.target.value as 'SELLABLE' | 'DAMAGED' },
+                                        [idx]: { ...sel, selected: true, qty: nextQty },
+                                      }));
+                                    }}
+                                    className="h-6 w-11 rounded-md border border-[#EBEBEB] bg-white px-1 text-center text-xs font-extrabold disabled:bg-[#F3F4F6]"
+                                  />
+                                  <button
+                                    type="button"
+                                    disabled={disabled}
+                                    onClick={() =>
+                                      setSelections((prev) => ({
+                                        ...prev,
+                                        [idx]: {
+                                          ...sel,
+                                          selected: true,
+                                          qty: Math.min(it.returnable_qty, (sel.qty || 0) + 1),
+                                        },
                                       }))
                                     }
-                                    className={`h-6 rounded-md border px-1.5 text-[10px] font-bold ${
-                                      sel.condition === 'DAMAGED'
-                                        ? 'border-red-200 bg-red-50 text-red-700'
-                                        : 'border-[#3C9F89]/30 bg-[#EBF7F4] text-[#057A70]'
-                                    }`}
+                                    className="flex h-6 w-6 items-center justify-center rounded-md border border-[#EBEBEB] bg-white hover:bg-[#EBF7F4] disabled:opacity-40 cursor-pointer"
                                   >
-                                    <option value="SELLABLE">Restockable</option>
-                                    <option value="DAMAGED">Damaged</option>
-                                  </select>
+                                    <RiAddLine className="h-3 w-3" />
+                                  </button>
                                 </div>
-                              )}
-                            </td>
-                            <td className="px-2.5 py-2 align-top font-semibold text-[#545454]">
-                              {it.size_name} / {it.color_name}
-                            </td>
-                            <td className="px-2 py-2 align-top text-center font-bold">
-                              <span>{it.purchased_qty}</span>
-                              <span className="text-[#9CA3AF]"> / </span>
-                              <span className={disabled ? 'text-[#A7144C]' : 'text-[#057A70]'}>{it.returnable_qty}</span>
-                              {it.returned_qty > 0 && (
-                                <p className="text-[9px] font-semibold text-[#A7144C]">{it.returned_qty} prev ret.</p>
-                              )}
-                            </td>
-                            <td className="px-2 py-2 align-top text-center">
-                              <input
-                                type="number"
-                                min={1}
-                                max={it.returnable_qty}
-                                disabled={disabled || !sel.selected}
-                                value={sel.qty}
-                                onChange={(e) =>
-                                  setSelections((prev) => ({
-                                    ...prev,
-                                    [idx]: {
-                                      ...sel,
-                                      qty: Math.max(1, Math.min(it.returnable_qty, Number(e.target.value) || 1)),
-                                    },
-                                  }))
-                                }
-                                className="h-7 w-14 rounded-lg border border-[#EBEBEB] bg-white px-2 text-center text-xs font-bold disabled:bg-[#F3F4F6]"
-                              />
-                            </td>
-                            <td className="px-2 py-2 align-top text-right font-semibold text-[#545454]">
-                              {formatCurrency(it.per_unit_net)}
-                            </td>
-                            <td className="px-2.5 py-2 align-top text-right font-extrabold text-[#057A70]">
-                              {formatCurrency(rowTotal)}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                              </td>
+                              <td className="px-2 py-2 align-top text-right font-semibold text-[#545454]">
+                                {formatCurrency(it.per_unit_net)}
+                              </td>
+                              <td className="px-2.5 py-2 align-top text-right font-extrabold text-[#057A70]">
+                                {formatCurrency(rowTotal)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </>
                 ) : lookupLoading ? (
                   <div className="p-4 space-y-2">
                     {[1, 2, 3, 4].map((n) => (
@@ -833,7 +949,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
             </section>
 
             {/* RIGHT PANEL: New Product (Add for Exchange) */}
-            <section className="flex flex-col overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
+            <section className={`${mobilePanel === 'OLD' ? 'hidden xl:flex' : 'flex'} flex-col overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm`}>
               {/* Panel Header */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEBEB] bg-[#F8FAFC] px-4 py-3">
                 <div className="flex items-center gap-2.5">
@@ -872,7 +988,8 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   {variantResults.length > 0 && (
                     <div className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-[#EBEBEB] bg-white shadow-xl">
                       {variantResults.map((v) => {
-                        const oos = Number(v.stock_qty || 0) <= 0;
+                        const branchQty = Number(v.branch_stock ?? v.available_stock ?? v.stock_qty ?? 0);
+                        const oos = branchQty <= 0;
                         return (
                           <button
                             key={v.id}
@@ -886,7 +1003,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                               <p className="font-mono text-[10px] text-[#057A70]">
                                 {v.item_code} · {v.size_name || 'Free'} / {v.color_name || 'Default'} ·{' '}
                                 <span className={oos ? 'text-[#A7144C] font-bold' : ''}>
-                                  Stock: {v.stock_qty ?? 0}
+                                  Branch Stock: {branchQty}
                                 </span>
                               </p>
                             </div>
