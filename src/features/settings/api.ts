@@ -160,6 +160,78 @@ export const msg91IntegrationApi = {
     ),
 };
 
+export interface S3IntegrationConfig {
+  provider: string;
+  category: string;
+  region: string;
+  bucket: string;
+  endpoint: string;
+  cdnBaseUrl: string;
+  basePath: string;
+  timeoutMs: number;
+  enabled: boolean;
+  hasAccessKeyId: boolean;
+  accessKeyIdMasked: string | null;
+  hasSecretAccessKey: boolean;
+  secretAccessKeyMasked: string | null;
+  source: 'settings' | 'env' | 'none';
+  connectionStatus: 'CONNECTED' | 'NOT_CONNECTED' | 'DISABLED' | 'CONFIGURATION_ERROR';
+  lastSuccessAt: string | null;
+  lastTestAt: string | null;
+  lastErrorAt: string | null;
+  lastError: string | null;
+  lastErrorCode: string | null;
+  successCount: number;
+  failureCount: number;
+}
+
+export const s3IntegrationApi = {
+  get: () => apiRequest<{ success: boolean; config: S3IntegrationConfig }>('/settings/integrations/s3'),
+  save: (input: {
+    accessKeyId?: string;
+    secretAccessKey?: string;
+    region?: string;
+    bucket?: string;
+    endpoint?: string;
+    cdnBaseUrl?: string;
+    basePath?: string;
+    timeoutMs?: number;
+    enabled?: boolean;
+  }) =>
+    apiRequest<{ success: boolean; config: S3IntegrationConfig }>('/settings/integrations/s3', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  test: () =>
+    apiRequest<{ success: boolean; message: string; config: S3IntegrationConfig }>(
+      '/settings/integrations/s3/test',
+      { method: 'POST', body: JSON.stringify({}) }
+    ),
+  upload: (file: File, module = 'uploads', access: 'public' | 'private' = 'public') => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('module', module);
+    fd.append('access', access);
+    return apiRequest<{ success: boolean; file: Record<string, any> }>('/settings/integrations/s3/upload', {
+      method: 'POST',
+      body: fd,
+    });
+  },
+  metadata: (key: string) =>
+    apiRequest<{ success: boolean; metadata: Record<string, any> }>(
+      `/settings/integrations/s3/metadata?key=${encodeURIComponent(key)}`
+    ),
+  signedUrl: (key: string, expiresIn = 300) =>
+    apiRequest<{ success: boolean; key: string; url: string; expiresIn: number }>(
+      `/settings/integrations/s3/signed-url?key=${encodeURIComponent(key)}&expiresIn=${expiresIn}`
+    ),
+  deleteObject: (key: string) =>
+    apiRequest<{ success: boolean; deleted: boolean; key: string }>(
+      `/settings/integrations/s3/object?key=${encodeURIComponent(key)}`,
+      { method: 'DELETE' }
+    ),
+};
+
 export const webhooksApi = {
   list: async () => (await http.get('/webhooks', listOf(webhookSchema))).items,
   listLogs: async () => (await http.get('/webhook-logs', listOf(webhookLogSchema))).items,

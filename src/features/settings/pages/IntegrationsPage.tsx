@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   RiCheckLine,
   RiCloseLine,
+  RiCloudLine,
   RiErrorWarningLine,
   RiEyeLine,
   RiEyeOffLine,
@@ -15,16 +16,18 @@ import {
 import {
   gstIntegrationApi,
   msg91IntegrationApi,
+  s3IntegrationApi,
   settingsApi,
   whatsappIntegrationApi,
   type GstIntegrationConfig,
   type IntegrationConnectionStatus,
   type Msg91IntegrationConfig,
+  type S3IntegrationConfig,
   type WhatsAppIntegrationConfig,
 } from '@/features/settings/api';
 import { useToast } from '@/shared/context/ToastContext';
 
-type DrawerKind = 'gstinapi' | 'whatsapp' | 'msg91' | null;
+type DrawerKind = 'gstinapi' | 'whatsapp' | 'msg91' | 's3' | null;
 
 const formatTimestamp = (iso: string | null) => {
   if (!iso) return 'Never';
@@ -47,12 +50,20 @@ const statusMeta: Record<IntegrationConnectionStatus, { label: string; badgeClas
   PROVIDER_UNAVAILABLE: { label: 'Provider Unavailable', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
+const s3StatusMeta: Record<S3IntegrationConfig['connectionStatus'], { label: string; badgeClass: string }> = {
+  CONNECTED: { label: 'Connected', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  NOT_CONNECTED: { label: 'Not Connected', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' },
+  DISABLED: { label: 'Disabled', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' },
+  CONFIGURATION_ERROR: { label: 'Configuration Error', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
+};
+
 export const IntegrationsPage: React.FC = () => {
   const { showToast } = useToast();
 
   const [gstConfig, setGstConfig] = useState<GstIntegrationConfig | null>(null);
   const [waConfig, setWaConfig] = useState<WhatsAppIntegrationConfig | null>(null);
   const [msg91Config, setMsg91Config] = useState<Msg91IntegrationConfig | null>(null);
+  const [s3Config, setS3Config] = useState<S3IntegrationConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [toggling, setToggling] = useState<DrawerKind>(null);
 
@@ -94,16 +105,29 @@ export const IntegrationsPage: React.FC = () => {
   const [msg91TimeoutMs, setMsg91TimeoutMs] = useState('15000');
   const [msg91Enabled, setMsg91Enabled] = useState(false);
 
+  // Amazon S3 form state
+  const [s3AccessKeyId, setS3AccessKeyId] = useState('');
+  const [showS3AccessKey, setShowS3AccessKey] = useState(false);
+  const [s3SecretKey, setS3SecretKey] = useState('');
+  const [showS3SecretKey, setShowS3SecretKey] = useState(false);
+  const [s3Region, setS3Region] = useState('ap-south-1');
+  const [s3Bucket, setS3Bucket] = useState('');
+  const [s3Endpoint, setS3Endpoint] = useState('');
+  const [s3CdnBaseUrl, setS3CdnBaseUrl] = useState('');
+  const [s3BasePath, setS3BasePath] = useState('hopkid');
+  const [s3Enabled, setS3Enabled] = useState(false);
+
   // Existing generic CRM integrations settings
   const [otherConfig, setOtherConfig] = useState<Record<string, any>>({});
 
   const loadAll = async () => {
     setLoading(true);
     try {
-      const [gstRes, waRes, msg91Res, misc] = await Promise.allSettled([
+      const [gstRes, waRes, msg91Res, s3Res, misc] = await Promise.allSettled([
         gstIntegrationApi.get(),
         whatsappIntegrationApi.get(),
         msg91IntegrationApi.get(),
+        s3IntegrationApi.get(),
         settingsApi.get('integrations'),
       ]);
       if (gstRes.status === 'fulfilled' && gstRes.value?.config) {
@@ -120,6 +144,11 @@ export const IntegrationsPage: React.FC = () => {
         setMsg91Config(msg91Res.value.config);
       } else if (msg91Res.status === 'rejected') {
         showToast(msg91Res.reason?.message || 'Failed to load MSG91 integration.', 'error');
+      }
+      if (s3Res.status === 'fulfilled' && s3Res.value?.config) {
+        setS3Config(s3Res.value.config);
+      } else if (s3Res.status === 'rejected') {
+        showToast(s3Res.reason?.message || 'Failed to load Amazon S3 integration.', 'error');
       }
       if (misc.status === 'fulfilled') {
         setOtherConfig(misc.value || {});
@@ -155,7 +184,7 @@ export const IntegrationsPage: React.FC = () => {
       setShowWaWebhookToken(false);
       setWaTimeoutMs(String(waConfig?.timeoutMs ?? 15000));
       setWaEnabled(Boolean(waConfig?.enabled));
-    } else {
+    } else if (kind === 'msg91') {
       setMsg91BaseUrl(msg91Config?.apiBaseUrl || 'https://control.msg91.com/api/v5');
       setMsg91SenderId(msg91Config?.senderId || '');
       setMsg91AuthKey('');
@@ -165,6 +194,17 @@ export const IntegrationsPage: React.FC = () => {
       setMsg91Route(msg91Config?.route || '4');
       setMsg91TimeoutMs(String(msg91Config?.timeoutMs ?? 15000));
       setMsg91Enabled(Boolean(msg91Config?.enabled));
+    } else {
+      setS3AccessKeyId('');
+      setShowS3AccessKey(false);
+      setS3SecretKey('');
+      setShowS3SecretKey(false);
+      setS3Region(s3Config?.region || 'ap-south-1');
+      setS3Bucket(s3Config?.bucket || '');
+      setS3Endpoint(s3Config?.endpoint || '');
+      setS3CdnBaseUrl(s3Config?.cdnBaseUrl || '');
+      setS3BasePath(s3Config?.basePath || 'hopkid');
+      setS3Enabled(Boolean(s3Config?.enabled));
     }
     setActiveDrawer(kind);
   };
@@ -185,6 +225,10 @@ export const IntegrationsPage: React.FC = () => {
         const res = await msg91IntegrationApi.save({ enabled: !msg91Config.enabled });
         setMsg91Config(res.config);
         showToast(`MSG91 SMS ${res.config.enabled ? 'enabled' : 'disabled'}.`);
+      } else if (kind === 's3' && s3Config) {
+        const res = await s3IntegrationApi.save({ enabled: !s3Config.enabled });
+        setS3Config(res.config);
+        showToast(`Amazon S3 ${res.config.enabled ? 'enabled' : 'disabled'}.`);
       }
     } catch (err: any) {
       showToast(err?.message || 'Failed to update integration status.', 'error');
@@ -232,7 +276,7 @@ export const IntegrationsPage: React.FC = () => {
         setShowWaToken(false);
         setShowWaWebhookToken(false);
         showToast('WhatsApp Business configuration saved securely.');
-      } else {
+      } else if (activeDrawer === 'msg91') {
         const payload: Parameters<typeof msg91IntegrationApi.save>[0] = {
           apiBaseUrl: msg91BaseUrl.trim(),
           senderId: msg91SenderId.trim().toUpperCase(),
@@ -248,6 +292,24 @@ export const IntegrationsPage: React.FC = () => {
         setMsg91AuthKey('');
         setShowMsg91AuthKey(false);
         showToast('MSG91 SMS configuration saved securely.');
+      } else {
+        const payload: Parameters<typeof s3IntegrationApi.save>[0] = {
+          region: s3Region.trim(),
+          bucket: s3Bucket.trim(),
+          endpoint: s3Endpoint.trim(),
+          cdnBaseUrl: s3CdnBaseUrl.trim(),
+          basePath: s3BasePath.trim() || 'hopkid',
+          enabled: s3Enabled,
+        };
+        if (s3AccessKeyId.trim()) payload.accessKeyId = s3AccessKeyId.trim();
+        if (s3SecretKey.trim()) payload.secretAccessKey = s3SecretKey.trim();
+        const res = await s3IntegrationApi.save(payload);
+        setS3Config(res.config);
+        setS3AccessKeyId('');
+        setS3SecretKey('');
+        setShowS3AccessKey(false);
+        setShowS3SecretKey(false);
+        showToast('Amazon S3 configuration saved securely.');
       }
     } catch (err: any) {
       setDrawerError(err?.message || 'Failed to save configuration.');
@@ -272,11 +334,16 @@ export const IntegrationsPage: React.FC = () => {
         if (res.config) setWaConfig(res.config);
         setTestResult({ ok: true, message: res.message || 'WhatsApp connection successful.' });
         showToast('WhatsApp connection successful.');
-      } else {
+      } else if (activeDrawer === 'msg91') {
         const res = await msg91IntegrationApi.test();
         if (res.config) setMsg91Config(res.config);
         setTestResult({ ok: true, message: res.message || 'MSG91 connection successful.' });
         showToast('MSG91 connection successful.');
+      } else {
+        const res = await s3IntegrationApi.test();
+        if (res.config) setS3Config(res.config);
+        setTestResult({ ok: true, message: res.message || 'Amazon S3 connection successful.' });
+        showToast('Amazon S3 connection successful.');
       }
     } catch (err: any) {
       const msg = err?.message || 'Connection test failed. Please verify configuration.';
@@ -287,9 +354,12 @@ export const IntegrationsPage: React.FC = () => {
       } else if (activeDrawer === 'whatsapp') {
         if (err?.data?.config) setWaConfig(err.data.config);
         else void whatsappIntegrationApi.get().then((r) => setWaConfig(r.config)).catch(() => undefined);
-      } else {
+      } else if (activeDrawer === 'msg91') {
         if (err?.data?.config) setMsg91Config(err.data.config);
         else void msg91IntegrationApi.get().then((r) => setMsg91Config(r.config)).catch(() => undefined);
+      } else {
+        if (err?.data?.config) setS3Config(err.data.config);
+        else void s3IntegrationApi.get().then((r) => setS3Config(r.config)).catch(() => undefined);
       }
     } finally {
       setTesting(false);
@@ -309,6 +379,7 @@ export const IntegrationsPage: React.FC = () => {
   const gstStatus = gstConfig ? statusMeta[gstConfig.connectionStatus] : statusMeta.CONFIGURATION_MISSING;
   const waStatus = waConfig ? statusMeta[waConfig.connectionStatus] : statusMeta.CONFIGURATION_MISSING;
   const msg91Status = msg91Config ? statusMeta[msg91Config.connectionStatus] : statusMeta.CONFIGURATION_MISSING;
+  const s3Status = s3Config ? s3StatusMeta[s3Config.connectionStatus] : s3StatusMeta.NOT_CONNECTED;
 
   const drawerMeta = activeDrawer === 'gstinapi'
     ? { title: 'Configure GSTINAPI.in', config: gstConfig }
@@ -316,7 +387,9 @@ export const IntegrationsPage: React.FC = () => {
       ? { title: 'Configure WhatsApp Business', config: waConfig }
       : activeDrawer === 'msg91'
         ? { title: 'Configure MSG91 SMS', config: msg91Config }
-        : null;
+        : activeDrawer === 's3'
+          ? { title: 'Configure Amazon S3', config: s3Config }
+          : null;
 
   return (
     <div className="space-y-6">
@@ -339,7 +412,7 @@ export const IntegrationsPage: React.FC = () => {
       </div>
 
       {/* Dedicated Integration Cards Grid */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* GSTINAPI Card */}
         <div className="flex flex-col justify-between rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-xs space-y-4">
           <div className="space-y-4">
@@ -544,6 +617,77 @@ export const IntegrationsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => openDrawer('msg91')}
+              disabled={loading}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-extrabold text-white hover:bg-[#057A70] cursor-pointer disabled:opacity-60"
+            >
+              <RiSettings3Line className="h-4 w-4" />
+              Configure
+            </button>
+          </div>
+        </div>
+
+        {/* Amazon S3 Card */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-xs space-y-4">
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#057A70]">
+                  <RiCloudLine className="h-6 w-6" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-extrabold text-[#242424]">Amazon S3</h2>
+                  <p className="mt-0.5 text-xs font-medium text-[#6B7280]">
+                    Store product images, documents, invoices, and banners securely in AWS S3.
+                  </p>
+                </div>
+              </div>
+              <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${s3Status.badgeClass}`}>
+                {s3Status.label}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#F1F5F9] bg-[#F8FAFC] p-3 text-[11px]">
+              <div>
+                <span className="block text-[#6B7280]">Bucket</span>
+                <span className="font-mono font-bold text-[#242424]">{s3Config?.bucket || 'Not set'}</span>
+              </div>
+              <div>
+                <span className="block text-[#6B7280]">Region</span>
+                <span className="font-mono font-bold text-[#242424]">{s3Config?.region || 'ap-south-1'}</span>
+              </div>
+              <div>
+                <span className="block text-[#6B7280]">Last Verified</span>
+                <span className="font-bold text-[#242424]">{formatTimestamp(s3Config?.lastSuccessAt || null)}</span>
+              </div>
+              <div>
+                <span className="block text-[#6B7280]">Tests (OK / Fail)</span>
+                <span className="font-bold text-[#242424]">
+                  {s3Config?.successCount ?? 0} / {s3Config?.failureCount ?? 0}
+                </span>
+              </div>
+              {s3Config?.lastErrorAt && (
+                <div className="col-span-2 text-rose-700">
+                  <span className="font-bold">Last Error ({formatTimestamp(s3Config.lastErrorAt)}):</span>{' '}
+                  {s3Config.lastError || 'Unknown error'}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#374151] select-none">
+              <input
+                type="checkbox"
+                checked={Boolean(s3Config?.enabled)}
+                disabled={loading || toggling === 's3'}
+                onChange={() => void handleToggle('s3')}
+                className="h-4 w-4 rounded accent-[#3C9F89]"
+              />
+              <span>{s3Config?.enabled ? 'Enabled' : 'Disabled'}</span>
+            </label>
+            <button
+              type="button"
+              onClick={() => openDrawer('s3')}
               disabled={loading}
               className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-extrabold text-white hover:bg-[#057A70] cursor-pointer disabled:opacity-60"
             >
@@ -970,6 +1114,137 @@ export const IntegrationsPage: React.FC = () => {
                       type="checkbox"
                       checked={msg91Enabled}
                       onChange={(e) => setMsg91Enabled(e.target.checked)}
+                      className="h-4 w-4 rounded accent-[#3C9F89]"
+                    />
+                  </label>
+                </>
+              )}
+
+              {activeDrawer === 's3' && (
+                <>
+                  <div>
+                    <label className="mb-1 block font-bold text-[#374151]">Integration Name</label>
+                    <input
+                      readOnly
+                      disabled
+                      value="Amazon S3"
+                      className="h-10 w-full cursor-not-allowed rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 font-bold text-[#4B5563]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block font-bold text-[#374151]">S3 Bucket Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={s3Bucket}
+                        onChange={(e) => setS3Bucket(e.target.value)}
+                        placeholder="e.g. hopkid-media-prod"
+                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-mono font-semibold outline-none focus:border-[#3C9F89]"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-bold text-[#374151]">AWS Region *</label>
+                      <input
+                        type="text"
+                        required
+                        value={s3Region}
+                        onChange={(e) => setS3Region(e.target.value)}
+                        placeholder="ap-south-1"
+                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-mono font-semibold outline-none focus:border-[#3C9F89]"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-bold text-[#374151]">
+                      AWS Access Key ID{' '}
+                      {s3Config?.hasAccessKeyId && (
+                        <span className="ml-1 font-mono text-[10px] text-[#057A70]">
+                          (Saved: {s3Config.accessKeyIdMasked} · {s3Config.source === 'env' ? 'ENV' : 'DB'})
+                        </span>
+                      )}
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showS3AccessKey ? 'text' : 'password'}
+                        value={s3AccessKeyId}
+                        onChange={(e) => setS3AccessKeyId(e.target.value)}
+                        placeholder={s3Config?.hasAccessKeyId ? 'Leave blank to keep existing key' : 'Enter AWS Access Key ID'}
+                        autoComplete="new-password"
+                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white pl-3 pr-10 font-mono font-semibold outline-none focus:border-[#3C9F89]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowS3AccessKey((s) => !s)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer"
+                      >
+                        {showS3AccessKey ? <RiEyeOffLine className="h-4 w-4" /> : <RiEyeLine className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-bold text-[#374151]">
+                      AWS Secret Access Key{' '}
+                      {s3Config?.hasSecretAccessKey && (
+                        <span className="ml-1 font-mono text-[10px] text-[#057A70]">
+                          (Saved: {s3Config.secretAccessKeyMasked} · {s3Config.source === 'env' ? 'ENV' : 'DB'})
+                        </span>
+                      )}
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showS3SecretKey ? 'text' : 'password'}
+                        value={s3SecretKey}
+                        onChange={(e) => setS3SecretKey(e.target.value)}
+                        placeholder={s3Config?.hasSecretAccessKey ? 'Leave blank to keep existing secret' : 'Enter AWS Secret Access Key'}
+                        autoComplete="new-password"
+                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white pl-3 pr-10 font-mono font-semibold outline-none focus:border-[#3C9F89]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowS3SecretKey((s) => !s)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer"
+                      >
+                        {showS3SecretKey ? <RiEyeOffLine className="h-4 w-4" /> : <RiEyeLine className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-bold text-[#374151]">Folder / Base Path</label>
+                    <input
+                      type="text"
+                      value={s3BasePath}
+                      onChange={(e) => setS3BasePath(e.target.value)}
+                      placeholder="hopkid"
+                      className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-mono font-semibold outline-none focus:border-[#3C9F89]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-bold text-[#374151]">CDN / CloudFront Base URL (Optional)</label>
+                    <input
+                      type="url"
+                      value={s3CdnBaseUrl}
+                      onChange={(e) => setS3CdnBaseUrl(e.target.value)}
+                      placeholder="https://cdn.hopkid.in"
+                      className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-semibold outline-none focus:border-[#3C9F89]"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block font-bold text-[#374151]">Custom Endpoint (Optional)</label>
+                    <input
+                      type="url"
+                      value={s3Endpoint}
+                      onChange={(e) => setS3Endpoint(e.target.value)}
+                      placeholder="https://s3-compatible.example.com"
+                      className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-semibold outline-none focus:border-[#3C9F89]"
+                    />
+                  </div>
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-3 font-bold text-[#374151]">
+                    <span>Integration Status ({s3Enabled ? 'Enabled' : 'Disabled'})</span>
+                    <input
+                      type="checkbox"
+                      checked={s3Enabled}
+                      onChange={(e) => setS3Enabled(e.target.checked)}
                       className="h-4 w-4 rounded accent-[#3C9F89]"
                     />
                   </label>
