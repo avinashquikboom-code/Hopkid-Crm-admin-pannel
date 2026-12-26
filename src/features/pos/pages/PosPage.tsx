@@ -1811,19 +1811,19 @@ export const PosPage: React.FC = () => {
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-sm shrink-0">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
               {[
-                { label: 'Hold Bill', key: 'HOLD_BILL', icon: RiPauseCircleLine },
+                { label: 'Hold Bill', key: 'HOLD_BILL', icon: RiPauseCircleLine, noPopup: true },
                 { label: 'Orders', key: 'ORDERS', icon: RiShoppingBag3Line },
-                { label: 'Add Payment', key: 'MULTIPLE_PAYMENT', icon: RiBankCardLine },
-                { label: 'Cash Control', key: 'CASH_CONTROL', icon: RiWallet3Line },
-                { label: 'Redeem Loyalty', key: 'REDEEM_LOYALTY', icon: RiCoinLine },
-                { label: 'Credit Note', key: 'CREDIT_NOTE', icon: RiFileList3Line },
-                { label: 'Receive Amount', key: 'RECEIVE_AMOUNT', icon: RiHandCoinLine },
+                { label: 'Add Payment', key: 'MULTIPLE_PAYMENT', icon: RiBankCardLine, noPopup: true },
+                { label: 'Cash Control', key: 'CASH_CONTROL', icon: RiWallet3Line, noPopup: true },
+                { label: 'Redeem Loyalty', key: 'REDEEM_LOYALTY', icon: RiCoinLine, noPopup: true },
+                { label: 'Credit Note', key: 'CREDIT_NOTE', icon: RiFileList3Line, noPopup: true },
+                { label: 'Receive Amount', key: 'RECEIVE_AMOUNT', icon: RiHandCoinLine, noPopup: true },
                 { label: 'Online Orders', key: 'ONLINE_ORDERS', icon: RiGlobalLine },
-                { label: 'Stock Request', key: 'STOCK_REQUEST', icon: RiTruckLine },
+                { label: 'Stock Request', key: 'STOCK_REQUEST', icon: RiTruckLine, noPopup: true },
                 { label: 'Sale Return', key: 'SALE_RETURN', icon: RiArrowGoBackLine, primary: true },
                 { label: 'Sale Exchange', key: 'SALES_EXCHANGE', icon: RiExchangeLine, primary: true },
-                { label: 'Find Bill', key: 'FIND_BILL', icon: RiFileSearchLine },
-                { label: 'Find Product', key: 'FIND_PRODUCT', icon: RiSearchEyeLine },
+                { label: 'Find Bill', key: 'FIND_BILL', icon: RiFileSearchLine, noPopup: true },
+                { label: 'Find Product', key: 'FIND_PRODUCT', icon: RiSearchEyeLine, noPopup: true },
               ].map((btn) => {
                 const Icon = btn.icon;
                 const restricted =
@@ -1841,7 +1841,7 @@ export const PosPage: React.FC = () => {
                     disabled={restricted}
                     title={tip}
                     onClick={() => {
-                      if (restricted) return;
+                      if (restricted || btn.noPopup) return;
                       if (btn.key === 'STOCK_REQUEST') navigate('/stock-transfer/requests');
                       else if (btn.key === 'SALE_RETURN') setDirectReturnOpen(true);
                       else if (btn.key === 'SALES_EXCHANGE') setSaleExchangeOpen(true);

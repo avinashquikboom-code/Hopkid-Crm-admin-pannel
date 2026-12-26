@@ -54,6 +54,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   }, [pathname]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen, onCloseMobile]);
+
   const toggleGroup = (id: string) => {
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -120,8 +134,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </div>
 
-      {/* Navigation */}
-      <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 py-3 space-y-1">
+      {/* Navigation (independently scrollable) */}
+      <nav className="sidebar-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 space-y-1">
         {visibleGroups.map((group) => {
           const Icon = group.icon;
           const active = isGroupActive(group);
@@ -239,9 +253,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {/* Footer Tag */}
+      {/* Footer Tag (pinned bottom) */}
       {(!collapsed || isMobile) && (
-        <div className="flex items-center justify-between border-t border-[#EBEBEB] px-4 py-2.5 text-[11px] font-medium text-[#6B7280]">
+        <div className="shrink-0 flex items-center justify-between border-t border-[#EBEBEB] bg-white px-4 py-2.5 text-[11px] font-medium text-[#6B7280]">
           <span>Hopkid Retail ERP</span>
           <span className="rounded bg-[#F3F4F6] px-1.5 py-0.5 text-[10px] font-semibold text-[#4B5563]">v2.0</span>
         </div>
@@ -251,9 +265,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Sticky Sidebar */}
+      {/* Desktop Fixed Sidebar */}
       <aside
-        className={`hidden lg:block sticky top-0 z-40 h-screen shrink-0 transition-all duration-200 ${
+        className={`hidden lg:flex lg:flex-col fixed top-0 left-0 bottom-0 z-40 h-screen transition-all duration-200 ${
           collapsed ? 'w-[72px]' : 'w-64'
         }`}
       >

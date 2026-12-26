@@ -16,14 +16,18 @@ export const AppLayout: React.FC = () => {
   const cashierBlocked = isCashierRole(user) && !isCashierPathAllowed(pathname);
 
   return (
-    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-[#F7F7F7] text-[#242424]">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-clip bg-[#F7F7F7] text-[#242424]">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        className={`flex min-w-0 flex-1 flex-col transition-all duration-200 ${
+          collapsed ? 'lg:pl-[72px]' : 'lg:pl-64'
+        }`}
+      >
         <TopHeader onOpenMobileSidebar={() => setMobileOpen(true)} />
         <main className="flex-1 w-full min-w-0 p-3 sm:p-4 lg:p-6">
           <div className="mx-auto w-full max-w-[1560px] min-w-0">
