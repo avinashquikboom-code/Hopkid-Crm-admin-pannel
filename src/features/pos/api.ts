@@ -32,6 +32,8 @@ export const posApi = {
       `/pos/exchanges/eligible-bills?${qs.toString()}`
     );
   },
+  getExchangeInvoice: (invoiceId: number) =>
+    apiRequest<{ success: boolean; item: any }>(`/pos/exchanges/invoices/${invoiceId}`),
   lookupExchangeInvoices: (params: { q?: string; date?: string }) => {
     const qs = new URLSearchParams();
     if (params.q) qs.set('q', params.q);
