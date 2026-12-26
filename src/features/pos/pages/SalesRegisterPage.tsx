@@ -11,6 +11,7 @@ import { formatCurrency } from '@/shared/lib/format';
 import { useToast } from '@/shared/context/ToastContext';
 import { useAuth } from '@/features/auth/AuthContext';
 import { posApi } from '@/features/pos/api';
+import { Pagination, StatusBadge, TableToolbar } from '@/shared/components/ui';
 import { CloseRegisterModal } from '@/features/pos/components/CloseRegisterModal';
 import type { Register } from '@/schemas';
 
@@ -39,12 +40,14 @@ export const SalesRegisterPage: React.FC = () => {
   const [storeFilter, setStoreFilter] = useState<string>('');
   const [summaryTotals, setSummaryTotals] = useState<Record<string, number> | null>(null);
 
-  // Filters
+  // Filters & Pagination
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN' | 'CLOSED'>('ALL');
   const [cashierFilter, setCashierFilter] = useState('ALL');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
 
   const load = async () => {
     setLoading(true);
@@ -96,6 +99,17 @@ export const SalesRegisterPage: React.FC = () => {
       return true;
     });
   }, [registers, search, statusFilter, cashierFilter, startDate, endDate]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paginatedRegisters = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, safePage, pageSize]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter, cashierFilter, startDate, endDate, pageSize]);
 
   const branchHasOpenRegister = registers.some((r) => r.status === 'OPEN' && r.branch_id === activeBranchId);
 
@@ -287,51 +301,91 @@ export const SalesRegisterPage: React.FC = () => {
         />
       </div>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
+      {/* Main Card */}
+      <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4">
+          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#E43D78]">Sales Register</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void load()}
+              className="flex h-9 items-center gap-1.5 rounded-[10px] border border-[#E5E7EB] bg-white px-3 text-xs font-bold text-[#30343B] hover:bg-[#EBF7F4] disabled:opacity-60 cursor-pointer"
+            >
+              <RiRefreshLine className={`h-4 w-4 text-[#3C9F89] ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+            {hasPermission('pos', 'canCreate') && !branchHasOpenRegister && (
+              <form onSubmit={openRegister} className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  step="any"
+                  value={openingCash}
+                  onChange={(e) => setOpeningCash(Number(e.target.value))}
+                  placeholder="Opening cash"
+                  className="h-9 w-28 rounded-[10px] border border-[#E5E7EB] bg-white px-3 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+                />
+                <button
+                  type="submit"
+                  className="h-9 rounded-[10px] bg-[#3C9F89] px-4 text-xs font-extrabold text-white hover:bg-[#278B77] cursor-pointer"
+                >
+                  Open Register
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+
+        <TableToolbar
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search register, branch, cashier..."
+        />
+
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] text-left text-xs">
-            <thead className="border-b border-[#EBEBEB] bg-[#F8F8F8] text-[11px] font-extrabold uppercase text-[#545454]">
+            <thead className="border-y border-[#E5E7EB] bg-[#FFF8F2] text-[11px] font-extrabold uppercase tracking-wide text-[#E43D78]">
               <tr>
-                <th className="px-4 py-3">Action</th>
-                <th className="px-4 py-3">Register No</th>
-                <th className="px-4 py-3">Cashier</th>
-                <th className="px-4 py-3">Branch</th>
-                <th className="px-4 py-3">Open Date</th>
-                <th className="px-4 py-3">Close Date</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Total Sales</th>
+                <th className="px-4 py-3 text-center">ACTION</th>
+                <th className="px-4 py-3">CASHIER</th>
+                <th className="px-4 py-3">OPEN DATE</th>
+                <th className="px-4 py-3">CLOSE DATE</th>
+                <th className="px-4 py-3 text-center">STATUS</th>
+                <th className="px-4 py-3 text-right">TOTAL SALES</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EBEBEB]">
+            <tbody className="divide-y divide-[#E5E7EB]">
               {loading && registers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[#545454]">
+                  <td colSpan={6} className="px-4 py-10 text-center font-semibold text-[#6B7280]">
                     Loading sales registers...
                   </td>
                 </tr>
-              ) : filtered.length === 0 ? (
+              ) : paginatedRegisters.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[#545454]">
+                  <td colSpan={6} className="px-4 py-10 text-center font-semibold text-[#6B7280]">
                     No sales registers match your filters.
                   </td>
                 </tr>
               ) : (
-                filtered.map((r) => {
+                paginatedRegisters.map((r) => {
                   const totalSales = Number(
                     r.total_sales ??
                       Number(r.cash_sales || 0) + Number(r.upi_sales || 0) + Number(r.card_sales || 0)
                   );
                   return (
-                    <tr key={r.id} className="transition-colors hover:bg-[#F8FAFC]">
+                    <tr key={r.id} className="bg-white transition even:bg-[#FAFAFA] hover:bg-[#F5FAF8]">
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center justify-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => setSelectedRegisterId(r.id)}
                             title={r.status === 'OPEN' ? 'Edit / Current Register' : 'View Register Details'}
                             aria-label={r.status === 'OPEN' ? 'Edit Register' : 'View Register'}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#3C9F89]/30 bg-[#EBF7F4]/70 text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#3C9F89]/30 bg-[#EBF7F4]/70 text-[#278B77] transition-colors hover:bg-[#3C9F89] hover:text-white cursor-pointer"
                           >
                             {r.status === 'OPEN' ? (
                               <RiEditLine className="h-4 w-4" />
@@ -343,7 +397,7 @@ export const SalesRegisterPage: React.FC = () => {
                             type="button"
                             onClick={() => window.print()}
                             title="Print Register Report"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#EBEBEB] bg-white text-[#545454] hover:bg-[#F8FAFC] cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#6B7280] hover:bg-[#F7F7F7] cursor-pointer"
                           >
                             <RiPrinterLine className="h-4 w-4" />
                           </button>
@@ -351,29 +405,24 @@ export const SalesRegisterPage: React.FC = () => {
                             type="button"
                             onClick={() => downloadReport(r)}
                             title="Download Report"
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#EBEBEB] bg-white text-[#545454] hover:bg-[#F8FAFC] cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#6B7280] hover:bg-[#F7F7F7] cursor-pointer"
                           >
                             <RiDownload2Line className="h-4 w-4" />
                           </button>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono font-extrabold text-[#057A70]">{r.register_no}</td>
-                      <td className="px-4 py-3 font-bold text-[#242424]">{r.opened_by || '—'}</td>
-                      <td className="px-4 py-3 font-semibold text-[#545454]">{r.branch_name}</td>
-                      <td className="px-4 py-3 text-[11px] font-semibold text-[#545454]">{formatDateTime(r.opened_at)}</td>
-                      <td className="px-4 py-3 text-[11px] font-semibold text-[#545454]">{formatDateTime(r.closed_at)}</td>
                       <td className="px-4 py-3">
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                            r.status === 'OPEN'
-                              ? 'bg-[#EBF7F4] text-[#057A70]'
-                              : 'bg-[#F3F4F6] text-[#545454]'
-                          }`}
-                        >
-                          {r.status}
-                        </span>
+                        <p className="font-bold text-[#30343B]">{r.opened_by || '—'}</p>
+                        <p className="text-[11px] font-medium text-[#6B7280]">
+                          {r.register_no} · {r.branch_name}
+                        </p>
                       </td>
-                      <td className="px-4 py-3 text-right font-extrabold tabular-nums text-[#242424]">
+                      <td className="px-4 py-3 text-[11px] font-semibold text-[#6B7280]">{formatDateTime(r.opened_at)}</td>
+                      <td className="px-4 py-3 text-[11px] font-semibold text-[#6B7280]">{formatDateTime(r.closed_at)}</td>
+                      <td className="px-4 py-3 text-center">
+                        <StatusBadge tone={r.status === 'OPEN' ? 'success' : 'neutral'}>{r.status}</StatusBadge>
+                      </td>
+                      <td className="px-4 py-3 text-right font-extrabold tabular-nums text-[#30343B]">
                         {formatCurrency(totalSales)}
                       </td>
                     </tr>
@@ -383,6 +432,14 @@ export const SalesRegisterPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          page={safePage}
+          totalPages={totalPages}
+          total={filtered.length}
+          pageSize={pageSize}
+          onPageChange={setPage}
+        />
       </div>
 
       {/* Current Register Popup */}
