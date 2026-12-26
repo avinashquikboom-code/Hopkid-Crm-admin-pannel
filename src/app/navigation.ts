@@ -94,8 +94,6 @@ export const SIDEBAR_NAV: NavGroup[] = [
       { label: 'Category', path: '/inventory/categories', icon: RiPriceTag3Line },
       { label: 'Sub Category', path: '/inventory/sub-categories', icon: RiPriceTag3Line },
       { label: 'Product', path: '/inventory/products', icon: RiBox3Line },
-      { label: 'Stock Verification', path: '/inventory/stock-verification', icon: RiClipboardCheckLine },
-      { label: 'Not Found Register', path: '/inventory/not-found-register', icon: RiErrorWarningLine },
     ],
   },
   {
