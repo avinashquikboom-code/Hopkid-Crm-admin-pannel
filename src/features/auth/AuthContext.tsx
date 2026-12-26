@@ -3,11 +3,52 @@ import { apiRequest, CRM_SESSION_EXPIRED_EVENT, CRM_SESSION_EXPIRED_REASON_KEY, 
 import type { BranchOption, CrmUser, PermissionSet } from '@/schemas';
 import { authApi } from './api';
 
+const DASHBOARD_BRANCH_STORAGE_KEY = 'hopkid_dashboard_branch_id';
+
+function isStoreLockedUser(user: CrmUser | null): boolean {
+  if (!user?.branchId) return false;
+  const role = String(user.roleName || '').toLowerCase();
+  return !role.includes('admin') && !role.includes('owner');
+}
+
+function resolveDefaultDashboardBranchId(user: CrmUser | null, branchList: BranchOption[]): number | null {
+  if (isStoreLockedUser(user) && user?.branchId) return Number(user.branchId);
+  const active = (branchList || []).filter((b: any) => b.active !== 0);
+  try {
+    const saved = localStorage.getItem(DASHBOARD_BRANCH_STORAGE_KEY);
+    if (saved === 'ALL') return null;
+    if (saved && /^\d+$/.test(saved)) {
+      const savedId = Number(saved);
+      if (active.some((b) => Number(b.id) === savedId)) return savedId;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  const byCode = active.find(
+    (b) =>
+      String((b as any).code || '').toUpperCase() === 'HOPKID-VDR-WAREHOUSE' ||
+      String(b.name || '').toUpperCase() === 'HOPKID-VDR-WAREHOUSE'
+  );
+  if (byCode) return Number(byCode.id);
+  const defaultWarehouse = active.find(
+    (b) => String((b as any).type || '').toLowerCase().includes('warehouse') && Number((b as any).is_default) === 1
+  );
+  if (defaultWarehouse) return Number(defaultWarehouse.id);
+  const firstWarehouse = active.find((b) => String((b as any).type || '').toLowerCase().includes('warehouse'));
+  if (firstWarehouse) return Number(firstWarehouse.id);
+  const defaultBranch = active.find((b) => Number((b as any).is_default) === 1);
+  if (defaultBranch) return Number(defaultBranch.id);
+  return null;
+}
+
 interface AuthContextValue {
   user: CrmUser | null;
   branches: BranchOption[];
   activeBranchId: number | null;
   setActiveBranchId: (id: number | null) => void;
+  /** Isolated dashboard-only branch/warehouse filter. Other CRM modules must NOT subscribe to this. */
+  dashboardBranchId: number | null;
+  setDashboardBranchId: (id: number | null) => void;
   financialYear: string;
   setFinancialYear: (fy: string) => void;
   soundEnabled: boolean;
@@ -30,6 +71,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<CrmUser | null>(null);
   const [branches, setBranches] = useState<BranchOption[]>([]);
   const [activeBranchId, setActiveBranchId] = useState<number | null>(null);
+  const [dashboardBranchId, setDashboardBranchIdState] = useState<number | null>(null);
+
+  const setDashboardBranchId = useCallback(
+    (id: number | null) => {
+      setDashboardBranchIdState(id);
+      if (!isStoreLockedUser(user)) {
+        try {
+          localStorage.setItem(DASHBOARD_BRANCH_STORAGE_KEY, id === null ? 'ALL' : String(id));
+        } catch {
+          // ignore storage errors
+        }
+      }
+    },
+    [user]
+  );
   const [financialYear, setFinancialYear] = useState<string>('2026-2027');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(true);
@@ -56,6 +112,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     setBranches([]);
     setActiveBranchId(null);
+    setDashboardBranchIdState(null);
     setAuthError(null);
   }, []);
 
@@ -93,8 +150,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (gen !== getSessionGeneration()) return;
       setUser(res.user);
       setBranches(res.branches || []);
-      // HO/Admin users default to All Warehouses (null); store users lock to their assigned branch.
+      // HO/Admin users keep activeBranchId=null for global module independence; store users lock to their assigned branch.
       setActiveBranchId(res.user.branchId ? Number(res.user.branchId) : null);
+      // Dashboard selector defaults to active default warehouse (or persisted valid choice).
+      setDashboardBranchIdState(resolveDefaultDashboardBranchId(res.user, res.branches || []));
       clearSessionExpiredMessage();
     } catch (err: any) {
       if (gen !== getSessionGeneration()) return;
@@ -136,6 +195,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(res.user);
       setBranches(res.branches || []);
       setActiveBranchId(res.user.branchId ? Number(res.user.branchId) : null);
+      setDashboardBranchIdState(resolveDefaultDashboardBranchId(res.user, res.branches || []));
       setAuthError(null);
       clearSessionExpiredMessage();
       return { ok: true };
@@ -164,6 +224,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(res.user);
       setBranches(res.branches || []);
       setActiveBranchId(branchId);
+      setDashboardBranchIdState(branchId);
       setAuthError(null);
       clearSessionExpiredMessage();
       return { ok: true };
@@ -200,6 +261,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         branches,
         activeBranchId,
         setActiveBranchId,
+        dashboardBranchId,
+        setDashboardBranchId,
         financialYear,
         setFinancialYear,
         soundEnabled,

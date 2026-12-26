@@ -153,9 +153,10 @@ const AnimatedNumber: React.FC<AnimatedNumberProps> = ({ value, format, reducedM
 };
 
 const AdminDashboard: React.FC = () => {
-  const { financialYear, activeBranchId, branches } = useAuth();
+  const { financialYear, dashboardBranchId, branches } = useAuth();
   const navigate = useNavigate();
   const reducedMotion = usePrefersReducedMotion();
+  const requestSeqRef = useRef(0);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -179,24 +180,25 @@ const AdminDashboard: React.FC = () => {
   const [inventoryHealth, setInventoryHealth] = useState<InventoryHealth | null>(null);
 
   const activeBranchName = useMemo(() => {
-    if (!activeBranchId) return 'All Branches';
-    const match = branches.find((b: any) => String(b.id) === String(activeBranchId));
+    if (!dashboardBranchId) return 'All Warehouses';
+    const match = branches.find((b: any) => String(b.id) === String(dashboardBranchId));
     return match?.name || 'Selected Branch';
-  }, [activeBranchId, branches]);
+  }, [dashboardBranchId, branches]);
 
   const buildQuery = useCallback(
     (extra?: Record<string, string | number>) => {
       const qs = new URLSearchParams({ financialYear });
-      if (activeBranchId) qs.set('branchId', String(activeBranchId));
+      if (dashboardBranchId) qs.set('branchId', String(dashboardBranchId));
       if (extra) {
         Object.entries(extra).forEach(([k, v]) => qs.set(k, String(v)));
       }
       return qs.toString();
     },
-    [financialYear, activeBranchId]
+    [financialYear, dashboardBranchId]
   );
 
   const loadDashboard = useCallback(async () => {
+    const seq = ++requestSeqRef.current;
     setLoading(true);
     setError(null);
     try {
@@ -207,6 +209,7 @@ const AdminDashboard: React.FC = () => {
         dashboardApi.recentInvoices(buildQuery({ page: invoicePage, limit: 8 })),
         dashboardApi.analytics(buildQuery()),
       ]);
+      if (seq !== requestSeqRef.current) return;
 
       setKpis(overviewRes.kpis || []);
       setSalesTrend(trendRes.points || overviewRes.salesTrend || []);
@@ -220,15 +223,16 @@ const AdminDashboard: React.FC = () => {
       setInventoryHealth(analyticsRes.inventory || null);
       setLastUpdated(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }));
     } catch (err: any) {
+      if (seq !== requestSeqRef.current) return;
       setError(err?.message || 'Failed to load dashboard metrics from backend');
     } finally {
-      setLoading(false);
+      if (seq === requestSeqRef.current) setLoading(false);
     }
   }, [buildQuery, trendPeriod, invoicePage]);
 
   useEffect(() => {
     setInvoicePage(1);
-  }, [financialYear, activeBranchId]);
+  }, [financialYear, dashboardBranchId]);
 
   useEffect(() => {
     loadDashboard();
@@ -607,7 +611,7 @@ const AdminDashboard: React.FC = () => {
 
       {/* Recent Sales Invoices */}
       <RecentSalesInvoicesSection
-        branchId={activeBranchId}
+        branchId={dashboardBranchId}
         financialYear={financialYear}
         onSelectInvoice={(inv) => setSelectedInvoice(inv)}
         onViewAll={() => navigate('/sales/invoices')}

@@ -27,8 +27,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
   const {
     user,
     branches,
-    activeBranchId,
-    setActiveBranchId,
+    dashboardBranchId,
+    setDashboardBranchId,
     financialYear,
     setFinancialYear,
     logout,
@@ -87,7 +87,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
     setNotifications((prev) => prev.map((n) => ({ ...n, is_read: 1 })));
   };
 
-  const activeBranch = branches.find((b) => b.id === activeBranchId);
+  const activeBranch = branches.find((b) => b.id === dashboardBranchId);
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#EBEBEB] bg-white px-4 sm:px-6 no-print">
@@ -125,14 +125,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
             <div className="hidden md:flex items-center gap-1.5 rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-2.5 py-1.5">
               <RiStore2Line className="h-4 w-4 text-[#057A70]" />
               <select
-                value={activeBranchId ?? ''}
+                value={dashboardBranchId ?? ''}
                 disabled={isStoreLocked}
                 onChange={(e) => {
-                  if (!isStoreLocked) setActiveBranchId(e.target.value ? Number(e.target.value) : null);
+                  if (!isStoreLocked) setDashboardBranchId(e.target.value ? Number(e.target.value) : null);
                 }}
-                title={isStoreLocked ? 'Locked to your assigned store' : 'Select warehouse or store'}
+                title={isStoreLocked ? 'Locked to your assigned store' : 'Dashboard location filter (applies only to Dashboard)'}
                 className="bg-transparent text-xs font-bold text-[#242424] outline-none cursor-pointer max-w-[170px] disabled:cursor-not-allowed disabled:opacity-80"
-                aria-label="Active Branch or Warehouse"
+                aria-label="Dashboard Branch or Warehouse"
               >
                 {!isStoreLocked && <option value="">All Warehouses</option>}
                 {branches.map((b) => (
