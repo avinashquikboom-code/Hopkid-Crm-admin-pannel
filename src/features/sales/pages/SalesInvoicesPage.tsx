@@ -80,7 +80,7 @@ export const SalesInvoicesPage: React.FC<{ title?: string }> = ({ title = 'Sale 
         {/* Header */}
         <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">{title}</h1>
-          <PrimaryButton onClick={() => navigate('/pos')}>
+          <PrimaryButton onClick={() => navigate('/sales/invoices/create')}>
             <RiAddLine className="h-4 w-4" />
             Add POS
           </PrimaryButton>

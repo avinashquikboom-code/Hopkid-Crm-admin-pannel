@@ -9,7 +9,8 @@ const masterLists = () => import('@/features/masters/pages/MasterListPages');
 const TaxGroupsPage = page(masterLists, 'TaxGroupsPage');
 const CouponsPage = page(masterLists, 'CouponsPage');
 const LoyaltyRulesPage = page(masterLists, 'LoyaltyRulesPage');
-const ExpenseTypesPage = page(masterLists, 'ExpenseTypesPage');
+const ExpenseTypesPage = page(() => import('@/features/masters/pages/ExpenseTypesPage'), 'ExpenseTypesPage');
+const ExpenseTypeFormPage = page(() => import('@/features/masters/pages/ExpenseTypeFormPage'), 'ExpenseTypeFormPage');
 const AdditionalChargesPage = page(masterLists, 'AdditionalChargesPage');
 const BanksPage = page(() => import('@/features/masters/pages/BanksPage'), 'BanksPage');
 const BankMasterFormPage = page(() => import('@/features/masters/pages/BankMasterFormPage'), 'BankMasterFormPage');
@@ -52,6 +53,7 @@ const SalesRegisterPage = page(() => import('@/features/pos/pages/SalesRegisterP
 const SalesExchangesPage = page(() => import('@/features/pos/pages/SalesExchangesPage'), 'SalesExchangesPage');
 const SaleReturnPage = page(() => import('@/features/pos/pages/SaleReturnPage'), 'SaleReturnPage');
 const SalesInvoicesPage = page(() => import('@/features/sales/pages/SalesInvoicesPage'), 'SalesInvoicesPage');
+const SalesInvoiceFormPage = page(() => import('@/features/sales/pages/SalesInvoiceFormPage'), 'SalesInvoiceFormPage');
 const PaymentTransactionsPage = page(() => import('@/features/payments/pages/PaymentTransactionsPage'), 'PaymentTransactionsPage');
 const ExpensesPage = page(() => import('@/features/payments/pages/ExpensesPage'), 'ExpensesPage');
 const ReportsPage = page(() => import('@/features/reports/pages/ReportsPage'), 'ReportsPage');
@@ -95,6 +97,9 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/masters/coupons', element: <CouponsPage /> },
   { path: '/masters/loyalty-rules', element: <LoyaltyRulesPage /> },
   { path: '/masters/expense-types', element: <ExpenseTypesPage /> },
+  { path: '/ExpenseType/ExpenseTypeList', element: <ExpenseTypesPage /> },
+  { path: '/ExpenseType/AddExpenseType', element: <ExpenseTypeFormPage /> },
+  { path: '/ExpenseType/EditExpenseType/:id', element: <ExpenseTypeFormPage /> },
   { path: '/masters/additional-charges', element: <AdditionalChargesPage /> },
   { path: '/masters/banks', element: <BanksPage /> },
   { path: '/masters/banks/new', element: <BankMasterFormPage /> },
@@ -170,7 +175,10 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/pos/returns', element: <SaleReturnPage /> },
   { path: '/pos/exchanges', element: <SalesExchangesPage /> },
   { path: '/sales/invoices', element: <SalesInvoicesPage title="Sale List" /> },
+  { path: '/sales/invoices/new', element: <SalesInvoiceFormPage /> },
+  { path: '/sales/invoices/create', element: <SalesInvoiceFormPage /> },
   { path: '/Sale/SaleList', element: <SalesInvoicesPage title="Sale List" /> },
+  { path: '/Sale/SalesInvoice', element: <SalesInvoiceFormPage /> },
   { path: '/Sale/SalesRegister', element: <SalesRegisterPage /> },
 
   // Payments
