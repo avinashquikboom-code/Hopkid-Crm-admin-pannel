@@ -37,6 +37,7 @@ const ManageVariantOpsPage = page(() => import('@/features/inventory/pages/Manag
 
 const DashboardPage = page(() => import('@/features/dashboard/pages/DashboardPage'), 'DashboardPage');
 const CustomersPage = page(() => import('@/features/contacts/pages/CustomersPage'), 'CustomersPage');
+const CustomerFormPage = page(() => import('@/features/contacts/pages/CustomerFormPage'), 'CustomerFormPage');
 const SuppliersPage = page(() => import('@/features/contacts/pages/SuppliersPage'), 'SuppliersPage');
 const SupplierFormPage = page(() => import('@/features/contacts/pages/SupplierFormPage'), 'SupplierFormPage');
 const PurchaseListPage = page(() => import('@/features/purchase/pages/PurchaseListPage'), 'PurchaseListPage');
@@ -129,6 +130,7 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/Product/ProductView/:id', element: <ProductMasterFormPage readOnly /> },
   { path: '/inventory/stock-verification', element: <StockVerificationPage /> },
   { path: '/inventory/not-found-register', element: <NotFoundRegisterPage /> },
+  { path: '/inventory/barcode-replace', element: <ManageVariantOpsPage mode="barcode" title="Barcode Replace" subtitle="Search and replace existing product variant barcodes" /> },
 
   // Contacts
   { path: '/contacts/suppliers', element: <SuppliersPage /> },
@@ -136,6 +138,10 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/contacts/suppliers/:id/edit', element: <SupplierFormPage /> },
   { path: '/Supply/SupplyAdd', element: <SupplierFormPage /> },
   { path: '/contacts/customers', element: <CustomersPage /> },
+  { path: '/contacts/customers/new', element: <CustomerFormPage /> },
+  { path: '/contacts/customers/:id/edit', element: <CustomerFormPage /> },
+  { path: '/Customer/CustomerList', element: <CustomersPage /> },
+  { path: '/Customer/CustomerAdd', element: <CustomerFormPage /> },
 
   // Purchase
   { path: '/purchase/list', element: <PurchaseListPage /> },
