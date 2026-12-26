@@ -130,6 +130,20 @@ export const SIDEBAR_NAV: NavGroup[] = [
     ],
   },
   {
+    id: 'stock_management',
+    label: 'Stock Management',
+    module: 'inventory',
+    icon: RiBox3Line,
+    children: [
+      { label: 'Stock Verification', path: '/inventory/stock-verification', icon: RiClipboardCheckLine },
+      { label: 'Not Found Register', path: '/inventory/not-found-register', icon: RiFileList3Line },
+      { label: 'Barcode Replace', path: '/inventory/barcode-replace', icon: RiBarcodeLine },
+      { label: 'Manual Barcode Entry', path: '/manage/manual-barcode', icon: RiBarcodeLine },
+      { label: 'Manual Product Entry', path: '/manage/manual-product', icon: RiBox3Line },
+      { label: 'MRP Change', path: '/manage/mrp-change', icon: RiMoneyRupeeCircleLine },
+    ],
+  },
+  {
     id: 'pos',
     label: 'POS',
     module: 'pos',

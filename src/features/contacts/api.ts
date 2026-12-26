@@ -27,11 +27,31 @@ export const contactsApi = {
       throw err;
     }
   },
-  createCustomer: (input: { name: string; mobile: string; gstin?: string | null; dob?: string | null }) =>
+  listCustomersPage: (params: { page?: number; limit?: number; search?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.page) qs.set('page', String(params.page));
+    if (params.limit) qs.set('limit', String(params.limit));
+    if (params.search?.trim()) qs.set('search', params.search.trim());
+    return apiRequest<{
+      items: Array<Record<string, any>>;
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    }>(`/contacts/customers${qs.toString() ? `?${qs.toString()}` : ''}`);
+  },
+  getCustomer: (id: number) => apiRequest<{ item: Record<string, any> }>(`/contacts/customers/${id}`),
+  createCustomer: (input: Record<string, any>) =>
     apiRequest<{ item: any }>('/contacts/customers', {
       method: 'POST',
       body: JSON.stringify(input),
     }),
+  updateCustomer: (id: number, input: Record<string, any>) =>
+    apiRequest<{ item: any }>(`/contacts/customers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  deleteCustomer: (id: number) => apiRequest<{ ok: boolean }>(`/contacts/customers/${id}`, { method: 'DELETE' }),
   listSuppliers: async () => (await http.get('/contacts/suppliers', listOf(supplierSchema))).items,
   listSuppliersPage: (params: { page?: number; limit?: number; search?: string } = {}) => {
     const qs = new URLSearchParams();
