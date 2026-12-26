@@ -20,6 +20,7 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/shared/context/ToastContext';
 import { formatCurrency } from '@/shared/lib/format';
 import { inventoryApi } from '@/features/inventory/api';
+import { contactsApi } from '@/features/contacts/api';
 import { posApi } from '@/features/pos/api';
 
 const RETURN_REASONS = [
@@ -63,6 +64,12 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
   const [tab, setTab] = useState<'NEW' | 'HISTORY'>('NEW');
   const [mobilePanel, setMobilePanel] = useState<'OLD' | 'NEW'>('OLD');
 
+  // Customer Selector state (invoices NEVER load until a customer is selected)
+  const [customerSearch, setCustomerSearch] = useState('');
+  const [customerOptions, setCustomerOptions] = useState<Array<{ id: number | null; name: string; mobile: string }>>([]);
+  const [customerDropdownOpen, setCustomerDropdownOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<{ id: number | null; name: string; mobile: string } | null>(null);
+
   // Left Panel: Eligible Bills List & Original Invoice Lookup state
   const [lookupQuery, setLookupQuery] = useState('');
   const [lookupDate, setLookupDate] = useState('');
@@ -104,8 +111,57 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
   const [refundStatusInput, setRefundStatusInput] = useState('REFUNDED');
   const [refundRefInput, setRefundRefInput] = useState('');
 
+  // Search real customers (name or mobile) for the Customer Selector
+  useEffect(() => {
+    const q = customerSearch.trim();
+    const timer = setTimeout(() => {
+      contactsApi
+        .searchCustomers(q, 20)
+        .then((list) => {
+          const mapped = (list || []).map((c: any) => ({
+            id: Number(c.id),
+            name: String(c.name || 'Customer'),
+            mobile: String(c.mobile || ''),
+          }));
+          setCustomerOptions([
+            { id: null, name: 'Walk-in Customer', mobile: '' },
+            ...mapped,
+          ]);
+        })
+        .catch(() => setCustomerOptions([{ id: null, name: 'Walk-in Customer', mobile: '' }]));
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [customerSearch]);
+
+  const handleSelectCustomer = (cust: { id: number | null; name: string; mobile: string } | null) => {
+    setSelectedCustomer(cust);
+    setCustomerDropdownOpen(false);
+    setSelectedInvoice(null);
+    setSelections({});
+    setExchangeItems([]);
+    setLookupResults([]);
+    setLookupTotal(0);
+    setLookupTotalPages(1);
+    setLookupPage(1);
+    setLookupError(null);
+    setLookupQuery('');
+    if (cust) {
+      setCustomerSearch(cust.mobile ? `${cust.name} (${cust.mobile})` : cust.name);
+    } else {
+      setCustomerSearch('');
+    }
+  };
+
   const fetchEligibleBills = useCallback(
     async (opts?: { q?: string; date?: string; eligibility?: string; page?: number; limit?: number; signal?: { cancelled: boolean } }) => {
+      // STRICT RULE: never load invoices for all customers automatically.
+      if (!selectedCustomer) {
+        setLookupResults([]);
+        setLookupTotal(0);
+        setLookupTotalPages(1);
+        setLookupLoading(false);
+        return;
+      }
       const q = opts?.q ?? lookupQuery;
       const date = opts?.date ?? lookupDate;
       const eligibility = opts?.eligibility ?? lookupEligibility;
@@ -120,6 +176,9 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
           eligibility,
           page,
           limit,
+          ...(selectedCustomer.id !== null
+            ? { customer_id: selectedCustomer.id }
+            : { walk_in: 'true' }),
           ...(activeBranchId ? { branch_id: activeBranchId } : {}),
         });
         if (opts?.signal?.cancelled) return;
@@ -134,12 +193,12 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
         if (!opts?.signal?.cancelled) setLookupLoading(false);
       }
     },
-    [lookupQuery, lookupDate, lookupEligibility, lookupPage, lookupLimit, activeBranchId],
+    [selectedCustomer, lookupQuery, lookupDate, lookupEligibility, lookupPage, lookupLimit, activeBranchId],
   );
 
-  // Automatically load eligible bills on mount & whenever search/filter/page changes (debounced)
+  // Load ONLY the selected customer's eligible bills (never auto-load all customers)
   useEffect(() => {
-    if (tab !== 'NEW' || selectedInvoice) return;
+    if (tab !== 'NEW' || selectedInvoice || !selectedCustomer) return;
     const signal = { cancelled: false };
     const timer = setTimeout(() => {
       void fetchEligibleBills({ signal });
@@ -148,7 +207,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
       signal.cancelled = true;
       clearTimeout(timer);
     };
-  }, [tab, selectedInvoice, lookupQuery, lookupDate, lookupEligibility, lookupPage, lookupLimit, activeBranchId, fetchEligibleBills]);
+  }, [tab, selectedInvoice, selectedCustomer, lookupQuery, lookupDate, lookupEligibility, lookupPage, lookupLimit, activeBranchId, fetchEligibleBills]);
 
   const handleLookup = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -476,6 +535,66 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
 
       {tab === 'NEW' ? (
         <div className="space-y-4">
+          {/* Customer Selector Bar — Invoices load ONLY after selecting a customer */}
+          <div className="relative rounded-2xl border border-[#3C9F89]/30 bg-white p-3 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div className="text-xs font-extrabold text-[#143E35] shrink-0">
+                Select Customer:
+              </div>
+              <div className="relative flex-1">
+                <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3C9F89]" />
+                <input
+                  value={customerSearch}
+                  onFocus={() => setCustomerDropdownOpen(true)}
+                  onChange={(e) => {
+                    setCustomerSearch(e.target.value);
+                    setCustomerDropdownOpen(true);
+                  }}
+                  placeholder="Search customer by name or mobile number..."
+                  className="h-9 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] pl-9 pr-8 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
+                />
+                {selectedCustomer && (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectCustomer(null)}
+                    title="Clear customer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 cursor-pointer"
+                  >
+                    <RiCloseLine className="h-4 w-4" />
+                  </button>
+                )}
+                {customerDropdownOpen && (
+                  <div className="absolute z-40 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-[#EBEBEB] bg-white shadow-xl">
+                    {customerOptions.map((c) => (
+                      <button
+                        key={c.id ?? 'WALK_IN'}
+                        type="button"
+                        onClick={() => handleSelectCustomer(c)}
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-[#EBF7F4] cursor-pointer"
+                      >
+                        <span className="font-bold text-[#1F2937]">{c.name}</span>
+                        <span className="text-[11px] font-semibold text-[#057A70] tabular-nums">
+                          {c.mobile || (c.id === null ? 'Walk-in' : '—')}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSelectCustomer({ id: null, name: 'Walk-in Customer', mobile: '' })}
+                className={`h-9 rounded-xl border px-3 text-xs font-bold shrink-0 cursor-pointer ${
+                  selectedCustomer && selectedCustomer.id === null
+                    ? 'border-[#3C9F89] bg-[#3C9F89] text-white'
+                    : 'border-[#EBEBEB] bg-[#F8FAFC] text-[#374151] hover:bg-[#EBF7F4]'
+                }`}
+              >
+                Walk-in Customer
+              </button>
+            </div>
+          </div>
+
           {/* Mobile / Tablet panel toggle (< 1280px) */}
           <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#EBEBEB] bg-white p-1.5 shadow-sm xl:hidden">
             <button
@@ -924,14 +1043,24 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                       </div>
                     </div>
                   </div>
+                ) : !selectedCustomer ? (
+                  <div className="flex h-full min-h-[220px] flex-col items-center justify-center p-6 text-center">
+                    <RiSearchLine className="h-8 w-8 text-[#3C9F89]/60" />
+                    <p className="mt-2 text-xs font-extrabold text-[#143E35]">
+                      Please select a customer to view invoices.
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-[#6B7280]">
+                      Use the customer selector above to search by name, mobile number, or choose Walk-in Customer.
+                    </p>
+                  </div>
                 ) : (
                   <div className="flex h-full min-h-[200px] flex-col items-center justify-center p-6 text-center">
                     <RiSearchLine className="h-8 w-8 text-[#CBD5E1]" />
                     <p className="mt-2 text-xs font-bold text-[#545454]">
-                      No eligible sales bills found
+                      No eligible invoices found for this customer.
                     </p>
                     <p className="mt-0.5 text-[11px] font-medium text-[#9CA3AF]">
-                      Try changing the search text, date, or eligibility filter.
+                      Try selecting another customer or adjusting the date / eligibility filter.
                     </p>
                   </div>
                 )}
