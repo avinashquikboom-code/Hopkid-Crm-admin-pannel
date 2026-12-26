@@ -20,7 +20,6 @@ import {
   RiGiftLine,
   RiHistoryLine,
   RiLayersLine,
-  RiMailLine,
   RiMedalLine,
   RiMoneyRupeeCircleLine,
   RiPaletteLine,
@@ -37,7 +36,6 @@ import {
   RiUser3Line,
   RiWallet3Line,
   RiWebhookLine,
-  RiWhatsappLine,
   type RemixiconComponentType,
 } from '@/shared/components/FaIcons';
 
@@ -223,9 +221,7 @@ export const SIDEBAR_NAV: NavGroup[] = [
     module: 'settings',
     icon: RiSettings3Line,
     children: [
-      { label: 'WhatsApp Configuration', path: '/settings/whatsapp', icon: RiWhatsappLine },
       { label: 'Integration', path: '/settings/integration', icon: RiWebhookLine },
-      { label: 'Email Configuration', path: '/settings/email', icon: RiMailLine },
       { label: 'Report Scheduler', path: '/settings/scheduler', icon: RiCalendarLine },
       { label: 'POS Settings', path: '/settings/pos', icon: RiComputerLine },
       { label: 'Activity Logs', path: '/settings/activity-logs', icon: RiHistoryLine },
