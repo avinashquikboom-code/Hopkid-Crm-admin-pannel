@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   RiAddLine,
@@ -67,8 +67,12 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
   // Customer Selector state (invoices NEVER load until a customer is selected)
   const [customerSearch, setCustomerSearch] = useState('');
   const [customerOptions, setCustomerOptions] = useState<Array<{ id: number | null; name: string; mobile: string }>>([]);
+  const [customerLoading, setCustomerLoading] = useState(false);
+  const [customerError, setCustomerError] = useState<string | null>(null);
   const [customerDropdownOpen, setCustomerDropdownOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<{ id: number | null; name: string; mobile: string } | null>(null);
+  const customerBoxRef = useRef<HTMLDivElement | null>(null);
+  const [invoiceDetailLoading, setInvoiceDetailLoading] = useState(false);
 
   // Left Panel: Eligible Bills List & Original Invoice Lookup state
   const [lookupQuery, setLookupQuery] = useState('');
@@ -111,27 +115,58 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
   const [refundStatusInput, setRefundStatusInput] = useState('REFUNDED');
   const [refundRefInput, setRefundRefInput] = useState('');
 
-  // Search real customers (name or mobile) for the Customer Selector
+  // Close customer dropdown on outside click
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (customerBoxRef.current && !customerBoxRef.current.contains(e.target as Node)) {
+        setCustomerDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  // Search real customers (name, partial name, mobile, partial mobile, or code) — >= 2 chars, 300ms debounce
   useEffect(() => {
     const q = customerSearch.trim();
+    if (selectedCustomer && q === (selectedCustomer.mobile ? `${selectedCustomer.name} (${selectedCustomer.mobile})` : selectedCustomer.name)) {
+      return;
+    }
+    if (q.length < 2) {
+      setCustomerOptions([]);
+      setCustomerLoading(false);
+      setCustomerError(null);
+      return;
+    }
+    let cancelled = false;
+    setCustomerLoading(true);
+    setCustomerError(null);
     const timer = setTimeout(() => {
       contactsApi
         .searchCustomers(q, 20)
         .then((list) => {
+          if (cancelled) return;
           const mapped = (list || []).map((c: any) => ({
             id: Number(c.id),
             name: String(c.name || 'Customer'),
             mobile: String(c.mobile || ''),
           }));
-          setCustomerOptions([
-            { id: null, name: 'Walk-in Customer', mobile: '' },
-            ...mapped,
-          ]);
+          setCustomerOptions(mapped);
         })
-        .catch(() => setCustomerOptions([{ id: null, name: 'Walk-in Customer', mobile: '' }]));
-    }, 220);
-    return () => clearTimeout(timer);
-  }, [customerSearch]);
+        .catch((err: any) => {
+          if (cancelled) return;
+          setCustomerError(err?.message || 'Failed to search customers.');
+          setCustomerOptions([]);
+        })
+        .finally(() => {
+          if (!cancelled) setCustomerLoading(false);
+        });
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [customerSearch, selectedCustomer]);
 
   const handleSelectCustomer = (cust: { id: number | null; name: string; mobile: string } | null) => {
     setSelectedCustomer(cust);
@@ -215,7 +250,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
     await fetchEligibleBills({ page: 1 });
   };
 
-  const selectInvoice = (inv: any) => {
+  const applySelectedInvoice = (inv: any) => {
     setSelectedInvoice(inv);
     const items = inv.items || [];
     const eligibleIndices = items
@@ -236,6 +271,23 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
     setExchangeItems([]);
     setNotes('');
     setMobilePanel('OLD');
+  };
+
+  // Always fetch fresh original invoice details by its real ID when selected
+  const selectInvoice = async (inv: any) => {
+    applySelectedInvoice(inv);
+    if (!inv?.id) return;
+    setInvoiceDetailLoading(true);
+    try {
+      const res = await posApi.getExchangeInvoice(Number(inv.id));
+      if (res?.item) {
+        applySelectedInvoice(res.item);
+      }
+    } catch {
+      // Keep the row-level enriched invoice already applied if detail call fails transiently
+    } finally {
+      setInvoiceDetailLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -536,7 +588,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
       {tab === 'NEW' ? (
         <div className="space-y-4">
           {/* Customer Selector Bar — Invoices load ONLY after selecting a customer */}
-          <div className="relative rounded-2xl border border-[#3C9F89]/30 bg-white p-3 shadow-sm">
+          <div ref={customerBoxRef} className="relative rounded-2xl border border-[#3C9F89]/30 bg-white p-3 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
               <div className="text-xs font-extrabold text-[#143E35] shrink-0">
                 Select Customer:
@@ -547,10 +599,17 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   value={customerSearch}
                   onFocus={() => setCustomerDropdownOpen(true)}
                   onChange={(e) => {
-                    setCustomerSearch(e.target.value);
+                    const val = e.target.value;
+                    setCustomerSearch(val);
                     setCustomerDropdownOpen(true);
+                    if (selectedCustomer && val !== (selectedCustomer.mobile ? `${selectedCustomer.name} (${selectedCustomer.mobile})` : selectedCustomer.name)) {
+                      setSelectedCustomer(null);
+                      setSelectedInvoice(null);
+                      setSelections({});
+                      setLookupResults([]);
+                    }
                   }}
-                  placeholder="Search customer by name or mobile number..."
+                  placeholder="Type at least 2 characters (name, mobile e.g. 7058, or CUST-1)..."
                   className="h-9 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] pl-9 pr-8 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
                 />
                 {selectedCustomer && (
@@ -564,20 +623,44 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   </button>
                 )}
                 {customerDropdownOpen && (
-                  <div className="absolute z-40 mt-1 max-h-56 w-full overflow-y-auto rounded-xl border border-[#EBEBEB] bg-white shadow-xl">
-                    {customerOptions.map((c) => (
-                      <button
-                        key={c.id ?? 'WALK_IN'}
-                        type="button"
-                        onClick={() => handleSelectCustomer(c)}
-                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-[#EBF7F4] cursor-pointer"
-                      >
-                        <span className="font-bold text-[#1F2937]">{c.name}</span>
-                        <span className="text-[11px] font-semibold text-[#057A70] tabular-nums">
-                          {c.mobile || (c.id === null ? 'Walk-in' : '—')}
-                        </span>
-                      </button>
-                    ))}
+                  <div className="absolute z-40 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-[#EBEBEB] bg-white shadow-xl">
+                    {customerLoading ? (
+                      <div className="flex items-center justify-center gap-2 px-3 py-3 text-xs text-[#545454]">
+                        <RiRefreshLine className="h-3.5 w-3.5 animate-spin text-[#3C9F89]" />
+                        Searching customers...
+                      </div>
+                    ) : customerError ? (
+                      <div className="px-3 py-3 text-xs font-semibold text-rose-600">{customerError}</div>
+                    ) : customerSearch.trim().length < 2 ? (
+                      <div className="px-3 py-3 text-xs text-[#6B7280]">
+                        Type at least 2 characters to search customers, or click <strong>Walk-in Customer</strong>.
+                      </div>
+                    ) : customerOptions.length === 0 ? (
+                      <div className="px-3 py-3 text-xs font-semibold text-[#6B7280]">
+                        No matching customers found for "{customerSearch.trim()}".
+                      </div>
+                    ) : (
+                      customerOptions.map((c) => (
+                        <button
+                          key={c.id ?? 'WALK_IN'}
+                          type="button"
+                          onClick={() => handleSelectCustomer(c)}
+                          className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-[#EBF7F4] cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#1F2937]">{c.name}</span>
+                            {c.id !== null && (
+                              <span className="ml-2 rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#475569]">
+                                CUST-{c.id}
+                              </span>
+                            )}
+                          </div>
+                          <span className="shrink-0 text-[11px] font-semibold text-[#057A70] tabular-nums">
+                            {c.mobile || '—'}
+                          </span>
+                        </button>
+                      ))
+                    )}
                   </div>
                 )}
               </div>
@@ -593,6 +676,25 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                 Walk-in Customer
               </button>
             </div>
+            {selectedCustomer && (
+              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#EBF7F4]/60 px-3 py-1.5 text-[11px]">
+                <span className="font-bold text-[#083D31]">Selected Customer:</span>
+                <span className="font-extrabold text-[#057A70]">{selectedCustomer.name}</span>
+                {selectedCustomer.id !== null && (
+                  <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#374151] border border-[#3C9F89]/25">
+                    CUST-{selectedCustomer.id}
+                  </span>
+                )}
+                {selectedCustomer.mobile && (
+                  <span className="font-semibold text-[#374151] tabular-nums">{selectedCustomer.mobile}</span>
+                )}
+                {invoiceDetailLoading && (
+                  <span className="ml-auto inline-flex items-center gap-1 text-[#057A70] font-semibold">
+                    <RiRefreshLine className="h-3 w-3 animate-spin" /> Loading invoice items...
+                  </span>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Mobile / Tablet panel toggle (< 1280px) */}
