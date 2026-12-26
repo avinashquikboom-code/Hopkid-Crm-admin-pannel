@@ -1,5 +1,7 @@
 import React from 'react';
 import { RiArrowLeftSLine, RiArrowRightSLine, RiSearchLine } from '@remixicon/react';
+import type { ColumnDef } from '@tanstack/react-table';
+import { DataTable as TanStackDataTable } from '@/shared/components/data-table';
 
 /* ── 1. PrimaryButton / Button ─────────────────────────────────────────────── */
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'export' | 'cancel';
@@ -40,7 +42,7 @@ export interface PageHeaderProps {
 export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, actions, className = '' }) => (
   <div className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${className}`}>
     <div className="min-w-0">
-      <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#E43D78]">{title}</h1>
+      <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">{title}</h1>
       {subtitle && <p className="mt-0.5 text-xs font-medium text-[#6B7280]">{subtitle}</p>}
     </div>
     {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -163,54 +165,30 @@ export function DataTable<T>({
   emptyText = 'No data found',
   minWidthClass = 'min-w-[720px]',
 }: DataTableProps<T>) {
-  const alignCls = (a?: 'left' | 'center' | 'right') =>
-    a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : 'text-left';
+  const columnDefs = React.useMemo<ColumnDef<any, any>[]>(
+    () =>
+      columns.map((c) => ({
+        id: c.key,
+        accessorFn: (row: any) => row?.[c.key],
+        header: c.label,
+        meta: { align: c.align },
+        cell: (info) =>
+          c.render ? c.render(info.row.original, info.row.index) : String(info.getValue() ?? '—'),
+      })),
+    [columns]
+  );
 
   return (
-    <div className="overflow-x-auto">
-      <table className={`w-full ${minWidthClass} text-xs`}>
-        <thead className="border-y border-[#E5E7EB] bg-[#FFF8F2] text-[11px] font-extrabold uppercase tracking-wide text-[#E43D78]">
-          <tr>
-            {columns.map((c) => (
-              <th key={c.key} className={`whitespace-nowrap px-4 py-3 ${alignCls(c.align)}`}>
-                {c.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-[#E5E7EB]">
-          {loading ? (
-            <tr>
-              <td colSpan={columns.length} className="px-4 py-10 text-center font-semibold text-[#6B7280]">
-                Loading...
-              </td>
-            </tr>
-          ) : error ? (
-            <tr>
-              <td colSpan={columns.length} className="px-4 py-10 text-center font-semibold text-[#DC3545]">
-                {error}
-              </td>
-            </tr>
-          ) : rows.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length} className="px-4 py-10 text-center font-semibold text-[#6B7280]">
-                {emptyText}
-              </td>
-            </tr>
-          ) : (
-            rows.map((row, idx) => (
-              <tr key={rowKey(row, idx)} className="bg-white transition even:bg-[#FAFAFA] hover:bg-[#F5FAF8]">
-                {columns.map((c) => (
-                  <td key={c.key} className={`px-4 py-3 text-[#30343B] ${alignCls(c.align)}`}>
-                    {c.render ? c.render(row, idx) : String((row as Record<string, unknown>)[c.key] ?? '—')}
-                  </td>
-                ))}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+    <TanStackDataTable
+      data={rows as any[]}
+      columns={columnDefs}
+      getRowId={(r, i) => String(rowKey(r as T, i))}
+      loading={loading}
+      error={error}
+      emptyText={emptyText}
+      minWidthClass={minWidthClass}
+      enableSorting
+    />
   );
 }
 

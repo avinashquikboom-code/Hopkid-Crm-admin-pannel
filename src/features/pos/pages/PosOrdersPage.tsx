@@ -79,14 +79,14 @@ const EMPTY_SUMMARY: Summary = {
 
 const CHANNEL_BADGE: Record<string, { label: string; cls: string }> = {
   POS: { label: 'POS', cls: 'bg-[#F3F4F6] text-[#374151] border border-[#E5E7EB]' },
-  WEBSITE: { label: 'Website', cls: 'bg-[#EBF7F4] text-[#057A70] border border-[#3C9F89]/30' },
+  WEBSITE: { label: 'Website', cls: 'bg-[#EBF7F4] text-[#3C9F89] border border-[#3C9F89]/30' },
   CUSTOMER_APP: { label: 'Customer App', cls: 'bg-indigo-50 text-indigo-700 border border-indigo-200' },
 };
 
 const PAYMENT_BADGE: Record<string, string> = {
-  PAID: 'bg-[#EBF7F4] text-[#057A70]',
+  PAID: 'bg-[#EBF7F4] text-[#3C9F89]',
   PARTIAL: 'bg-amber-50 text-amber-700',
-  DUE: 'bg-[#FFE4D4] text-[#A7144C]',
+  DUE: 'bg-[#FFE4D4] text-[#3C9F89]',
   PENDING: 'bg-amber-50 text-amber-700',
   COD_PENDING: 'bg-orange-50 text-orange-700',
   FAILED: 'bg-rose-50 text-rose-700',
@@ -100,8 +100,8 @@ const ORDER_STATUS_BADGE: Record<string, string> = {
   PACKED: 'bg-purple-50 text-purple-700 border border-purple-200',
   READY_FOR_DISPATCH: 'bg-cyan-50 text-cyan-700 border border-cyan-200',
   DISPATCHED: 'bg-sky-50 text-sky-700 border border-sky-200',
-  DELIVERED: 'bg-[#EBF7F4] text-[#057A70] border border-[#3C9F89]/30',
-  COMPLETED: 'bg-[#EBF7F4] text-[#057A70] border border-[#3C9F89]/30',
+  DELIVERED: 'bg-[#EBF7F4] text-[#3C9F89] border border-[#3C9F89]/30',
+  COMPLETED: 'bg-[#EBF7F4] text-[#3C9F89] border border-[#3C9F89]/30',
   REJECTED: 'bg-rose-50 text-rose-700 border border-rose-200',
   CANCELLED: 'bg-rose-50 text-rose-700 border border-rose-200',
 };
@@ -274,7 +274,7 @@ export const PosOrdersPage: React.FC<{ title?: string }> = ({ title = 'POS Order
           type="button"
           disabled={actionBusy}
           onClick={() => updateOnlineStatus(ord, 'ACCEPTED_BY_STORE')}
-          className="inline-flex items-center gap-1 rounded-lg bg-[#3C9F89] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#318572] disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-lg bg-[#3C9F89] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#3C9F89] disabled:opacity-50 cursor-pointer"
         >
           <RiCheckLine className="h-3.5 w-3.5" /> Accept
         </button>
@@ -307,7 +307,7 @@ export const PosOrdersPage: React.FC<{ title?: string }> = ({ title = 'POS Order
           type="button"
           onClick={load}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEBEB] bg-white px-3.5 py-2 text-xs font-bold text-[#242424] hover:border-[#3C9F89] hover:text-[#057A70] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#EBEBEB] bg-white px-3.5 py-2 text-xs font-bold text-[#242424] hover:border-[#3C9F89] hover:text-[#3C9F89] cursor-pointer"
         >
           <RiRefreshLine className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -327,10 +327,10 @@ export const PosOrdersPage: React.FC<{ title?: string }> = ({ title = 'POS Order
           <p className="mt-1 text-xl font-extrabold text-[#242424]">{summary.posCount}</p>
         </div>
         <div className="rounded-2xl border border-[#3C9F89]/30 bg-[#EBF7F4]/60 p-3.5">
-          <p className="flex items-center gap-1 text-[11px] font-bold text-[#057A70]">
+          <p className="flex items-center gap-1 text-[11px] font-bold text-[#3C9F89]">
             <RiShoppingBag3Line className="h-3.5 w-3.5" /> Online Orders
           </p>
-          <p className="mt-1 text-xl font-extrabold text-[#057A70]">{summary.onlineCount}</p>
+          <p className="mt-1 text-xl font-extrabold text-[#3C9F89]">{summary.onlineCount}</p>
           {summary.pendingOnlineCount > 0 && (
             <p className="text-[10px] font-bold text-blue-700">{summary.pendingOnlineCount} awaiting accept</p>
           )}
@@ -477,13 +477,13 @@ export const PosOrdersPage: React.FC<{ title?: string }> = ({ title = 'POS Order
                 </tr>
               ) : (
                 items.map((row) => {
-                  const ch = CHANNEL_BADGE[row.channel] || { label: formatLabel(row.channel), cls: 'bg-[#EBF7F4] text-[#057A70] border border-[#3C9F89]/30' };
+                  const ch = CHANNEL_BADGE[row.channel] || { label: formatLabel(row.channel), cls: 'bg-[#EBF7F4] text-[#3C9F89] border border-[#3C9F89]/30' };
                   const payCls = PAYMENT_BADGE[row.payment_status] || 'bg-slate-100 text-slate-600';
                   const ordCls = ORDER_STATUS_BADGE[row.order_status] || 'bg-slate-100 text-slate-700 border border-slate-200';
                   return (
                     <tr key={row.row_id} className="hover:bg-[#F9FAFB]">
                       <td className="px-4 py-3">
-                        <div className="font-extrabold text-[#057A70]">{row.order_no}</div>
+                        <div className="font-extrabold text-[#3C9F89]">{row.order_no}</div>
                         <div className="text-[10px] font-semibold text-[#6B7280]">{row.item_count} item{row.item_count === 1 ? '' : 's'}</div>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">{row.order_date}</td>
@@ -518,7 +518,7 @@ export const PosOrdersPage: React.FC<{ title?: string }> = ({ title = 'POS Order
                           <button
                             type="button"
                             onClick={() => openRow(row)}
-                            className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer"
+                            className="rounded-lg p-1.5 text-[#545454] hover:bg-[#EBF7F4] hover:text-[#3C9F89] cursor-pointer"
                             title="View details"
                           >
                             <RiEyeLine className="h-4 w-4" />
@@ -604,7 +604,7 @@ export const PosOrdersPage: React.FC<{ title?: string }> = ({ title = 'POS Order
                 <p className="font-bold">Paid: {formatCurrency(selectedInvoice.invoice.paid_amount)}</p>
                 <p className="font-bold text-[#DB1215]">Due: {formatCurrency(selectedInvoice.invoice.due_amount)}</p>
               </div>
-              <p className="text-sm font-extrabold text-[#057A70]">Total: {formatCurrency(selectedInvoice.invoice.total_amount)}</p>
+              <p className="text-sm font-extrabold text-[#3C9F89]">Total: {formatCurrency(selectedInvoice.invoice.total_amount)}</p>
             </div>
 
             {selectedInvoice.invoice.due_amount > 0 && (
@@ -635,7 +635,7 @@ export const PosOrdersPage: React.FC<{ title?: string }> = ({ title = 'POS Order
             <div className="flex items-start justify-between border-b border-[#EBEBEB] pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-extrabold text-[#057A70]">{selectedOnline.order.order_no}</h2>
+                  <h2 className="text-lg font-extrabold text-[#3C9F89]">{selectedOnline.order.order_no}</h2>
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${(CHANNEL_BADGE[selectedOnline.order.channel] || CHANNEL_BADGE.WEBSITE).cls}`}>
                     {(CHANNEL_BADGE[selectedOnline.order.channel] || { label: formatLabel(selectedOnline.order.channel) }).label}
                   </span>

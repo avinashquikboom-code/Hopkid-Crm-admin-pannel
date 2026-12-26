@@ -227,8 +227,6 @@ export const SIDEBAR_NAV: NavGroup[] = [
       { label: 'Integration', path: '/settings/integration', icon: RiWebhookLine },
       { label: 'Email Configuration', path: '/settings/email', icon: RiMailLine },
       { label: 'Report Scheduler', path: '/settings/scheduler', icon: RiCalendarLine },
-      { label: 'Webhooks', path: '/settings/webhooks', icon: RiWebhookLine },
-      { label: 'Add Webhook', path: '/Webhook/WebhookAdd', icon: RiAddCircleLine },
       { label: 'POS Settings', path: '/settings/pos', icon: RiComputerLine },
       { label: 'Activity Logs', path: '/settings/activity-logs', icon: RiHistoryLine },
     ],

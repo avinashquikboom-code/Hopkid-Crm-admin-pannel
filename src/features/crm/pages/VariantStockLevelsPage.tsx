@@ -246,7 +246,7 @@ export const VariantStockLevelsPage: React.FC = () => {
             <RiStackLine className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">
+            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">
               Variant Stock Level
             </h1>
             <p className="text-xs font-semibold text-[#545454]">
@@ -330,7 +330,7 @@ export const VariantStockLevelsPage: React.FC = () => {
           <div className="overflow-x-auto rounded-xl border border-[#EBEBEB]">
             <table className="w-full min-w-[1040px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#EBEBEB] bg-[#FAF5E9] text-[10px] font-extrabold uppercase tracking-wide text-[#A7144C]">
+                <tr className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">
                   <th className="px-3 py-2.5">Branch</th>
                   <th className="px-2.5 py-2.5">Category</th>
                   <th className="px-2.5 py-2.5">Sub Category</th>
@@ -391,7 +391,7 @@ export const VariantStockLevelsPage: React.FC = () => {
         <div className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm space-y-3">
           {/* Set All Bar */}
           {configRows.length > 0 && (
-            <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl bg-[#FAF5E9] border border-[#EBE3D2] px-3 py-2 text-xs">
+            <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl bg-[#EBF7F4] border border-[#EBE3D2] px-3 py-2 text-xs">
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-[#545454]">Min Set All:</span>
                 <input type="number" min={0} value={setAllMin} onChange={(e) => setSetAllMin(e.target.value)} className="h-7 w-16 rounded-lg border border-[#EBEBEB] bg-white px-2 text-center font-bold" />
@@ -408,7 +408,7 @@ export const VariantStockLevelsPage: React.FC = () => {
           <div className="overflow-x-auto rounded-xl border border-[#EBEBEB]">
             <table className="w-full min-w-[780px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#EBEBEB] bg-[#FAF5E9] text-[10px] font-extrabold uppercase text-[#A7144C]">
+                <tr className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#057A70]">
                   <th className="px-3 py-2.5">Design No</th>
                   <th className="px-3 py-2.5">Product</th>
                   <th className="px-3 py-2.5">Item Code</th>

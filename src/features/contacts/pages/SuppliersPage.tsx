@@ -143,7 +143,7 @@ export const SuppliersPage: React.FC = () => {
       <div className="rounded-2xl border border-[#EBEBEB] bg-white p-5 sm:p-6 shadow-xs space-y-5">
         {/* Card Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3ECE2] pb-4">
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">
             Suppliers List
           </h1>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -196,7 +196,7 @@ export const SuppliersPage: React.FC = () => {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search company, GSTIN, contact, mobile..."
-              className="h-9 w-full rounded-xl border border-[#E2E8F0] bg-[#FAF8F4] pl-9 pr-3 text-xs font-semibold text-[#1F2937] outline-none transition-colors focus:border-[#3C9F89] focus:bg-white"
+              className="h-9 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pl-9 pr-3 text-xs font-semibold text-[#1F2937] outline-none transition-colors focus:border-[#3C9F89] focus:bg-white"
             />
           </div>
         </div>
@@ -210,8 +210,8 @@ export const SuppliersPage: React.FC = () => {
         {/* Table */}
         <div className="overflow-x-auto rounded-xl border border-[#F0E6D8]">
           <table className="w-full min-w-[820px] text-left text-xs">
-            <thead className="border-b border-[#EFE3D2] bg-[#FDF8F0]">
-              <tr className="text-[11px] font-extrabold uppercase tracking-wide text-[#A7144C]">
+            <thead className="border-b border-[#E5E7EB] bg-[#EAF6F2]">
+              <tr className="text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
                 <th className="px-4 py-3 w-28">Actions</th>
                 <th className="px-4 py-3">Supplier Company Name</th>
                 <th className="px-4 py-3">Contact Person Name</th>

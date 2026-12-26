@@ -343,7 +343,7 @@ export const StockTransferFormPage: React.FC = () => {
       {/* Page Title & Breadcrumb */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#B8326A]">
+          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">
             Add Stock Transfer
           </h1>
           <span
@@ -367,7 +367,7 @@ export const StockTransferFormPage: React.FC = () => {
       </div>
 
       {/* Card 1: Stock Transfer Information */}
-      <div className="rounded-2xl border border-[#EBE4D8] bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
         {/* Row 1: Four Columns */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -400,7 +400,7 @@ export const StockTransferFormPage: React.FC = () => {
               type="date"
               value={transferDate}
               onChange={(e) => setTransferDate(e.target.value)}
-              className="h-10 w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 text-xs font-semibold text-[#242424] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#242424] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
             />
           </div>
           <div>
@@ -412,7 +412,7 @@ export const StockTransferFormPage: React.FC = () => {
               readOnly
               value={savedTransferNo || ''}
               placeholder="Auto-generated on save"
-              className="h-10 w-full cursor-not-allowed rounded-xl border border-[#E5DFD3] bg-[#F3F4F6] px-3 text-xs font-extrabold text-[#057A70] placeholder:font-medium placeholder:text-[#9CA3AF] focus:outline-none"
+              className="h-10 w-full cursor-not-allowed rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-3 text-xs font-extrabold text-[#057A70] placeholder:font-medium placeholder:text-[#9CA3AF] focus:outline-none"
             />
           </div>
         </div>
@@ -426,7 +426,7 @@ export const StockTransferFormPage: React.FC = () => {
             <select
               value={transferMode}
               onChange={(e) => setTransferMode(e.target.value as TransferMode)}
-              className="h-10 w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 text-xs font-semibold text-[#242424] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#242424] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
             >
               <option value="MANUAL">Manual</option>
               <option value="PURCHASE">By Purchase</option>
@@ -457,8 +457,8 @@ export const StockTransferFormPage: React.FC = () => {
       </div>
 
       {/* Card 2: Product Selection */}
-      <div className="overflow-hidden rounded-2xl border border-[#EBE4D8] bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-[#F1ECE2] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-md">
             <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#057A70]" />
             <input
@@ -469,10 +469,10 @@ export const StockTransferFormPage: React.FC = () => {
               onBlur={() => window.setTimeout(() => setSearchFocused(false), 180)}
               onChange={(e) => setProdQuery(e.target.value)}
               placeholder="Search products for stock adjustment"
-              className="h-10 w-full rounded-xl border border-[#3C9F89]/60 bg-[#FAF8F4] pl-9 pr-3 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#057A70] focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-xl border border-[#3C9F89]/60 bg-[#F8FAFC] pl-9 pr-3 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#057A70] focus:bg-white focus:outline-none"
             />
             {searchFocused && (
-              <div className="absolute left-0 right-0 top-11 z-30 max-h-64 overflow-y-auto rounded-xl border border-[#E5DFD3] bg-white shadow-xl">
+              <div className="absolute left-0 right-0 top-11 z-30 max-h-64 overflow-y-auto rounded-xl border border-[#E5E7EB] bg-white shadow-xl">
                 {loadingVariants ? (
                   <p className="px-3 py-3 text-xs font-semibold text-[#6B7280]">Searching products...</p>
                 ) : visibleSuggestions.length === 0 ? (
@@ -512,7 +512,7 @@ export const StockTransferFormPage: React.FC = () => {
         {/* Desktop Product Table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[820px] text-left text-xs">
-            <thead className="border-b border-[#F1ECE2] bg-[#FAF5EB] text-[11px] font-extrabold uppercase tracking-wide text-[#B8326A]">
+            <thead className="border-b border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 <th className="w-14 px-4 py-3 text-center">SR</th>
                 <th className="px-4 py-3">BARCODE</th>
@@ -524,7 +524,7 @@ export const StockTransferFormPage: React.FC = () => {
                 <th className="w-20 px-4 py-3 text-center">ACTION</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1ECE2]">
+            <tbody className="divide-y divide-[#E5E7EB]">
               {lines.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">
@@ -533,7 +533,7 @@ export const StockTransferFormPage: React.FC = () => {
                 </tr>
               ) : (
                 lines.map((line, idx) => (
-                  <tr key={line.variantId} className="bg-white transition even:bg-[#FCFBF8] hover:bg-[#F5FAF8]">
+                  <tr key={line.variantId} className="bg-white transition even:bg-[#FFFFFF] hover:bg-[#EBF7F4]/60">
                     <td className="px-4 py-3 text-center font-bold text-[#6B7280]">{idx + 1}</td>
                     <td className="px-4 py-3 font-mono text-[11px] font-bold text-[#057A70]">{line.barcode}</td>
                     <td className="px-4 py-3 font-medium text-[#545454]">{line.designNo}</td>
@@ -546,11 +546,11 @@ export const StockTransferFormPage: React.FC = () => {
                     <td className="px-4 py-3 text-right font-semibold text-[#374151]">{formatMoney(line.wsp)}</td>
                     <td className="px-4 py-3 text-right font-bold text-[#242424]">{formatMoney(line.mrp)}</td>
                     <td className="px-4 py-3">
-                      <div className="mx-auto flex w-fit items-center overflow-hidden rounded-lg border border-[#E5DFD3] bg-white">
+                      <div className="mx-auto flex w-fit items-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-white">
                         <button
                           type="button"
                           onClick={() => updateQty(line.variantId, line.pendingStf - 1)}
-                          className="p-1.5 text-[#545454] hover:bg-[#FAF5EB]"
+                          className="p-1.5 text-[#545454] hover:bg-[#EBF7F4]"
                         >
                           <RiSubtractLine className="h-3.5 w-3.5" />
                         </button>
@@ -559,12 +559,12 @@ export const StockTransferFormPage: React.FC = () => {
                           min={1}
                           value={line.pendingStf}
                           onChange={(e) => updateQty(line.variantId, Number(e.target.value))}
-                          className="w-12 border-x border-[#E5DFD3] py-1 text-center text-xs font-extrabold text-[#057A70] focus:outline-none"
+                          className="w-12 border-x border-[#E5E7EB] py-1 text-center text-xs font-extrabold text-[#057A70] focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => updateQty(line.variantId, line.pendingStf + 1)}
-                          className="p-1.5 text-[#545454] hover:bg-[#FAF5EB]"
+                          className="p-1.5 text-[#545454] hover:bg-[#EBF7F4]"
                         >
                           <RiAddLine className="h-3.5 w-3.5" />
                         </button>
@@ -588,7 +588,7 @@ export const StockTransferFormPage: React.FC = () => {
         </div>
 
         {/* Mobile Product Cards */}
-        <div className="divide-y divide-[#F1ECE2] md:hidden">
+        <div className="divide-y divide-[#E5E7EB] md:hidden">
           {lines.length === 0 ? (
             <div className="px-4 py-8 text-center text-xs font-semibold text-[#6B7280]">
               No products added yet. Search above to add products.
@@ -614,7 +614,7 @@ export const StockTransferFormPage: React.FC = () => {
                     <RiDeleteBinLine className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#FAF8F4] px-3 py-2 text-xs">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#F8FAFC] px-3 py-2 text-xs">
                   <div className="space-y-0.5">
                     <p className="text-[11px] text-[#6B7280]">
                       WSP: <span className="font-bold text-[#374151]">{formatMoney(line.wsp)}</span>
@@ -623,7 +623,7 @@ export const StockTransferFormPage: React.FC = () => {
                       MRP: <span className="font-bold text-[#242424]">{formatMoney(line.mrp)}</span>
                     </p>
                   </div>
-                  <div className="flex items-center overflow-hidden rounded-lg border border-[#E5DFD3] bg-white">
+                  <div className="flex items-center overflow-hidden rounded-lg border border-[#E5E7EB] bg-white">
                     <button
                       type="button"
                       onClick={() => updateQty(line.variantId, line.pendingStf - 1)}
@@ -631,7 +631,7 @@ export const StockTransferFormPage: React.FC = () => {
                     >
                       <RiSubtractLine className="h-3.5 w-3.5" />
                     </button>
-                    <span className="w-9 border-x border-[#E5DFD3] py-1 text-center font-extrabold text-[#057A70]">
+                    <span className="w-9 border-x border-[#E5E7EB] py-1 text-center font-extrabold text-[#057A70]">
                       {line.pendingStf}
                     </span>
                     <button
@@ -650,7 +650,7 @@ export const StockTransferFormPage: React.FC = () => {
       </div>
 
       {/* Card 3: Shipping Details and Notes */}
-      <div className="space-y-4 rounded-2xl border border-[#EBE4D8] bg-white p-5 shadow-sm">
+      <div className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
         <div>
           <button
             type="button"
@@ -663,7 +663,7 @@ export const StockTransferFormPage: React.FC = () => {
           </button>
 
           {shippingOpen && (
-            <div className="mt-4 grid grid-cols-1 gap-4 rounded-xl border border-[#F1ECE2] bg-[#FAF8F4] p-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-4 grid grid-cols-1 gap-4 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4 md:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label className="mb-1 block text-xs font-bold text-[#374151]">Vehicle No.</label>
                 <input
@@ -671,7 +671,7 @@ export const StockTransferFormPage: React.FC = () => {
                   value={vehicleNo}
                   onChange={(e) => setVehicleNo(e.target.value)}
                   placeholder="e.g. GJ06AB1234"
-                  className="h-10 w-full rounded-xl border border-[#E5DFD3] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
                 />
               </div>
               <div>
@@ -681,7 +681,7 @@ export const StockTransferFormPage: React.FC = () => {
                   value={transporter}
                   onChange={(e) => setTransporter(e.target.value)}
                   placeholder="Enter transporter"
-                  className="h-10 w-full rounded-xl border border-[#E5DFD3] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
                 />
               </div>
               <div>
@@ -691,7 +691,7 @@ export const StockTransferFormPage: React.FC = () => {
                   value={lrNo}
                   onChange={(e) => setLrNo(e.target.value)}
                   placeholder="Enter LR number"
-                  className="h-10 w-full rounded-xl border border-[#E5DFD3] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
                 />
               </div>
               <div>
@@ -700,7 +700,7 @@ export const StockTransferFormPage: React.FC = () => {
                   type="date"
                   value={expectedDate}
                   onChange={(e) => setExpectedDate(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-[#E5DFD3] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
                 />
               </div>
               <div className="md:col-span-2 lg:col-span-4">
@@ -710,7 +710,7 @@ export const StockTransferFormPage: React.FC = () => {
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
                   placeholder="Optional delivery address or dock instructions"
-                  className="h-10 w-full rounded-xl border border-[#E5DFD3] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
+                  className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 text-xs font-semibold focus:border-[#3C9F89] focus:outline-none"
                 />
               </div>
             </div>
@@ -728,7 +728,7 @@ export const StockTransferFormPage: React.FC = () => {
             value={note}
             onChange={(e) => setNote(e.target.value.slice(0, 200))}
             placeholder="Enter Note (max 200 characters)"
-            className="w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2.5 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
+            className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-2.5 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
           />
         </div>
       </div>
@@ -763,7 +763,7 @@ export const StockTransferFormPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate('/stock-transfer/list')}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-5 py-2.5 text-xs font-extrabold text-[#374151] transition hover:bg-[#F3EEE4]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-5 py-2.5 text-xs font-extrabold text-[#374151] transition hover:bg-[#EBF7F4]"
         >
           Cancel
         </button>

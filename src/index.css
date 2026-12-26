@@ -4,14 +4,14 @@
 
 @theme {
   --font-sans: 'Inter', sans-serif;
-  --font-brand: 'Fredoka', sans-serif;
+  --font-brand: 'Inter', sans-serif;
   --font-body: 'Inter', sans-serif;
   --font-mono: 'Inter', sans-serif;
   --color-brand-primary: #3C9F89;
   --color-brand-secondary: #278B77;
   --color-brand-accent: #E5A000;
-  --color-brand-berry: #E43D78;
-  --color-table-header: #FFF8F2;
+  --color-brand-berry: #057A70;
+  --color-table-header: #EBF7F4;
   --color-mint-bg: #EBF7F4;
   --color-peach-pastel: #FFE4D4;
   --color-lemon-pastel: #F1F3CD;

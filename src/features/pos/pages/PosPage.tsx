@@ -997,7 +997,7 @@ export const PosPage: React.FC = () => {
   return (
     <div className="font-body flex min-h-screen flex-col bg-[#F3F5F7] text-[#1F2937] lg:h-screen lg:overflow-hidden">
       {/* Top POS Header — Dark Green Hopkid Theme */}
-      <header className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#083D31] via-[#0B4F3F] to-[#0D5C49] px-3 sm:px-4 py-2 text-white shadow-md no-print">
+      <header className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-[#3C9F89] via-[#3C9F89] to-[#3C9F89] px-3 sm:px-4 py-2 text-white shadow-md no-print">
         {/* Left: Logo + Billing Date */}
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center pr-3 border-r border-white/20">
@@ -1187,8 +1187,8 @@ export const PosPage: React.FC = () => {
                 <span className="rounded-full bg-[#3C9F89] px-2.5 py-0.5 text-[10px] font-extrabold text-white">
                   ONLINE ORDER
                 </span>
-                <span className="font-extrabold text-[#057A70]">{loadedOnlineOrder.order_no}</span>
-                <span className="rounded-full bg-white border border-[#3C9F89]/30 px-2 py-0.5 text-[10px] font-bold text-[#057A70]">
+                <span className="font-extrabold text-[#3C9F89]">{loadedOnlineOrder.order_no}</span>
+                <span className="rounded-full bg-white border border-[#3C9F89]/30 px-2 py-0.5 text-[10px] font-bold text-[#3C9F89]">
                   {loadedOnlineOrder.order_status.replace(/_/g, ' ')}
                 </span>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
@@ -1216,7 +1216,7 @@ export const PosPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => resetBill()}
-                  className="rounded-lg p-1 text-[#057A70] hover:bg-white cursor-pointer"
+                  className="rounded-lg p-1 text-[#3C9F89] hover:bg-white cursor-pointer"
                   title="Detach online order and clear cart"
                 >
                   <RiCloseLine className="h-4 w-4" />
@@ -1226,7 +1226,7 @@ export const PosPage: React.FC = () => {
           )}
 
           {/* Second Row: Cream/White Search & Billing Controls Toolbar */}
-          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#EBE3D2] bg-[#FAF5E9] p-2 shadow-2xs sm:grid-cols-2 lg:grid-cols-12 items-center">
+          <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#EBE3D2] bg-[#EBF7F4] p-2 shadow-2xs sm:grid-cols-2 lg:grid-cols-12 items-center">
             <div className="relative lg:col-span-6">
               <RiBarcodeLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3C9F89]" />
               <input
@@ -1328,14 +1328,14 @@ export const PosPage: React.FC = () => {
                           <div className="min-w-0">
                             <p className="truncate text-xs font-bold text-[#1F2937]">{v.product_name}</p>
                             <p className="truncate text-[10px] font-semibold text-[#6B7280]">
-                              <span className="font-mono text-[#057A70]">{v.item_code}</span>
+                              <span className="font-mono text-[#3C9F89]">{v.item_code}</span>
                               {v.barcode ? ` · BC: ${v.barcode}` : ' · No Barcode'}
                               {(v.size_name || v.color_name) ? ` · ${v.size_name || '—'} / ${v.color_name || '—'}` : ''}
                             </p>
                           </div>
                         </div>
                         <div className="shrink-0 text-right">
-                          <p className="text-xs font-extrabold tabular-nums text-[#057A70]">{formatCurrency(v.selling_price ?? v.mrp)}</p>
+                          <p className="text-xs font-extrabold tabular-nums text-[#3C9F89]">{formatCurrency(v.selling_price ?? v.mrp)}</p>
                           <p className="text-[10px] tabular-nums text-[#6B7280]">
                             MRP {formatCurrency(v.mrp ?? v.selling_price)} ·{' '}
                             <span className={outOfStock ? 'font-bold text-red-600' : 'font-bold text-[#1F2937]'}>
@@ -1408,7 +1408,7 @@ export const PosPage: React.FC = () => {
           <div className="flex-1 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-2xs flex flex-col min-h-[260px] lg:min-h-0">
             <div className="overflow-auto flex-1 flex flex-col">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 z-10 bg-[#EBF7F4]/95 backdrop-blur-xs border-b border-[#D1EAE2] text-[#057A70]">
+                <thead className="sticky top-0 z-10 bg-[#EBF7F4]/95 backdrop-blur-xs border-b border-[#D1EAE2] text-[#3C9F89]">
                   <tr>
                     <th className="px-3 py-2.5 font-extrabold">Sr.</th>
                     <th className="px-3 py-2.5 font-extrabold">Item Code</th>
@@ -1454,7 +1454,7 @@ export const PosPage: React.FC = () => {
                       return (
                         <tr key={item.variant_id} className="transition-colors hover:bg-[#F9FAFB]">
                           <td className="px-3 py-2.5 font-bold text-[#6B7280]">{idx + 1}</td>
-                          <td className="px-3 py-2.5 font-bold text-[#057A70]">{item.item_code}</td>
+                          <td className="px-3 py-2.5 font-bold text-[#3C9F89]">{item.item_code}</td>
                           <td className="px-3 py-2.5">
                             <p className="font-bold text-[#1F2937]">{item.product_name}</p>
                             <p className="mt-0.5 text-[10px] font-medium text-[#6B7280]">Avail: {item.stock_qty}</p>
@@ -1466,7 +1466,7 @@ export const PosPage: React.FC = () => {
                                 disabled={isOnlineOrder || item.qty <= 1}
                                 title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Decrease quantity'}
                                 onClick={() => updateItemQty(item.qty - 1)}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#EBF7F4] text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#EBF7F4] text-[#3C9F89] transition-colors hover:bg-[#3C9F89] hover:text-white active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                 aria-label="Decrease quantity"
                               >
                                 <RemixSubtractLine className="h-4 w-4" />
@@ -1497,7 +1497,7 @@ export const PosPage: React.FC = () => {
                                 disabled={isOnlineOrder || (item.stock_qty > 0 && item.qty >= item.stock_qty)}
                                 title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Increase quantity'}
                                 onClick={() => updateItemQty(item.qty + 1)}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#EBF7F4] text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#EBF7F4] text-[#3C9F89] transition-colors hover:bg-[#3C9F89] hover:text-white active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                 aria-label="Increase quantity"
                               >
                                 <RemixAddLine className="h-4 w-4" />
@@ -1521,7 +1521,7 @@ export const PosPage: React.FC = () => {
                                   )
                                 );
                               }}
-                              className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3C9F89] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                             />
                           </td>
                           <td className="px-3 py-2.5">
@@ -1540,11 +1540,11 @@ export const PosPage: React.FC = () => {
                                   )
                                 );
                               }}
-                              className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="w-14 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-xs font-bold tabular-nums focus:border-[#3C9F89] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                             />
                           </td>
                           <td className="px-3 py-2.5 font-bold tabular-nums">{formatCurrency(item.unit_cost)}</td>
-                          <td className="px-3 py-2.5 font-extrabold tabular-nums text-[#057A70]">{formatCurrency(net)}</td>
+                          <td className="px-3 py-2.5 font-extrabold tabular-nums text-[#3C9F89]">{formatCurrency(net)}</td>
                           <td className="px-3 py-2.5">
                             <select
                               value={item.salesman_id}
@@ -1555,7 +1555,7 @@ export const PosPage: React.FC = () => {
                                   )
                                 )
                               }
-                              className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-[11px] font-semibold focus:border-[#3BA38B] focus:outline-none"
+                              className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1 text-[11px] font-semibold focus:border-[#3C9F89] focus:outline-none"
                             >
                               <option value="">None</option>
                               {salesmen.map((s) => (
@@ -1602,7 +1602,7 @@ export const PosPage: React.FC = () => {
           </div>
 
           {/* Horizontal 7-Card Billing Summary Strip */}
-          <div className="rounded-2xl border border-[#EBE3D2] bg-[#FAF5E9] p-2 shadow-2xs">
+          <div className="rounded-2xl border border-[#EBE3D2] bg-[#EBF7F4] p-2 shadow-2xs">
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-7">
               <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
                 <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Quantity</p>
@@ -1625,7 +1625,7 @@ export const PosPage: React.FC = () => {
                   title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
                   value={additionalCharges}
                   onChange={(e) => !isOnlineOrder && setAdditionalCharges(Number(e.target.value))}
-                  className="mt-0.5 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-center text-xs font-extrabold tabular-nums text-[#1F2937] focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="mt-0.5 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-center text-xs font-extrabold tabular-nums text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
               <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
@@ -1641,7 +1641,7 @@ export const PosPage: React.FC = () => {
                   title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : undefined}
                   value={flatDiscount}
                   onChange={(e) => !isOnlineOrder && setFlatDiscount(Number(e.target.value))}
-                  className="mt-0.5 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-center text-xs font-extrabold tabular-nums text-[#1F2937] focus:border-[#3BA38B] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="mt-0.5 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-center text-xs font-extrabold tabular-nums text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
               <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
@@ -1655,9 +1655,9 @@ export const PosPage: React.FC = () => {
 
           {/* Payment Actions Bar */}
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-sm space-y-2">
-            <div className="flex items-center justify-between rounded-xl border border-[#0B4F3F]/20 bg-[#EBF7F4] px-3.5 py-1.5">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#083D31]">Payable Total</span>
-              <span className="text-lg font-extrabold tabular-nums text-[#083D31]">{formatCurrency(finalTotal)}</span>
+            <div className="flex items-center justify-between rounded-xl border border-[#3C9F89]/20 bg-[#EBF7F4] px-3.5 py-1.5">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#3C9F89]">Payable Total</span>
+              <span className="text-lg font-extrabold tabular-nums text-[#3C9F89]">{formatCurrency(finalTotal)}</span>
             </div>
 
             {/* Row 1: 8 Primary Dark Green Payment Actions */}
@@ -1667,7 +1667,7 @@ export const PosPage: React.FC = () => {
                 disabled={isOnlineOrderMode || isPaymentProcessing}
                 title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Pay Later (F11)'}
                 onClick={() => !isOnlineOrderMode && performCheckout('PAY_LATER')}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiTimeLine className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Pay Later (F11)</span>
@@ -1676,7 +1676,7 @@ export const PosPage: React.FC = () => {
                 type="button"
                 disabled={isPaymentProcessing}
                 onClick={() => setActiveModal('COUPON')}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiCoupon3Line className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Apply Coupon</span>
@@ -1686,7 +1686,7 @@ export const PosPage: React.FC = () => {
                 disabled={isOnlineOrderMode || isPaymentProcessing}
                 title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Redeem Credit'}
                 onClick={() => !isOnlineOrderMode && setActiveModal('REDEEM_CREDIT')}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiCoinLine className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Redeem Credit</span>
@@ -1696,7 +1696,7 @@ export const PosPage: React.FC = () => {
                 disabled={!isOnlineOrderMode || !isPaymentAllowed || isPaymentProcessing}
                 title={!isOnlineOrderMode ? 'Load an Ecommerce online order to use Online Payment.' : paymentButtonTooltip}
                 onClick={() => isOnlineOrderMode && performCheckout('ONLINE')}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiGlobalLine className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Online Payment</span>
@@ -1705,7 +1705,7 @@ export const PosPage: React.FC = () => {
                 type="button"
                 disabled={isPaymentProcessing}
                 onClick={() => performCheckout('HOLD', { hold: true })}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiPauseCircleLine className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Hold (F6)</span>
@@ -1715,7 +1715,7 @@ export const PosPage: React.FC = () => {
                 disabled={isOnlineOrderMode || isPaymentProcessing}
                 title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'UPI (F5)'}
                 onClick={() => !isOnlineOrderMode && performCheckout('UPI')}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiQrCodeLine className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">UPI (F5)</span>
@@ -1725,7 +1725,7 @@ export const PosPage: React.FC = () => {
                 disabled={isOnlineOrderMode || isPaymentProcessing}
                 title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Cash (F4)'}
                 onClick={() => !isOnlineOrderMode && performCheckout('CASH')}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiMoneyRupeeCircleLine className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Cash (F4)</span>
@@ -1735,7 +1735,7 @@ export const PosPage: React.FC = () => {
                 disabled={isOnlineOrderMode || isPaymentProcessing}
                 title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Card (F3)'}
                 onClick={() => !isOnlineOrderMode && performCheckout('CARD')}
-                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiBankCardLine className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Card (F3)</span>
@@ -1748,7 +1748,7 @@ export const PosPage: React.FC = () => {
                 type="button"
                 disabled={isPaymentProcessing}
                 onClick={() => setActiveModal('VOUCHER')}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiGiftLine className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Apply Voucher</span>
@@ -1765,7 +1765,7 @@ export const PosPage: React.FC = () => {
                     setActiveModal('MULTIPLE_PAYMENT');
                   }
                 }}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#0D5C49] to-[#083D31] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiWallet3Line className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Multiple (F12)</span>
@@ -1775,7 +1775,7 @@ export const PosPage: React.FC = () => {
                 disabled={isOnlineOrderMode || isPaymentProcessing}
                 title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'UPI & Print (F10)'}
                 onClick={() => !isOnlineOrderMode && performCheckout('UPI', { print: true })}
-                className="lg:col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#C2185B] via-[#D81B60] to-[#A7144C] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#D81B60]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="lg:col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#3C9F89] via-[#3C9F89] to-[#3C9F89] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiPrinterFill className="h-4 w-4 shrink-0" />
                 <span className="truncate">UPI &amp; Print (F10)</span>
@@ -1785,7 +1785,7 @@ export const PosPage: React.FC = () => {
                 disabled={isOnlineOrderMode || isPaymentProcessing}
                 title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Card & Print (F9)'}
                 onClick={() => !isOnlineOrderMode && performCheckout('CARD', { print: true })}
-                className="lg:col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#C2185B] via-[#D81B60] to-[#A7144C] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#D81B60]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="lg:col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#3C9F89] via-[#3C9F89] to-[#3C9F89] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiPrinterFill className="h-4 w-4 shrink-0" />
                 <span className="truncate">Card &amp; Print (F9)</span>
@@ -1795,7 +1795,7 @@ export const PosPage: React.FC = () => {
                 disabled={isOnlineOrderMode || isPaymentProcessing}
                 title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Cash & Print (F8)'}
                 onClick={() => !isOnlineOrderMode && performCheckout('CASH', { print: true })}
-                className="lg:col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#C2185B] via-[#D81B60] to-[#A7144C] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#D81B60]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="lg:col-span-2 flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#3C9F89] via-[#3C9F89] to-[#3C9F89] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiPrinterFill className="h-4 w-4 shrink-0" />
                 <span className="truncate">Cash &amp; Print (F8)</span>
@@ -1850,13 +1850,13 @@ export const PosPage: React.FC = () => {
                     }}
                     className={
                       btn.primary
-                        ? `flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border border-[#3C9F89] bg-[#3C9F89] px-1.5 py-2 text-center text-[10.5px] font-bold leading-tight text-white shadow-sm transition-all hover:bg-[#057A70] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.97] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                        ? `flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border border-[#3C9F89] bg-[#3C9F89] px-1.5 py-2 text-center text-[10.5px] font-bold leading-tight text-white shadow-sm transition-all hover:bg-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.97] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
                             (btn.key === 'SALE_RETURN' && workspace === 'saleReturn') ||
                             (btn.key === 'SALES_EXCHANGE' && workspace === 'saleExchange')
-                              ? 'ring-2 ring-[#057A70] ring-offset-1 bg-[#057A70]'
+                              ? 'ring-2 ring-[#3C9F89] ring-offset-1 bg-[#3C9F89]'
                               : ''
                           }`
-                        : 'flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-1.5 py-2 text-center text-[10.5px] font-bold leading-tight text-[#1F2937] shadow-2xs transition-all hover:border-[#3C9F89]/60 hover:bg-[#EBF7F4] hover:text-[#057A70] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/25 active:scale-[0.97] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed'
+                        : 'flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-1.5 py-2 text-center text-[10.5px] font-bold leading-tight text-[#1F2937] shadow-2xs transition-all hover:border-[#3C9F89]/60 hover:bg-[#EBF7F4] hover:text-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/25 active:scale-[0.97] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed'
                     }
                   >
                     <Icon className={`h-4 w-4 shrink-0 ${btn.primary ? 'text-white' : 'text-[#3C9F89]'}`} />
@@ -1871,10 +1871,10 @@ export const PosPage: React.FC = () => {
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3 text-xs shadow-sm shrink-0">
             <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2 mb-2">
               <div className="flex items-center gap-1.5">
-                <RiUser3Line className="h-4 w-4 text-[#057A70]" />
-                <span className="font-brand text-xs font-extrabold text-[#057A70]">Customer Details</span>
+                <RiUser3Line className="h-4 w-4 text-[#3C9F89]" />
+                <span className="font-brand text-xs font-extrabold text-[#3C9F89]">Customer Details</span>
               </div>
-              <span className="rounded-full border border-[#3C9F89]/25 bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-extrabold text-[#057A70]">
+              <span className="rounded-full border border-[#3C9F89]/25 bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-extrabold text-[#3C9F89]">
                 {customer?.membership_tier || 'Walk-In'}
               </span>
             </div>
@@ -1886,7 +1886,7 @@ export const PosPage: React.FC = () => {
               {customer?.gstin && (
                 <div className="flex items-center justify-between gap-2 py-1">
                   <span className="text-[#6B7280] font-medium">GSTIN</span>
-                  <span className="font-bold text-right font-mono text-[#057A70] truncate">{customer.gstin}</span>
+                  <span className="font-bold text-right font-mono text-[#3C9F89] truncate">{customer.gstin}</span>
                 </div>
               )}
               <div className="flex items-center justify-between gap-2 py-1">
@@ -1923,7 +1923,7 @@ export const PosPage: React.FC = () => {
               </div>
               <div className="flex items-center justify-between gap-2 py-1">
                 <span className="text-[#6B7280] font-medium">Credits</span>
-                <span className="font-extrabold text-right tabular-nums text-[#057A70]">{customer ? formatCurrency(customer.credit_balance) : '₹0.00'}</span>
+                <span className="font-extrabold text-right tabular-nums text-[#3C9F89]">{customer ? formatCurrency(customer.credit_balance) : '₹0.00'}</span>
               </div>
             </div>
           </div>
@@ -1931,8 +1931,8 @@ export const PosPage: React.FC = () => {
           {/* Last Bill Information Card */}
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3 text-xs shadow-sm space-y-2.5 shrink-0">
             <div className="flex items-center gap-1.5 border-b border-[#F1F5F9] pb-2">
-              <RiBillLine className="h-4 w-4 text-[#057A70]" />
-              <span className="font-brand text-xs font-extrabold text-[#057A70]">Last Bill Information</span>
+              <RiBillLine className="h-4 w-4 text-[#3C9F89]" />
+              <span className="font-brand text-xs font-extrabold text-[#3C9F89]">Last Bill Information</span>
             </div>
             <div className="space-y-1 text-[11px]">
               <div className="flex items-center justify-between gap-2">
@@ -2052,7 +2052,7 @@ export const PosPage: React.FC = () => {
                   ['F8', 'Cash & Print'], ['F9', 'Card & Print'], ['F10', 'UPI & Print'], ['F11', 'Pay Later'], ['F12', 'Multiple Payment'],
                 ].map(([k, v]) => (
                   <div key={k} className="flex justify-between rounded-xl bg-[#F8F8F8] px-3 py-2">
-                    <span className="font-extrabold text-[#057A70]">{k}</span>
+                    <span className="font-extrabold text-[#3C9F89]">{k}</span>
                     <span className="font-semibold">{v}</span>
                   </div>
                 ))}
@@ -2062,14 +2062,14 @@ export const PosPage: React.FC = () => {
             {activeModal === 'COUPON' && (
               <div className="space-y-3">
                 <input value={couponCode} onChange={(e) => setCouponCode(e.target.value)} placeholder="Enter coupon (e.g. HOPKID10)" className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-bold uppercase" />
-                <button type="button" onClick={applyCouponCode} className="w-full rounded-xl bg-[#3BA38B] py-2 text-xs font-extrabold text-white">Apply Coupon</button>
+                <button type="button" onClick={applyCouponCode} className="w-full rounded-xl bg-[#3C9F89] py-2 text-xs font-extrabold text-white">Apply Coupon</button>
               </div>
             )}
 
             {activeModal === 'VOUCHER' && (
               <div className="space-y-3">
                 <input value={voucherCode} onChange={(e) => setVoucherCode(e.target.value)} placeholder="Enter voucher code (e.g. HKGIFT500)" className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 text-xs font-bold uppercase" />
-                <button type="button" onClick={applyVoucherCode} className="w-full rounded-xl bg-[#3BA38B] py-2 text-xs font-extrabold text-white">Apply Gift Voucher</button>
+                <button type="button" onClick={applyVoucherCode} className="w-full rounded-xl bg-[#3C9F89] py-2 text-xs font-extrabold text-white">Apply Gift Voucher</button>
               </div>
             )}
 
@@ -2077,7 +2077,7 @@ export const PosPage: React.FC = () => {
               <div className="space-y-3 text-xs">
                 <p>Available Loyalty Points: <strong>{customer?.loyalty_points || 0}</strong></p>
                 <input type="number" max={customer?.loyalty_points || 0} value={redeemedLoyalty} onChange={(e) => setRedeemedLoyalty(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 font-bold" />
-                <button type="button" onClick={() => setActiveModal(null)} className="w-full rounded-xl bg-[#3BA38B] py-2 font-extrabold text-white">Apply Points</button>
+                <button type="button" onClick={() => setActiveModal(null)} className="w-full rounded-xl bg-[#3C9F89] py-2 font-extrabold text-white">Apply Points</button>
               </div>
             )}
 
@@ -2085,13 +2085,13 @@ export const PosPage: React.FC = () => {
               <div className="space-y-3 text-xs">
                 <p>Available Customer Credits: <strong>{formatCurrency(customer?.credit_balance || 0)}</strong></p>
                 <input type="number" max={customer?.credit_balance || 0} value={redeemedCredits} onChange={(e) => setRedeemedCredits(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3 py-2 font-bold" />
-                <button type="button" onClick={() => setActiveModal(null)} className="w-full rounded-xl bg-[#3BA38B] py-2 font-extrabold text-white">Apply Credits</button>
+                <button type="button" onClick={() => setActiveModal(null)} className="w-full rounded-xl bg-[#3C9F89] py-2 font-extrabold text-white">Apply Credits</button>
               </div>
             )}
 
             {activeModal === 'MULTIPLE_PAYMENT' && (
               <div className="space-y-3 text-xs">
-                <p className="font-bold">Final Total: <span className="text-[#057A70]">{formatCurrency(finalTotal)}</span></p>
+                <p className="font-bold">Final Total: <span className="text-[#3C9F89]">{formatCurrency(finalTotal)}</span></p>
                 <div><label className="block font-bold mb-1">Cash</label><input type="number" value={splitCash} onChange={(e) => setSplitCash(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2 font-bold" /></div>
                 <div><label className="block font-bold mb-1">UPI</label><input type="number" value={splitUpi} onChange={(e) => setSplitUpi(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2 font-bold" /></div>
                 <div><label className="block font-bold mb-1">Card</label><input type="number" value={splitCard} onChange={(e) => setSplitCard(Number(e.target.value))} className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2 font-bold" /></div>
@@ -2106,7 +2106,7 @@ export const PosPage: React.FC = () => {
                     setActiveModal(null);
                     performCheckout('MULTIPLE', { payments });
                   }}
-                  className="w-full rounded-xl bg-[#3BA38B] py-2.5 font-extrabold text-white"
+                  className="w-full rounded-xl bg-[#3C9F89] py-2.5 font-extrabold text-white"
                 >
                   Confirm Split Payment
                 </button>
@@ -2121,7 +2121,7 @@ export const PosPage: React.FC = () => {
                 </select>
                 <input type="number" min={1} value={cashAmount} onChange={(e) => setCashAmount(Number(e.target.value))} placeholder="Amount" className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2 font-bold" />
                 <input value={cashNotes} onChange={(e) => setCashNotes(e.target.value)} placeholder="Remarks..." className="w-full rounded-xl border border-[#EBEBEB] px-3 py-2" />
-                <button type="submit" className="w-full rounded-xl bg-[#3BA38B] py-2 font-extrabold text-white">Save Cash Entry</button>
+                <button type="submit" className="w-full rounded-xl bg-[#3C9F89] py-2 font-extrabold text-white">Save Cash Entry</button>
               </form>
             )}
 
@@ -2130,10 +2130,10 @@ export const PosPage: React.FC = () => {
                 {modalData.map((h: any) => (
                   <div key={h.id} className="flex items-center justify-between rounded-xl border border-[#EBEBEB] p-3">
                     <div>
-                      <p className="font-extrabold text-[#057A70]">{h.invoice_no}</p>
+                      <p className="font-extrabold text-[#3C9F89]">{h.invoice_no}</p>
                       <p className="text-[#545454]">{h.customer_name} · {formatCurrency(h.total_amount)}</p>
                     </div>
-                    <button type="button" onClick={() => resumeHeldBill(h.id)} className="rounded-lg bg-[#3BA38B] px-3 py-1.5 font-bold text-white">Resume</button>
+                    <button type="button" onClick={() => resumeHeldBill(h.id)} className="rounded-lg bg-[#3C9F89] px-3 py-1.5 font-bold text-white">Resume</button>
                   </div>
                 ))}
                 {modalData.length === 0 && <p className="text-center py-4 text-[#545454]">No held bills.</p>}
@@ -2153,7 +2153,7 @@ export const PosPage: React.FC = () => {
                       <p className="font-extrabold">{v.product_name}</p>
                       <p className="text-[#545454]">{v.item_code} · Stock: {v.stock_qty}</p>
                     </div>
-                    <span className="font-extrabold text-[#057A70]">{formatCurrency(v.selling_price)}</span>
+                    <span className="font-extrabold text-[#3C9F89]">{formatCurrency(v.selling_price)}</span>
                   </button>
                 ))}
               </div>
@@ -2164,7 +2164,7 @@ export const PosPage: React.FC = () => {
                 {modalData.map((r: any) => (
                   <div key={r.id} className="flex items-center justify-between rounded-xl border border-[#EBEBEB] p-2.5">
                     <span className="font-bold">{r.order_no || r.credit_note_no}</span>
-                    <span className="font-extrabold text-[#057A70]">{formatCurrency(r.total_amount ?? r.balance_amount)}</span>
+                    <span className="font-extrabold text-[#3C9F89]">{formatCurrency(r.total_amount ?? r.balance_amount)}</span>
                   </div>
                 ))}
                 {modalData.length === 0 && <p className="text-center py-4 text-[#545454]">No records found.</p>}
@@ -2292,7 +2292,7 @@ export const PosPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={addCustomerSaving}
-                  className="rounded-xl bg-[#3C9F89] px-5 py-2 font-extrabold text-white hover:bg-[#318572] disabled:opacity-60 cursor-pointer"
+                  className="rounded-xl bg-[#3C9F89] px-5 py-2 font-extrabold text-white hover:bg-[#3C9F89] disabled:opacity-60 cursor-pointer"
                 >
                   {addCustomerSaving ? 'Saving...' : 'Save Customer'}
                 </button>
@@ -2377,7 +2377,7 @@ export const PosPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={openingCashSaving}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#3C9F89] px-5 py-2 font-extrabold text-white hover:bg-[#318572] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#3C9F89] px-5 py-2 font-extrabold text-white hover:bg-[#3C9F89] disabled:opacity-60 cursor-pointer"
                 >
                   {openingCashSaving ? 'Saving...' : 'Save Opening Cash'}
                 </button>

@@ -264,10 +264,10 @@ export const EmployeesPage: React.FC = () => {
           </p>
         </div>
         <div className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm">
-          <span className="rounded-lg bg-[#FFF2F6] px-2 py-0.5 text-[11px] font-bold text-[#A7144C]">
+          <span className="rounded-lg bg-[#EBF7F4] px-2 py-0.5 text-[11px] font-bold text-[#057A70]">
             Inactive Employees
           </span>
-          <p className="mt-3 text-xl font-extrabold text-[#A7144C] tabular-nums">
+          <p className="mt-3 text-xl font-extrabold text-[#057A70] tabular-nums">
             {formatNumber(stats.inactive)}
           </p>
         </div>
@@ -331,7 +331,7 @@ export const EmployeesPage: React.FC = () => {
 
       {/* Error State */}
       {error && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F3B8CC] bg-[#FFF2F6] px-4 py-3 text-xs font-semibold text-[#A7144C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#3C9F89] bg-[#EBF7F4] px-4 py-3 text-xs font-semibold text-[#057A70]">
           <div className="flex items-center gap-2">
             <RiErrorWarningLine className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -339,7 +339,7 @@ export const EmployeesPage: React.FC = () => {
           <button
             type="button"
             onClick={loadData}
-            className="rounded-xl bg-[#A7144C] px-3 py-1.5 font-bold text-white"
+            className="rounded-xl bg-[#057A70] px-3 py-1.5 font-bold text-white"
           >
             Retry
           </button>
@@ -450,7 +450,7 @@ export const EmployeesPage: React.FC = () => {
                         className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
                           emp.isActive
                             ? 'bg-[#EBF7F4] text-[#057A70]'
-                            : 'bg-[#FFF2F6] text-[#A7144C]'
+                            : 'bg-[#EBF7F4] text-[#057A70]'
                         }`}
                       >
                         {emp.status}
@@ -488,7 +488,7 @@ export const EmployeesPage: React.FC = () => {
                               title={emp.isActive ? 'Deactivate Employee' : 'Activate Employee'}
                               className={`rounded-lg p-1.5 ${
                                 emp.isActive
-                                  ? 'text-[#A7144C] hover:bg-[#FFF2F6]'
+                                  ? 'text-[#057A70] hover:bg-[#EBF7F4]'
                                   : 'text-[#057A70] hover:bg-[#EBF7F4]'
                               }`}
                             >
@@ -667,7 +667,7 @@ export const EmployeesPage: React.FC = () => {
                 disabled={togglingId === confirmToggle.employee.id}
                 onClick={handleConfirmToggle}
                 className={`rounded-xl px-3.5 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60 ${
-                  confirmToggle.nextStatus === 'ACTIVE' ? 'bg-[#3C9F89]' : 'bg-[#A7144C]'
+                  confirmToggle.nextStatus === 'ACTIVE' ? 'bg-[#3C9F89]' : 'bg-[#057A70]'
                 }`}
               >
                 {togglingId === confirmToggle.employee.id

@@ -192,7 +192,7 @@ export const SalesRegisterPage: React.FC = () => {
               </label>
               <button
                 type="submit"
-                className="rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#057A70] cursor-pointer"
+                className="rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#3C9F89] cursor-pointer"
               >
                 Open Register
               </button>
@@ -217,8 +217,8 @@ export const SalesRegisterPage: React.FC = () => {
             </p>
           </div>
           <div className="rounded-2xl border border-[#3C9F89]/35 bg-[#EBF7F4]/60 p-3 shadow-sm">
-            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">Net Sales</p>
-            <p className="mt-1 text-base font-extrabold tabular-nums text-[#057A70]">
+            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#3C9F89]">Net Sales</p>
+            <p className="mt-1 text-base font-extrabold tabular-nums text-[#3C9F89]">
               {formatCurrency(summaryTotals.net_sales || 0)}
             </p>
           </div>
@@ -235,8 +235,8 @@ export const SalesRegisterPage: React.FC = () => {
             </p>
           </div>
           <div className="rounded-2xl border border-[#3C9F89]/30 bg-white p-3 shadow-sm">
-            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">Expected Cash</p>
-            <p className="mt-1 text-base font-extrabold tabular-nums text-[#057A70]">
+            <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#3C9F89]">Expected Cash</p>
+            <p className="mt-1 text-base font-extrabold tabular-nums text-[#3C9F89]">
               {formatCurrency(summaryTotals.system_cash || 0)}
             </p>
           </div>
@@ -249,7 +249,7 @@ export const SalesRegisterPage: React.FC = () => {
           <select
             value={storeFilter}
             onChange={(e) => setStoreFilter(e.target.value)}
-            className="h-9 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4]/50 px-3 text-xs font-bold text-[#057A70]"
+            className="h-9 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4]/50 px-3 text-xs font-bold text-[#3C9F89]"
           >
             <option value="">All Stores</option>
             {branches.map((b: any) => (
@@ -304,7 +304,7 @@ export const SalesRegisterPage: React.FC = () => {
       {/* Main Card */}
       <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4">
-          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#E43D78]">Sales Register</h1>
+          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#3C9F89]">Sales Register</h1>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -328,7 +328,7 @@ export const SalesRegisterPage: React.FC = () => {
                 />
                 <button
                   type="submit"
-                  className="h-9 rounded-[10px] bg-[#3C9F89] px-4 text-xs font-extrabold text-white hover:bg-[#278B77] cursor-pointer"
+                  className="h-9 rounded-[10px] bg-[#3C9F89] px-4 text-xs font-extrabold text-white hover:bg-[#3C9F89] cursor-pointer"
                 >
                   Open Register
                 </button>
@@ -347,7 +347,7 @@ export const SalesRegisterPage: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] text-left text-xs">
-            <thead className="border-y border-[#E5E7EB] bg-[#FFF8F2] text-[11px] font-extrabold uppercase tracking-wide text-[#E43D78]">
+            <thead className="border-y border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#3C9F89]">
               <tr>
                 <th className="px-4 py-3 text-center">ACTION</th>
                 <th className="px-4 py-3">CASHIER</th>
@@ -377,7 +377,7 @@ export const SalesRegisterPage: React.FC = () => {
                       Number(r.cash_sales || 0) + Number(r.upi_sales || 0) + Number(r.card_sales || 0)
                   );
                   return (
-                    <tr key={r.id} className="bg-white transition even:bg-[#FAFAFA] hover:bg-[#F5FAF8]">
+                    <tr key={r.id} className="bg-white transition even:bg-white hover:bg-[#EBF7F4]/60">
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-1.5">
                           <button
@@ -385,7 +385,7 @@ export const SalesRegisterPage: React.FC = () => {
                             onClick={() => setSelectedRegisterId(r.id)}
                             title={r.status === 'OPEN' ? 'Edit / Current Register' : 'View Register Details'}
                             aria-label={r.status === 'OPEN' ? 'Edit Register' : 'View Register'}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#3C9F89]/30 bg-[#EBF7F4]/70 text-[#278B77] transition-colors hover:bg-[#3C9F89] hover:text-white cursor-pointer"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#3C9F89]/30 bg-[#EBF7F4]/70 text-[#3C9F89] transition-colors hover:bg-[#3C9F89] hover:text-white cursor-pointer"
                           >
                             {r.status === 'OPEN' ? (
                               <RiEditLine className="h-4 w-4" />

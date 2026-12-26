@@ -587,7 +587,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
           {/* Customer Selector Bar — Invoices load ONLY after selecting a customer */}
           <div ref={customerBoxRef} className="relative rounded-2xl border border-[#3C9F89]/30 bg-white p-3 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-              <div className="text-xs font-extrabold text-[#143E35] shrink-0">
+              <div className="text-xs font-extrabold text-[#3C9F89] shrink-0">
                 Select Customer:
               </div>
               <div className="relative flex-1">
@@ -657,7 +657,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                               </span>
                             )}
                           </div>
-                          <span className="shrink-0 text-[11px] font-semibold text-[#057A70] tabular-nums">
+                          <span className="shrink-0 text-[11px] font-semibold text-[#3C9F89] tabular-nums">
                             {c.mobile || '—'}
                           </span>
                         </button>
@@ -680,8 +680,8 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
             </div>
             {selectedCustomer && (
               <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[#EBF7F4]/60 px-3 py-1.5 text-[11px]">
-                <span className="font-bold text-[#083D31]">Selected Customer:</span>
-                <span className="font-extrabold text-[#057A70]">{selectedCustomer.name}</span>
+                <span className="font-bold text-[#3C9F89]">Selected Customer:</span>
+                <span className="font-extrabold text-[#3C9F89]">{selectedCustomer.name}</span>
                 {selectedCustomer.id !== null && (
                   <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#374151] border border-[#3C9F89]/25">
                     CUST-{selectedCustomer.id}
@@ -691,7 +691,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   <span className="font-semibold text-[#374151] tabular-nums">{selectedCustomer.mobile}</span>
                 )}
                 {invoiceDetailLoading && (
-                  <span className="ml-auto inline-flex items-center gap-1 text-[#057A70] font-semibold">
+                  <span className="ml-auto inline-flex items-center gap-1 text-[#3C9F89] font-semibold">
                     <RiRefreshLine className="h-3 w-3 animate-spin" /> Loading invoice items...
                   </span>
                 )}
@@ -715,7 +715,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               type="button"
               onClick={() => setMobilePanel('NEW')}
               className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition cursor-pointer ${
-                mobilePanel === 'NEW' ? 'bg-[#057A70] text-white shadow-sm' : 'text-[#545454] hover:bg-[#F8FAFC]'
+                mobilePanel === 'NEW' ? 'bg-[#3C9F89] text-white shadow-sm' : 'text-[#545454] hover:bg-[#F8FAFC]'
               }`}
             >
               <RiShoppingBag3Line className="h-3.5 w-3.5" />
@@ -744,7 +744,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                 </div>
                 <div className="rounded-xl border border-[#3C9F89]/30 bg-white px-3 py-1 text-right">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-[#545454]">Total (A)</p>
-                  <p className="text-sm font-extrabold text-[#057A70]">{formatCurrency(summary.returnCredit)}</p>
+                  <p className="text-sm font-extrabold text-[#3C9F89]">{formatCurrency(summary.returnCredit)}</p>
                 </div>
               </div>
 
@@ -764,7 +764,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#3C9F89]/30 bg-[#EBF7F4]/40 px-3 py-2 text-xs">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono font-extrabold text-[#057A70]">{selectedInvoice.invoice_no}</span>
+                        <span className="font-mono font-extrabold text-[#3C9F89]">{selectedInvoice.invoice_no}</span>
                         <span className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-[#242424]">
                           {selectedInvoice.payment_mode}
                         </span>
@@ -783,7 +783,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                       <button
                         type="button"
                         onClick={() => setSelectedInvoice(null)}
-                        className="rounded-lg border border-[#3C9F89]/30 bg-white px-2.5 py-1 text-[11px] font-bold text-[#057A70] hover:bg-[#EBF7F4] cursor-pointer"
+                        className="rounded-lg border border-[#3C9F89]/30 bg-white px-2.5 py-1 text-[11px] font-bold text-[#3C9F89] hover:bg-[#EBF7F4] cursor-pointer"
                       >
                         ← Back to Bills
                       </button>
@@ -888,7 +888,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                               </td>
                               <td className="px-2.5 py-2 align-top">
                                 <p className="font-bold text-[#242424]">{it.product_name}</p>
-                                <p className="font-mono text-[10px] text-[#057A70]">{it.item_code}</p>
+                                <p className="font-mono text-[10px] text-[#3C9F89]">{it.item_code}</p>
                                 {sel.selected && (
                                   <div className="mt-1.5 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
                                     <select
@@ -916,7 +916,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                                       className={`h-6 rounded-md border px-1.5 text-[10px] font-bold ${
                                         sel.condition === 'DAMAGED'
                                           ? 'border-red-200 bg-red-50 text-red-700'
-                                          : 'border-[#3C9F89]/30 bg-[#EBF7F4] text-[#057A70]'
+                                          : 'border-[#3C9F89]/30 bg-[#EBF7F4] text-[#3C9F89]'
                                       }`}
                                     >
                                       <option value="SELLABLE">Restockable</option>
@@ -931,9 +931,9 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                               <td className="px-2 py-2 align-top text-center font-bold">
                                 <span>{it.purchased_qty}</span>
                                 <span className="text-[#9CA3AF]"> / </span>
-                                <span className={disabled ? 'text-[#A7144C]' : 'text-[#057A70]'}>{it.returnable_qty}</span>
+                                <span className={disabled ? 'text-[#3C9F89]' : 'text-[#3C9F89]'}>{it.returnable_qty}</span>
                                 {it.returned_qty > 0 && (
-                                  <p className="text-[9px] font-semibold text-[#A7144C]">{it.returned_qty} prev ret.</p>
+                                  <p className="text-[9px] font-semibold text-[#3C9F89]">{it.returned_qty} prev ret.</p>
                                 )}
                               </td>
                               <td className="px-2 py-2 align-top text-center" onClick={(e) => e.stopPropagation()}>
@@ -992,7 +992,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                               <td className="px-2 py-2 align-top text-right font-semibold text-[#545454]">
                                 {formatCurrency(it.per_unit_net)}
                               </td>
-                              <td className="px-2.5 py-2 align-top text-right font-extrabold text-[#057A70]">
+                              <td className="px-2.5 py-2 align-top text-right font-extrabold text-[#3C9F89]">
                                 {formatCurrency(rowTotal)}
                               </td>
                             </tr>
@@ -1023,7 +1023,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                       <tbody className="divide-y divide-[#EBEBEB]">
                         {lookupResults.map((inv) => (
                           <tr key={inv.id} className="hover:bg-[#EBF7F4]/40 transition-colors">
-                            <td className="px-3 py-2 font-mono font-extrabold text-[#057A70] whitespace-nowrap">
+                            <td className="px-3 py-2 font-mono font-extrabold text-[#3C9F89] whitespace-nowrap">
                               {inv.invoice_no}
                             </td>
                             <td className="px-2 py-2 text-[11px] font-semibold text-[#545454] whitespace-nowrap">
@@ -1043,7 +1043,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                                     ? 'bg-amber-50 text-amber-800 border border-amber-200'
                                     : inv.eligibility_status === 'FULLY_RETURNED'
                                       ? 'bg-red-50 text-red-700 border border-red-200'
-                                      : 'bg-[#EBF7F4] text-[#057A70]'
+                                      : 'bg-[#EBF7F4] text-[#3C9F89]'
                                 }`}
                               >
                                 {inv.eligibility_status === 'PARTIALLY_RETURNED'
@@ -1058,7 +1058,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                                 type="button"
                                 disabled={inv.total_remaining_qty <= 0}
                                 onClick={() => selectInvoice(inv)}
-                                className="rounded-lg bg-[#3C9F89] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#057A70] disabled:opacity-40 cursor-pointer"
+                                className="rounded-lg bg-[#3C9F89] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#3C9F89] disabled:opacity-40 cursor-pointer"
                               >
                                 Select
                               </button>
@@ -1106,7 +1106,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                 ) : !selectedCustomer ? (
                   <div className="flex h-full min-h-[220px] flex-col items-center justify-center p-6 text-center">
                     <RiSearchLine className="h-8 w-8 text-[#3C9F89]/60" />
-                    <p className="mt-2 text-xs font-extrabold text-[#143E35]">
+                    <p className="mt-2 text-xs font-extrabold text-[#3C9F89]">
                       Please select a customer to view invoices.
                     </p>
                     <p className="mt-0.5 text-[11px] font-medium text-[#6B7280]">
@@ -1131,7 +1131,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                 <span className="font-bold text-[#545454]">
                   Selected Items: <strong className="text-[#242424]">{summary.selectedLines.length}</strong> ({summary.returnQtyTotal} qty)
                 </span>
-                <span className="font-extrabold text-[#057A70]">
+                <span className="font-extrabold text-[#3C9F89]">
                   Total (A): {formatCurrency(summary.returnCredit)}
                 </span>
               </div>
@@ -1142,7 +1142,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               {/* Panel Header */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEBEB] bg-[#F8FAFC] px-4 py-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#057A70] text-white">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3C9F89] text-white">
                     <RiShoppingBag3Line className="h-4 w-4" />
                   </div>
                   <div>
@@ -1154,7 +1154,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                     </p>
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#057A70]/25 bg-white px-3 py-1 text-right">
+                <div className="rounded-xl border border-[#3C9F89]/25 bg-white px-3 py-1 text-right">
                   <p className="text-[10px] font-bold uppercase tracking-wide text-[#545454]">Total (B)</p>
                   <p className="text-sm font-extrabold text-[#242424]">{formatCurrency(summary.newTotal)}</p>
                 </div>
@@ -1163,7 +1163,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               {/* Product / Barcode Search */}
               <div className="border-b border-[#EBEBEB] p-3.5">
                 <div className="relative">
-                  <RiBarcodeLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#057A70]" />
+                  <RiBarcodeLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#3C9F89]" />
                   <input
                     value={variantQuery}
                     onChange={(e) => setVariantQuery(e.target.value)}
@@ -1189,9 +1189,9 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                           >
                             <div className="min-w-0">
                               <p className="truncate font-bold text-[#242424]">{v.product_name}</p>
-                              <p className="font-mono text-[10px] text-[#057A70]">
+                              <p className="font-mono text-[10px] text-[#3C9F89]">
                                 {v.item_code} · {v.size_name || 'Free'} / {v.color_name || 'Default'} ·{' '}
-                                <span className={oos ? 'text-[#A7144C] font-bold' : ''}>
+                                <span className={oos ? 'text-[#3C9F89] font-bold' : ''}>
                                   Branch Stock: {branchQty}
                                 </span>
                               </p>
@@ -1226,7 +1226,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                         <tr key={ex.variant_id} className="hover:bg-[#F8FAFC]">
                           <td className="px-3 py-2.5">
                             <p className="font-bold text-[#242424]">{ex.product_name}</p>
-                            <p className="font-mono text-[10px] text-[#057A70]">
+                            <p className="font-mono text-[10px] text-[#3C9F89]">
                               {ex.item_code} · Avail: {ex.stock_qty}
                             </p>
                           </td>
@@ -1291,7 +1291,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                                 setExchangeItems((prev) => prev.filter((x) => x.variant_id !== ex.variant_id))
                               }
                               title="Remove item"
-                              className="rounded-lg p-1.5 text-[#A7144C] hover:bg-[#FFF2F6] cursor-pointer"
+                              className="rounded-lg p-1.5 text-[#3C9F89] hover:bg-[#EBF7F4] cursor-pointer"
                             >
                               <RiDeleteBinLine className="h-4 w-4" />
                             </button>
@@ -1330,7 +1330,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               <div className="grid grid-cols-3 gap-2.5 lg:col-span-5">
                 <div className="rounded-xl bg-[#EBF7F4]/60 px-3 py-2">
                   <p className="text-[10px] font-bold uppercase text-[#545454]">Return Total (A)</p>
-                  <p className="text-sm sm:text-base font-extrabold text-[#057A70]">
+                  <p className="text-sm sm:text-base font-extrabold text-[#3C9F89]">
                     {formatCurrency(summary.returnCredit)}
                   </p>
                 </div>
@@ -1354,7 +1354,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   </p>
                   <p
                     className={`text-sm sm:text-base font-extrabold ${
-                      summary.diff > 0 ? 'text-amber-900' : 'text-[#057A70]'
+                      summary.diff > 0 ? 'text-amber-900' : 'text-[#3C9F89]'
                     }`}
                   >
                     {formatCurrency(Math.abs(summary.diff))}
@@ -1379,7 +1379,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   <select
                     value={refundMethod}
                     onChange={(e) => setRefundMethod(e.target.value as any)}
-                    className="h-10 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4] px-3 text-xs font-bold text-[#057A70]"
+                    className="h-10 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4] px-3 text-xs font-bold text-[#3C9F89]"
                   >
                     <option value="CASH">Refund Cash</option>
                     <option value="UPI">Refund UPI</option>
@@ -1387,7 +1387,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                     {selectedInvoice?.customer_id && <option value="STORE_CREDIT">Issue Store Credit</option>}
                   </select>
                 ) : (
-                  <div className="flex h-10 items-center justify-center rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-bold text-[#057A70]">
+                  <div className="flex h-10 items-center justify-center rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-bold text-[#3C9F89]">
                     Even Exchange — ₹0.00
                   </div>
                 )}
@@ -1406,7 +1406,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   type="button"
                   disabled={submitting || !selectedInvoice || summary.selectedLines.length === 0}
                   onClick={handleSubmitExchange}
-                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#057A70] disabled:opacity-50 cursor-pointer"
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#3C9F89] disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? (
                     <RiRefreshLine className="h-4 w-4 animate-spin" />
@@ -1513,7 +1513,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                 ) : (
                   history.map((ex) => (
                     <tr key={ex.id} className="hover:bg-[#F8FAFC]">
-                      <td className="py-3 pr-3 font-mono font-extrabold text-[#057A70]">
+                      <td className="py-3 pr-3 font-mono font-extrabold text-[#3C9F89]">
                         {ex.exchange_no || ex.return_id}
                       </td>
                       <td className="py-3 px-3 font-mono font-semibold">{ex.invoice_no}</td>
@@ -1521,14 +1521,14 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                       <td className="py-3 px-3 font-semibold text-[#545454]">{ex.exchange_date}</td>
                       <td className="py-3 px-3 text-right font-semibold">{formatCurrency(ex.return_amount || 0)}</td>
                       <td className="py-3 px-3 text-right font-semibold">{formatCurrency(ex.new_amount || 0)}</td>
-                      <td className="py-3 px-3 text-right font-bold text-[#057A70]">
+                      <td className="py-3 px-3 text-right font-bold text-[#3C9F89]">
                         {formatCurrency(ex.refund_amount || 0)}
                       </td>
                       <td className="py-3 px-3 text-right font-bold">
                         {formatCurrency(ex.additional_payment || 0)}
                       </td>
                       <td className="py-3 px-3">
-                        <span className="rounded-lg bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-bold text-[#057A70]">
+                        <span className="rounded-lg bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-bold text-[#3C9F89]">
                           {ex.refund_status && ex.refund_status !== 'NOT_APPLICABLE' ? ex.refund_status : ex.status}
                         </span>
                       </td>
@@ -1538,7 +1538,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                             type="button"
                             onClick={() => setReceiptItem(ex)}
                             title="View / Print Receipt"
-                            className="rounded-lg p-1.5 hover:bg-[#EBF7F4] text-[#057A70] cursor-pointer"
+                            className="rounded-lg p-1.5 hover:bg-[#EBF7F4] text-[#3C9F89] cursor-pointer"
                           >
                             <RiEyeLine className="h-3.5 w-3.5" />
                           </button>
@@ -1612,7 +1612,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                 <h3 className="font-brand text-base font-extrabold text-[#242424]">
                   Sale Exchange Receipt
                 </h3>
-                <p className="font-mono text-[11px] font-bold text-[#057A70]">
+                <p className="font-mono text-[11px] font-bold text-[#3C9F89]">
                   {receiptItem.exchange_no} · {receiptItem.return_id}
                 </p>
               </div>
@@ -1643,7 +1643,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               </div>
             </div>
             <div className="space-y-1 border-t border-[#EBEBEB] pt-2">
-              <p className="font-extrabold text-[#A7144C]">Old / Returned Items (A)</p>
+              <p className="font-extrabold text-[#3C9F89]">Old / Returned Items (A)</p>
               {(receiptItem.returned_items || []).map((r: any, i: number) => (
                 <div key={i} className="flex justify-between gap-2">
                   <span>
@@ -1655,7 +1655,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
             </div>
             {(receiptItem.exchange_items || []).length > 0 && (
               <div className="space-y-1 border-t border-[#EBEBEB] pt-2">
-                <p className="font-extrabold text-[#057A70]">New / Exchange Items (B)</p>
+                <p className="font-extrabold text-[#3C9F89]">New / Exchange Items (B)</p>
                 {receiptItem.exchange_items.map((e: any, i: number) => (
                   <div key={i} className="flex justify-between gap-2">
                     <span>
@@ -1686,7 +1686,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   )}
                 </span>
               </div>
-              <div className="flex justify-between text-[#057A70]">
+              <div className="flex justify-between text-[#3C9F89]">
                 <span>Refund Amount {receiptItem.refund_method ? `(${receiptItem.refund_method})` : ''}</span>
                 <span>{formatCurrency(receiptItem.refund_amount || 0)}</span>
               </div>

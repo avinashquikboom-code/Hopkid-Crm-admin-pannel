@@ -98,7 +98,7 @@ export const CategoriesPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#E91E63]">Category List</h1>
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">Category List</h1>
           <p className="text-xs font-semibold text-[#545454]">
             Manage product categories, default commissions and active status
           </p>
@@ -207,7 +207,7 @@ export const CategoriesPage: React.FC = () => {
                           type="button"
                           onClick={() => handleDelete(cat)}
                           title="Delete Category"
-                          className="rounded-lg p-1.5 text-[#A7144C] hover:bg-[#FFF2F6]"
+                          className="rounded-lg p-1.5 text-[#057A70] hover:bg-[#EBF7F4]"
                         >
                           <RiDeleteBinLine className="h-4 w-4" />
                         </button>

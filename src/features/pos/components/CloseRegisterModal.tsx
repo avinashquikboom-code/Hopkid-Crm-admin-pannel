@@ -310,7 +310,7 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4 no-print">
       <div className="flex h-full w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-auto sm:max-h-[90vh] sm:w-[92vw] sm:max-w-[1380px] sm:rounded-3xl">
         {/* Hopkid Green/Teal Gradient Header */}
-        <div className="relative flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#057A70] via-[#2B8F7C] to-[#3C9F89] px-5 py-3.5 text-white shrink-0">
+        <div className="relative flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#3C9F89] via-[#3C9F89] to-[#3C9F89] px-5 py-3.5 text-white shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-9 items-center rounded-xl bg-white/95 px-2.5 shadow-sm shrink-0">
               <img src="/hopkid-wordmark.png" alt="Hopkid" className="h-6 w-auto object-contain" />
@@ -408,24 +408,24 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
             </div>
 
             <div className="rounded-2xl border border-[#3C9F89]/30 bg-white p-3 shadow-2xs">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#057A70]">Net Sales</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#3C9F89]">Net Sales</p>
               {loading && !hasLoaded ? (
                 <div className="mt-2 h-6 w-20 animate-pulse rounded-lg bg-[#E5E7EB]" />
               ) : error && !hasLoaded ? (
                 <p className="mt-1.5 text-base font-extrabold text-[#9CA3AF]">—</p>
               ) : (
-                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#057A70]">{formatCurrency(totalSales)}</p>
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#3C9F89]">{formatCurrency(totalSales)}</p>
               )}
             </div>
 
             <div className="rounded-2xl border border-[#3C9F89]/35 bg-gradient-to-br from-[#EBF7F4] to-white p-3 shadow-2xs">
-              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#057A70]">Cash in Drawer</p>
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#3C9F89]">Cash in Drawer</p>
               {loading && !hasLoaded ? (
                 <div className="mt-2 h-6 w-20 animate-pulse rounded-lg bg-[#D1EAE3]" />
               ) : error && !hasLoaded ? (
                 <p className="mt-1.5 text-base font-extrabold text-[#9CA3AF]">—</p>
               ) : (
-                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#057A70]">{formatCurrency(systemCash)}</p>
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-[#3C9F89]">{formatCurrency(systemCash)}</p>
               )}
             </div>
 
@@ -448,7 +448,7 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
                 <p className="mt-1.5 text-base font-extrabold text-[#9CA3AF]">—</p>
               ) : (
                 <p className={`mt-1 text-lg font-extrabold tabular-nums ${
-                  difference === 0 ? 'text-[#057A70]' : difference > 0 ? 'text-blue-700' : 'text-[#DB1215]'
+                  difference === 0 ? 'text-[#3C9F89]' : difference > 0 ? 'text-blue-700' : 'text-[#DB1215]'
                 }`}>
                   {difference > 0 ? '+' : ''}{formatCurrency(difference)}
                 </p>
@@ -477,7 +477,7 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
                 <div className="divide-y divide-[#F1F5F9]">
                   {PAYMENT_SECTIONS.map((sec) => (
                     <div key={sec.title} className="px-4 py-2.5 space-y-1.5">
-                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#057A70]">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#3C9F89]">
                         {sec.title}
                       </p>
                       {sec.rows.map((row) => {
@@ -492,7 +492,7 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
                                 : row.tone === 'negative' && val > 0
                                   ? 'font-bold text-[#DB1215]'
                                   : row.tone === 'positive' && val > 0
-                                    ? 'font-bold text-[#057A70]'
+                                    ? 'font-bold text-[#3C9F89]'
                                     : 'font-semibold text-[#1F2937]'
                             }`}>
                               {hasVal ? formatCurrency(val) : '—'}
@@ -517,8 +517,8 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center justify-between border-t border-[#3C9F89]/25 pt-1">
-                  <span className="text-xs font-extrabold uppercase tracking-wide text-[#057A70]">Net Sales</span>
-                  <span className="text-base font-extrabold tabular-nums text-[#057A70]">
+                  <span className="text-xs font-extrabold uppercase tracking-wide text-[#3C9F89]">Net Sales</span>
+                  <span className="text-base font-extrabold tabular-nums text-[#3C9F89]">
                     {hasLoaded && !error ? formatCurrency(totalSales) : '—'}
                   </span>
                 </div>
@@ -535,7 +535,7 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
                     setPhysicalAmount(String(countedCash));
                     if (formError) setFormError(null);
                   }}
-                  className="rounded-lg bg-[#EBF7F4] px-2.5 py-1 text-[10px] font-extrabold text-[#057A70] hover:bg-[#3C9F89] hover:text-white transition-colors cursor-pointer"
+                  className="rounded-lg bg-[#EBF7F4] px-2.5 py-1 text-[10px] font-extrabold text-[#3C9F89] hover:bg-[#3C9F89] hover:text-white transition-colors cursor-pointer"
                 >
                   Apply to Physical
                 </button>
@@ -575,13 +575,13 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
               </div>
 
               <div className="border-t border-[#3C9F89]/30 bg-gradient-to-r from-[#EBF7F4] to-[#DFF3ED] px-4 py-3 space-y-1">
-                <div className="flex items-center justify-between text-[11px] font-bold text-[#057A70]/85">
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#3C9F89]/85">
                   <span>Total Notes / Coins</span>
                   <span className="tabular-nums">{totalNoteCount}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold uppercase tracking-wide text-[#057A70]">Denomination Total</span>
-                  <span className="text-base font-extrabold tabular-nums text-[#057A70]">{formatCurrency(countedCash)}</span>
+                  <span className="text-xs font-extrabold uppercase tracking-wide text-[#3C9F89]">Denomination Total</span>
+                  <span className="text-base font-extrabold tabular-nums text-[#3C9F89]">{formatCurrency(countedCash)}</span>
                 </div>
               </div>
             </div>
@@ -654,7 +654,7 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
                                 if (formError) setFormError(null);
                               }}
                               className={`w-full rounded-lg px-2.5 py-1.5 text-left text-xs cursor-pointer ${
-                                String(b.id) === bankId ? 'bg-[#EBF7F4] font-extrabold text-[#057A70]' : 'hover:bg-[#F3F4F6] text-[#1F2937]'
+                                String(b.id) === bankId ? 'bg-[#EBF7F4] font-extrabold text-[#3C9F89]' : 'hover:bg-[#F3F4F6] text-[#1F2937]'
                               }`}
                             >
                               <p className="font-bold truncate">{b.name}</p>
@@ -692,7 +692,7 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
                 <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
                   <div>
                     <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#6B7280]">Cash In</p>
-                    <p className="mt-0.5 font-extrabold tabular-nums text-[#057A70]">
+                    <p className="mt-0.5 font-extrabold tabular-nums text-[#3C9F89]">
                       {hasLoaded && !error ? formatCurrency(Number(summary.added_cash || 0)) : '—'}
                     </p>
                   </div>
@@ -707,10 +707,10 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
                 {/* System Calculated */}
                 <div className="flex items-center justify-between rounded-xl border border-[#3C9F89]/35 bg-[#EBF7F4]/70 px-3.5 py-2.5">
                   <div>
-                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#057A70]">System Calculated</p>
-                    <p className="text-[11px] font-semibold text-[#057A70]/85">Total Cash Left in Drawer</p>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#3C9F89]">System Calculated</p>
+                    <p className="text-[11px] font-semibold text-[#3C9F89]/85">Total Cash Left in Drawer</p>
                   </div>
-                  <span className="text-base font-extrabold tabular-nums text-[#057A70]">
+                  <span className="text-base font-extrabold tabular-nums text-[#3C9F89]">
                     {hasLoaded && !error ? formatCurrency(systemCash) : '—'}
                   </span>
                 </div>
@@ -788,7 +788,7 @@ export const CloseRegisterModal: React.FC<CloseRegisterModalProps> = ({
               type="button"
               disabled={loading || closing || savingTemp || !registerId || !hasLoaded}
               onClick={handleTemporaryClose}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-[#EBF7F4] px-5 py-2.5 text-xs font-extrabold text-[#057A70] hover:bg-[#DDF2EC] cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-[#EBF7F4] px-5 py-2.5 text-xs font-extrabold text-[#3C9F89] hover:bg-[#DDF2EC] cursor-pointer disabled:opacity-50"
             >
               <RiSaveLine className="h-4 w-4" />
               {savingTemp ? 'Saving...' : 'Temporary Close'}

@@ -270,7 +270,7 @@ export const SearchableSalesmanDropdown: React.FC<SearchableSalesmanDropdownProp
                     onClick={() => handleSelect(emp)}
                     className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#EBF7F4] text-[#057A70]'
+                        ? 'bg-[#EBF7F4] text-[#3C9F89]'
                         : isHighlighted
                           ? 'bg-[#F3F4F6] text-[#1F2937]'
                           : 'text-[#1F2937] hover:bg-[#F3F4F6]'
@@ -280,7 +280,7 @@ export const SearchableSalesmanDropdown: React.FC<SearchableSalesmanDropdownProp
                       <p className="truncate text-xs font-bold">
                         {emp.name}
                         {emp.employeeCode ? (
-                          <span className="ml-1 font-semibold text-[#057A70]">
+                          <span className="ml-1 font-semibold text-[#3C9F89]">
                             ({emp.employeeCode})
                           </span>
                         ) : null}

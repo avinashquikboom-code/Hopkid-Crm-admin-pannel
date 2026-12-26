@@ -215,11 +215,11 @@ export const StockTransferListPage: React.FC = () => {
   return (
     <div className="min-w-0 space-y-5">
       {/* Main Stock Transfer List Card */}
-      <div className="overflow-hidden rounded-2xl border border-[#EBE4D8] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
         {/* Card Header */}
-        <div className="flex flex-col gap-3 border-b border-[#F1ECE2] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#B8326A]">
+            <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">
               Stock Transfer List
             </h1>
             <p className="mt-0.5 text-xs font-medium text-[#6B7280]">
@@ -247,7 +247,7 @@ export const StockTransferListPage: React.FC = () => {
         </div>
 
         {/* Status Tabs */}
-        <div className="overflow-x-auto border-b border-[#F1ECE2] px-5">
+        <div className="overflow-x-auto border-b border-[#E5E7EB] px-5">
           <div className="flex min-w-max items-center gap-6">
             {tabs.map((tab) => {
               const isActive = activeTab === tab.key;
@@ -283,7 +283,7 @@ export const StockTransferListPage: React.FC = () => {
             <select
               value={pageSize}
               onChange={(e) => setPageSize(Number(e.target.value))}
-              className="rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-bold text-[#242424] focus:border-[#3C9F89] focus:outline-none"
+              className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-bold text-[#242424] focus:border-[#3C9F89] focus:outline-none"
             >
               {[10, 25, 50, 100].map((size) => (
                 <option key={size} value={size}>
@@ -299,7 +299,7 @@ export const StockTransferListPage: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search here..."
-              className="w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] py-2 pl-9 pr-3 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] py-2 pl-9 pr-3 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -307,7 +307,7 @@ export const StockTransferListPage: React.FC = () => {
         {/* Desktop Table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[920px] text-left text-xs">
-            <thead className="border-y border-[#F1ECE2] bg-[#FAF5EB] text-[11px] font-extrabold uppercase tracking-wide text-[#B8326A]">
+            <thead className="border-y border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 <th className="px-4 py-3 text-center">ACTION</th>
                 <th className="px-4 py-3">TRANSFER NO</th>
@@ -320,7 +320,7 @@ export const StockTransferListPage: React.FC = () => {
                 <th className="px-4 py-3 text-right">QTY</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1ECE2]">
+            <tbody className="divide-y divide-[#E5E7EB]">
               {loading ? (
                 <tr>
                   <td colSpan={9} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">
@@ -339,7 +339,7 @@ export const StockTransferListPage: React.FC = () => {
                   const netAmount = getExtra(t, 'net_amount');
                   const totalAmount = getExtra(t, 'total_amount');
                   return (
-                    <tr key={t.id} className="bg-white transition even:bg-[#FCFBF8] hover:bg-[#F5FAF8]">
+                    <tr key={t.id} className="bg-white transition even:bg-[#FFFFFF] hover:bg-[#EBF7F4]/60">
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-1">
                           <button
@@ -383,7 +383,7 @@ export const StockTransferListPage: React.FC = () => {
         </div>
 
         {/* Mobile Cards */}
-        <div className="divide-y divide-[#F1ECE2] md:hidden">
+        <div className="divide-y divide-[#E5E7EB] md:hidden">
           {loading ? (
             <div className="px-4 py-8 text-center text-xs font-semibold text-[#6B7280]">
               Loading stock transfers...
@@ -409,29 +409,29 @@ export const StockTransferListPage: React.FC = () => {
                       {t.status}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-[#FAF8F4] p-3 text-xs">
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-[#F8FAFC] p-3 text-xs">
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#B8326A]">From</p>
+                      <p className="text-[10px] font-bold uppercase text-[#057A70]">From</p>
                       <p className="font-semibold text-[#242424]">{t.source_branch_name || '—'}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#B8326A]">To</p>
+                      <p className="text-[10px] font-bold uppercase text-[#057A70]">To</p>
                       <p className="font-semibold text-[#242424]">{t.dest_branch_name || '—'}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#B8326A]">Purchase No</p>
+                      <p className="text-[10px] font-bold uppercase text-[#057A70]">Purchase No</p>
                       <p className="font-medium text-[#374151]">{purchaseNo ? String(purchaseNo) : '—'}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#B8326A]">Qty</p>
+                      <p className="text-[10px] font-bold uppercase text-[#057A70]">Qty</p>
                       <p className="font-extrabold text-[#057A70]">{t.total_qty ?? 0}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#B8326A]">Net Amount</p>
+                      <p className="text-[10px] font-bold uppercase text-[#057A70]">Net Amount</p>
                       <p className="font-semibold text-[#374151]">{formatCurrency(netAmount)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase text-[#B8326A]">Total Amount</p>
+                      <p className="text-[10px] font-bold uppercase text-[#057A70]">Total Amount</p>
                       <p className="font-bold text-[#242424]">{formatCurrency(totalAmount)}</p>
                     </div>
                   </div>
@@ -447,7 +447,7 @@ export const StockTransferListPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD3] px-3 py-1.5 text-xs font-bold text-[#545454] hover:bg-[#FAF8F4]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-3 py-1.5 text-xs font-bold text-[#545454] hover:bg-[#F8FAFC]"
                     >
                       <RiPrinterLine className="h-3.5 w-3.5" />
                       Print
@@ -460,7 +460,7 @@ export const StockTransferListPage: React.FC = () => {
         </div>
 
         {/* Pagination Footer */}
-        <div className="flex flex-col gap-3 border-t border-[#F1ECE2] bg-[#FCFBF8] px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-[#E5E7EB] bg-[#FFFFFF] px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs font-semibold text-[#6B7280]">
             Showing <span className="font-extrabold text-[#242424]">{startEntry}</span>–
             <span className="font-extrabold text-[#242424]">{endEntry}</span> of{' '}
@@ -471,7 +471,7 @@ export const StockTransferListPage: React.FC = () => {
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={safePage <= 1}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-xs font-bold text-[#374151] transition hover:bg-[#FAF5EB] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-bold text-[#374151] transition hover:bg-[#EBF7F4] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RiArrowLeftSLine className="h-4 w-4" />
               Prev
@@ -483,7 +483,7 @@ export const StockTransferListPage: React.FC = () => {
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={safePage >= totalPages}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-xs font-bold text-[#374151] transition hover:bg-[#FAF5EB] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-bold text-[#374151] transition hover:bg-[#EBF7F4] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Next
               <RiArrowRightSLine className="h-4 w-4" />
@@ -493,11 +493,11 @@ export const StockTransferListPage: React.FC = () => {
       </div>
 
       {/* Stock Movement History */}
-      <div className="rounded-2xl border border-[#EBE4D8] bg-white p-4 shadow-sm">
-        <h2 className="mb-3 text-sm font-extrabold text-[#B8326A]">Recent Stock Movement History</h2>
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
+        <h2 className="mb-3 text-sm font-extrabold text-[#057A70]">Recent Stock Movement History</h2>
         <div className="max-h-64 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-xs">
-            <thead className="border-b border-[#F1ECE2] bg-[#FAF5EB] text-[10px] font-extrabold uppercase text-[#B8326A]">
+            <thead className="border-b border-[#E5E7EB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#057A70]">
               <tr>
                 <th className="px-3 py-2">Type</th>
                 <th className="px-3 py-2">Ref</th>
@@ -506,9 +506,9 @@ export const StockTransferListPage: React.FC = () => {
                 <th className="px-3 py-2">Balance</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1ECE2]">
+            <tbody className="divide-y divide-[#E5E7EB]">
               {movements.slice(0, 15).map((m) => (
-                <tr key={m.id} className="hover:bg-[#FCFBF8]">
+                <tr key={m.id} className="hover:bg-[#FFFFFF]">
                   <td className="px-3 py-2 font-bold">{m.movement_type}</td>
                   <td className="px-3 py-2 text-[#057A70]">{m.ref_no}</td>
                   <td className="px-3 py-2">
@@ -537,7 +537,7 @@ export const StockTransferListPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <form onSubmit={handleCreate} className="w-full max-w-md space-y-3 rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-[#B8326A]">Create Stock Transfer</h2>
+              <h2 className="text-lg font-extrabold text-[#057A70]">Create Stock Transfer</h2>
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
@@ -623,7 +623,7 @@ export const StockTransferListPage: React.FC = () => {
           <div className="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#EBEBEB] pb-3">
               <div>
-                <h2 className="font-brand text-lg font-extrabold text-[#B8326A]">Stock Transfer Details</h2>
+                <h2 className="font-brand text-lg font-extrabold text-[#057A70]">Stock Transfer Details</h2>
                 <p className="text-xs font-semibold text-[#6B7280]">
                   {detailModal.item.transfer_no} · {detailModal.item.source_branch_name} → {detailModal.item.dest_branch_name}
                 </p>
@@ -638,7 +638,7 @@ export const StockTransferListPage: React.FC = () => {
             </div>
             <div className="mt-4 flex-1 overflow-auto">
               <table className="w-full min-w-[640px] text-left text-xs">
-                <thead className="border-b border-[#F1ECE2] bg-[#FAF5EB] text-[10px] font-extrabold uppercase text-[#B8326A]">
+                <thead className="border-b border-[#E5E7EB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#057A70]">
                   <tr>
                     <th className="px-3 py-2.5">Barcode</th>
                     <th className="px-3 py-2.5">Product</th>

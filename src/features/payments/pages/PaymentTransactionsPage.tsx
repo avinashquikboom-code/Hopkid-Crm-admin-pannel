@@ -379,7 +379,7 @@ export const PaymentTransactionsPage: React.FC<PaymentsPageProps> = ({
       <form onSubmit={handleSubmit} className="min-w-0 space-y-5 pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-brand text-xl font-extrabold text-[#D94378]">
+            <h1 className="font-brand text-xl font-extrabold text-[#057A70]">
               {editingRow ? `Edit ${title}` : addLabel(txnType)}
             </h1>
             <p className="text-xs font-medium text-[#6B7280]">{subtitle}</p>
@@ -509,7 +509,7 @@ export const PaymentTransactionsPage: React.FC<PaymentsPageProps> = ({
                 </div>
                 <div>
                   <label className={LABEL_CLS}>Total Outstanding (Calculated)</label>
-                  <input readOnly value={formatCurrency(selectedOutstandingTotal)} className={`${INPUT_CLS} bg-[#FFF8F2] font-extrabold text-[#D94378]`} />
+                  <input readOnly value={formatCurrency(selectedOutstandingTotal)} className={`${INPUT_CLS} bg-[#EBF7F4] font-extrabold text-[#057A70]`} />
                 </div>
                 <div>
                   <label className={LABEL_CLS}>Total Due Amount (Calculated)</label>
@@ -547,12 +547,12 @@ export const PaymentTransactionsPage: React.FC<PaymentsPageProps> = ({
           {/* Invoice Selection Table for Payment Received */}
           {txnType === 'PAYMENT_RECEIVED' && !editingRow && (
             <div className="border-t border-[#E5E7EB] px-5 py-4">
-              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wide text-[#D94378]">
+              <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wide text-[#057A70]">
                 Select Outstanding Invoices
               </h3>
               <div className="overflow-x-auto rounded-xl border border-[#E5E7EB]">
                 <table className="w-full min-w-[600px] text-left text-xs">
-                  <thead className="bg-[#FFF0CC] text-[11px] font-extrabold uppercase text-[#D94378]">
+                  <thead className="bg-[#EBF7F4] text-[11px] font-extrabold uppercase text-[#057A70]">
                     <tr>
                       <th className="w-12 px-3 py-2.5 text-center">Sel</th>
                       <th className="px-3 py-2.5">Invoice No</th>
@@ -576,7 +576,7 @@ export const PaymentTransactionsPage: React.FC<PaymentsPageProps> = ({
                       outstandingInvoices.map((inv) => {
                         const checked = selectedInvoiceIds.includes(inv.id);
                         return (
-                          <tr key={inv.id} className="bg-white even:bg-[#FAFAFA]">
+                          <tr key={inv.id} className="bg-white even:bg-white">
                             <td className="px-3 py-2.5 text-center">
                               <input
                                 type="checkbox"
@@ -654,7 +654,7 @@ export const PaymentTransactionsPage: React.FC<PaymentsPageProps> = ({
     <div className="min-w-0 space-y-4">
       <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="font-brand text-xl font-extrabold text-[#D94378]">{title}</h1>
+          <h1 className="font-brand text-xl font-extrabold text-[#057A70]">{title}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <PrimaryButton variant="export" onClick={handleExportCsv}>
               <RiFileExcel2Line className="h-4 w-4" /> Export Excel
@@ -677,7 +677,7 @@ export const PaymentTransactionsPage: React.FC<PaymentsPageProps> = ({
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-xs">
-            <thead className="border-y border-[#E5E7EB] bg-[#FFF0CC] text-[11px] font-extrabold uppercase tracking-wide text-[#D94378]">
+            <thead className="border-y border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 {headers.map((h) => (
                   <th
@@ -706,7 +706,7 @@ export const PaymentTransactionsPage: React.FC<PaymentsPageProps> = ({
                 </tr>
               ) : (
                 items.map((r) => (
-                  <tr key={r.id} className="bg-white transition even:bg-[#FAFAFA] hover:bg-[#F5FAF8]">
+                  <tr key={r.id} className="bg-white transition even:bg-white hover:bg-[#EBF7F4]/60">
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-center gap-1.5">
                         {canEdit && txnType !== 'PAYMENT_RECEIVED' && (

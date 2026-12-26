@@ -471,7 +471,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
         <head><title>Hopkid Return Slip</title></head>
         <body style="font-family:Inter,Arial,sans-serif;padding:20px;color:#1f2937;font-size:12px;">
           <div style="text-align:center;border-bottom:2px solid #3C9F89;padding-bottom:10px;margin-bottom:12px;">
-            <h2 style="margin:0;color:#083D31;letter-spacing:0.5px;">HOPKID</h2>
+            <h2 style="margin:0;color:#3C9F89;letter-spacing:0.5px;">HOPKID</h2>
             <div style="font-size:11px;color:#545454;">Product Return Slip (Direct Return)</div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;font-size:11px;">
@@ -484,7 +484,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
           </div>
           <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px;">
             <thead>
-              <tr style="background:#f1faf7;color:#083D31;">
+              <tr style="background:#f1faf7;color:#3C9F89;">
                 <th style="padding:6px;text-align:left;">Product</th>
                 <th style="padding:6px;text-align:center;">Size</th>
                 <th style="padding:6px;text-align:center;">Qty</th>
@@ -497,7 +497,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
           <div style="border-top:1px solid #e5e7eb;padding-top:8px;font-size:12px;">
             <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Total Return Amount</span><strong>₹${Number(rec?.return_subtotal ?? totals.totalReturn).toFixed(2)}</strong></div>
             <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Deduction</span><strong>-₹${Number(rec?.deduction_amount ?? totals.deduction).toFixed(2)}</strong></div>
-            <div style="display:flex;justify-content:space-between;font-size:14px;color:#057A70;background:#EBF7F4;padding:8px;border-radius:6px;margin-top:6px;">
+            <div style="display:flex;justify-content:space-between;font-size:14px;color:#3C9F89;background:#EBF7F4;padding:8px;border-radius:6px;margin-top:6px;">
               <strong>Refund Amount (${rec?.refund_method || refundMethod})</strong>
               <strong>₹${Number(rec?.refund_amount ?? totals.refundAmount).toFixed(2)}</strong>
             </div>
@@ -526,7 +526,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
         {/* Modal Header */}
         <header className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[#E5E7EB] bg-white shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#057A70]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#3C9F89]">
               <RiArrowGoBackLine className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -546,7 +546,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
                 void loadMasters();
               }}
               title="Refresh"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] text-[#374151] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] text-[#374151] hover:bg-[#EBF7F4] hover:text-[#3C9F89] cursor-pointer"
             >
               <RiRefreshLine className="h-4 w-4" />
             </button>
@@ -565,8 +565,8 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
         <div className="flex-1 overflow-y-auto bg-[#F8FAFC] p-3 sm:p-5 space-y-4">
           {completedRecord && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4] px-4 py-3 text-xs">
-              <div className="flex items-center gap-2 text-[#083D31] font-bold">
-                <RiCheckLine className="h-5 w-5 text-[#057A70]" />
+              <div className="flex items-center gap-2 text-[#3C9F89] font-bold">
+                <RiCheckLine className="h-5 w-5 text-[#3C9F89]" />
                 <span>
                   Direct Return <span className="font-mono">{completedRecord.return_no}</span> processed successfully! Refund Amount:{' '}
                   <strong>{formatCurrency(completedRecord.refund_amount || 0)}</strong>
@@ -575,7 +575,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-lg bg-[#3C9F89] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#057A70] cursor-pointer"
+                className="rounded-lg bg-[#3C9F89] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#3C9F89] cursor-pointer"
               >
                 New Return
               </button>
@@ -678,7 +678,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
                   ))}
                 </select>
                 {invoiceItemsLoading && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#057A70] shrink-0">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#3C9F89] shrink-0">
                     <RiRefreshLine className="h-3.5 w-3.5 animate-spin" /> Loading products...
                   </span>
                 )}
@@ -715,7 +715,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
                       >
                         <div className="min-w-0">
                           <p className="truncate font-bold text-[#111827]">{v.product_name}</p>
-                          <p className="font-mono text-[10px] text-[#057A70]">
+                          <p className="font-mono text-[10px] text-[#3C9F89]">
                             {v.item_code} · {v.size_name || 'Free'} / {v.color_name || 'Default'}
                           </p>
                         </div>
@@ -789,7 +789,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
                             )}
                             <div className="min-w-0">
                               <p className="font-bold text-[#111827] truncate max-w-[220px]">{r.product_name}</p>
-                              <p className="font-mono text-[10px] text-[#057A70]">{r.item_code}</p>
+                              <p className="font-mono text-[10px] text-[#3C9F89]">{r.item_code}</p>
                             </div>
                           </div>
                         </td>
@@ -826,7 +826,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
                         <td className="px-3 py-2.5 text-right font-semibold text-[#374151]">
                           {formatCurrency(r.rate)}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-extrabold text-[#057A70]">
+                        <td className="px-3 py-2.5 text-right font-extrabold text-[#3C9F89]">
                           {formatCurrency(r.selected ? r.rate * r.return_qty : 0)}
                         </td>
                         <td className="px-3 py-2.5 text-center">
@@ -933,8 +933,8 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
                 </div>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-[#3C9F89]/35 bg-[#EBF7F4] px-4 py-3">
-                <span className="text-xs sm:text-sm font-extrabold text-[#083D31]">Refund Amount</span>
-                <span className="text-lg sm:text-xl font-extrabold text-[#057A70] tabular-nums">
+                <span className="text-xs sm:text-sm font-extrabold text-[#3C9F89]">Refund Amount</span>
+                <span className="text-lg sm:text-xl font-extrabold text-[#3C9F89] tabular-nums">
                   {formatCurrency(totals.refundAmount)}
                 </span>
               </div>
@@ -956,7 +956,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
               type="button"
               disabled={!completedRecord && totals.selectedRows.length === 0}
               onClick={handlePrintSlip}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4] px-4 text-xs font-extrabold text-[#057A70] hover:bg-[#D7F0E8] disabled:opacity-45 cursor-pointer"
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4] px-4 text-xs font-extrabold text-[#3C9F89] hover:bg-[#D7F0E8] disabled:opacity-45 cursor-pointer"
             >
               <RiPrinterLine className="h-4 w-4" />
               Print Return Slip
@@ -965,7 +965,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
               type="button"
               disabled={submitting || Boolean(completedRecord) || totals.selectedRows.length === 0}
               onClick={handleProcessReturn}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-6 text-xs font-extrabold text-white shadow-sm hover:bg-[#057A70] disabled:opacity-50 cursor-pointer"
+              className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-6 text-xs font-extrabold text-white shadow-sm hover:bg-[#3C9F89] disabled:opacity-50 cursor-pointer"
             >
               {submitting ? <RiRefreshLine className="h-4 w-4 animate-spin" /> : <RiArrowGoBackLine className="h-4 w-4" />}
               {submitting ? 'Processing...' : 'Process Return'}

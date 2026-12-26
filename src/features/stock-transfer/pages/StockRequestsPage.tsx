@@ -70,10 +70,10 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
   if (approvalMode) {
     return (
       <div className="min-w-0">
-        <div className="overflow-hidden rounded-2xl border border-[#EBE4D8] border-l-4 border-l-[#057A70] bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] border-l-4 border-l-[#057A70] bg-white shadow-sm">
           {/* Header */}
-          <div className="border-b border-[#F1ECE2] px-5 py-4">
-            <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#B8326A]">
+          <div className="border-b border-[#E5E7EB] px-5 py-4">
+            <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">
               Stock Approval List
             </h1>
           </div>
@@ -81,7 +81,7 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
           {/* Desktop Table */}
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[920px] text-left text-xs">
-              <thead className="border-b border-[#F1ECE2] bg-[#FAF5EB] text-[11px] font-extrabold uppercase tracking-wide text-[#B8326A]">
+              <thead className="border-b border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
                 <tr>
                   <th className="px-4 py-3 text-center">ACTION</th>
                   <th className="px-4 py-3">REQUESTNO</th>
@@ -93,7 +93,7 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
                   <th className="px-4 py-3 text-right">TRANSFEREDQTY</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1ECE2] bg-white">
+              <tbody className="divide-y divide-[#E5E7EB] bg-white">
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">
@@ -110,7 +110,7 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
                   filteredRequests.map((r) => {
                     const transferredQty = Number(getField(r, 'transferred_qty') ?? getField(r, 'transfered_qty') ?? 0);
                     return (
-                      <tr key={r.id} className="bg-white transition even:bg-[#FCFBF8] hover:bg-[#F5FAF8]">
+                      <tr key={r.id} className="bg-white transition even:bg-[#FFFFFF] hover:bg-[#EBF7F4]/60">
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-center gap-1.5">
                             <button
@@ -157,7 +157,7 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
           </div>
 
           {/* Mobile Cards */}
-          <div className="divide-y divide-[#F1ECE2] md:hidden">
+          <div className="divide-y divide-[#E5E7EB] md:hidden">
             {loading ? (
               <div className="px-4 py-8 text-center text-xs font-semibold text-[#6B7280]">Loading...</div>
             ) : filteredRequests.length === 0 ? (
@@ -176,21 +176,21 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
                         {r.status}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#FAF8F4] p-3 text-xs">
+                    <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#F8FAFC] p-3 text-xs">
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-[#B8326A]">Requested From</p>
+                        <p className="text-[10px] font-bold uppercase text-[#057A70]">Requested From</p>
                         <p className="font-semibold text-[#242424]">{r.source_branch_name}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-[#B8326A]">Requested To</p>
+                        <p className="text-[10px] font-bold uppercase text-[#057A70]">Requested To</p>
                         <p className="font-semibold text-[#242424]">{r.dest_branch_name}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-[#B8326A]">Reference No</p>
+                        <p className="text-[10px] font-bold uppercase text-[#057A70]">Reference No</p>
                         <p className="font-medium text-[#374151]">{extractRefNo(r)}</p>
                       </div>
                       <div>
-                        <p className="text-[10px] font-bold uppercase text-[#B8326A]">Qty (Req / Trf)</p>
+                        <p className="text-[10px] font-bold uppercase text-[#057A70]">Qty (Req / Trf)</p>
                         <p className="font-extrabold text-[#057A70]">
                           {r.total_qty ?? 0} / {transferredQty}
                         </p>
@@ -232,9 +232,9 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
 
         {viewReq && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-            <div className="w-full max-w-lg rounded-2xl border border-[#EBE4D8] bg-white p-5 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#F1ECE2] pb-3">
-                <h3 className="font-brand text-base font-extrabold text-[#B8326A]">{viewReq.request_no} Details</h3>
+            <div className="w-full max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+                <h3 className="font-brand text-base font-extrabold text-[#057A70]">{viewReq.request_no} Details</h3>
                 <button type="button" onClick={() => setViewReq(null)}>
                   <RiCloseLine className="h-5 w-5" />
                 </button>
@@ -266,10 +266,10 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
   // Standard Stock Request List view
   return (
     <div className="min-w-0 space-y-4">
-      <div className="overflow-hidden rounded-2xl border border-[#EBE4D8] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1ECE2] px-5 py-4">
+      <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4">
           <div>
-            <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#B8326A]">
+            <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">
               Stock Request List
             </h1>
             <p className="text-xs font-medium text-[#6B7280]">
@@ -286,21 +286,21 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
           </button>
         </div>
 
-        <div className="border-b border-[#F1ECE2] px-5 py-3">
+        <div className="border-b border-[#E5E7EB] px-5 py-3">
           <div className="relative max-w-sm">
             <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search request no or branch..."
-              className="h-9 w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] pl-9 pr-3 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
+              className="h-9 w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] pl-9 pr-3 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] text-left text-xs">
-            <thead className="border-b border-[#F1ECE2] bg-[#FAF5EB] text-[11px] font-extrabold uppercase tracking-wide text-[#B8326A]">
+            <thead className="border-b border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 <th className="px-4 py-3 text-center">ACTION</th>
                 <th className="px-4 py-3">REQUEST NO</th>
@@ -311,9 +311,9 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
                 <th className="px-4 py-3 text-center">STATUS</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1ECE2]">
+            <tbody className="divide-y divide-[#E5E7EB]">
               {filteredRequests.map((r) => (
-                <tr key={r.id} className="bg-white transition even:bg-[#FCFBF8] hover:bg-[#F5FAF8]">
+                <tr key={r.id} className="bg-white transition even:bg-[#FFFFFF] hover:bg-[#EBF7F4]/60">
                   <td className="px-4 py-2.5">
                     <div className="flex items-center justify-center gap-1.5">
                       <button
@@ -370,9 +370,9 @@ export const StockRequestsPage: React.FC<{ approvalMode?: boolean }> = ({ approv
 
       {viewReq && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-[#EBE4D8] bg-white p-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#F1ECE2] pb-3">
-              <h3 className="font-brand text-base font-extrabold text-[#B8326A]">{viewReq.request_no} Details</h3>
+          <div className="w-full max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
+              <h3 className="font-brand text-base font-extrabold text-[#057A70]">{viewReq.request_no} Details</h3>
               <button type="button" onClick={() => setViewReq(null)}>
                 <RiCloseLine className="h-5 w-5" />
               </button>

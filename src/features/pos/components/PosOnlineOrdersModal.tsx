@@ -181,7 +181,7 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
           </div>
           <div className="flex items-center gap-2">
             {toast && (
-              <span className="rounded-lg bg-[#EBF7F4] px-2.5 py-1 text-xs font-bold text-[#057A70] border border-[#3C9F89]/30">
+              <span className="rounded-lg bg-[#EBF7F4] px-2.5 py-1 text-xs font-bold text-[#3C9F89] border border-[#3C9F89]/30">
                 {toast}
               </span>
             )}
@@ -276,7 +276,7 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
                   return (
                     <tr key={ord.id} className="hover:bg-[#F9FAFB]">
                       <td className="px-4 py-2.5">
-                        <div className="font-extrabold text-[#057A70]">{ord.order_no}</div>
+                        <div className="font-extrabold text-[#3C9F89]">{ord.order_no}</div>
                         <div className="text-[10px] text-[#6B7280]">{String(ord.source_channel || 'WEBSITE').replace(/_/g, ' ')}</div>
                       </td>
                       <td className="px-4 py-2.5 whitespace-nowrap">{ordDate}</td>
@@ -289,7 +289,7 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
                         </span>
                       </td>
                       <td className="px-4 py-2.5 whitespace-nowrap">
-                        <span className="rounded-full bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-bold text-[#057A70]">
+                        <span className="rounded-full bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-bold text-[#3C9F89]">
                           {String(ord.order_status || '').replace(/_/g, ' ')}
                         </span>
                       </td>
@@ -300,7 +300,7 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
                               type="button"
                               disabled={loadingOrderId !== null}
                               onClick={() => handlePencilLoad(ord)}
-                              className="inline-flex items-center justify-center rounded-lg border border-[#3C9F89]/40 bg-[#EBF7F4] p-1.5 text-[#057A70] transition-colors hover:bg-[#3C9F89] hover:text-white disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center justify-center rounded-lg border border-[#3C9F89]/40 bg-[#EBF7F4] p-1.5 text-[#3C9F89] transition-colors hover:bg-[#3C9F89] hover:text-white disabled:opacity-50 cursor-pointer"
                               title="Load Order into POS"
                               aria-label={`Load Order ${ord.order_no} into POS`}
                             >
@@ -318,7 +318,7 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
                                 setAssignTarget(ord);
                                 setAssignBranchId(branchId ? String(branchId) : String(branches[0]?.id || ''));
                               }}
-                              className="rounded-lg bg-[#3C9F89] px-2.5 py-1 font-bold text-white cursor-pointer hover:bg-[#318572]"
+                              className="rounded-lg bg-[#3C9F89] px-2.5 py-1 font-bold text-white cursor-pointer hover:bg-[#3C9F89]"
                             >
                               Assign
                             </button>

@@ -295,7 +295,7 @@ export const VouchersPage: React.FC = () => {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">Add Voucher</h1>
+            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">Add Voucher</h1>
             <p className="text-xs font-semibold text-[#545454]">Issue a single or multi-quantity Hopkid gift voucher</p>
           </div>
           <button
@@ -442,7 +442,7 @@ export const VouchersPage: React.FC = () => {
             </label>
 
             {/* H. Payment Section */}
-            <div className="rounded-xl border border-[#EBEBEB] bg-[#FAF5E9]/60 p-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-[#EBEBEB] bg-[#EBF7F4]/60 p-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <p className="text-[10px] font-bold uppercase text-[#6B7280]">Total Value</p>
                 <p className="text-base font-black tabular-nums text-[#057A70]">{formatCurrency(activeAmount * quantity)}</p>
@@ -475,7 +475,7 @@ export const VouchersPage: React.FC = () => {
           {/* Right Live Preview */}
           <div className="lg:col-span-5 lg:sticky lg:top-4 space-y-3">
             <div className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm space-y-3">
-              <h2 className="font-brand text-sm font-extrabold text-[#A7144C]">Live Voucher Preview</h2>
+              <h2 className="font-brand text-sm font-extrabold text-[#057A70]">Live Voucher Preview</h2>
               <VoucherCardPreview
                 style={activeStyle}
                 amount={activeAmount}
@@ -501,7 +501,7 @@ export const VouchersPage: React.FC = () => {
             <RiGiftLine className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">Vouchers</h1>
+            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">Vouchers</h1>
             <p className="text-xs font-semibold text-[#545454]">Issue, preview, share, and track Hopkid gift vouchers</p>
           </div>
         </div>
@@ -588,7 +588,7 @@ export const VouchersPage: React.FC = () => {
         <div className="overflow-x-auto rounded-xl border border-[#EBEBEB]">
           <table className="w-full min-w-[1120px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[#EBEBEB] bg-[#FAF5E9] text-[10px] font-extrabold uppercase tracking-wide text-[#A7144C]">
+              <tr className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">
                 <th className="px-3 py-2.5 w-24">Action</th>
                 <th className="px-2.5 py-2.5">Voucher Code</th>
                 <th className="px-2.5 py-2.5">Name on Voucher</th>
@@ -698,7 +698,7 @@ export const VouchersPage: React.FC = () => {
             {bulkRows.length > 0 && (
               <div className="max-h-56 overflow-auto rounded-xl border border-[#EBEBEB]">
                 <table className="w-full text-left text-[11px]">
-                  <thead className="bg-[#FAF5E9] font-bold">
+                  <thead className="bg-[#EBF7F4] font-bold">
                     <tr><th className="p-2">Amount</th><th className="p-2">Name</th><th className="p-2">Customer</th><th className="p-2">Mobile</th><th className="p-2">Valid To</th></tr>
                   </thead>
                   <tbody className="divide-y divide-[#EBEBEB]">

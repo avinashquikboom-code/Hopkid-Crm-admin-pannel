@@ -218,7 +218,7 @@ export const ThermalReceiptModal: React.FC<ThermalReceiptModalProps> = ({ data, 
             <button
               type="button"
               onClick={() => window.print()}
-              className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#057A70] cursor-pointer"
+              className="flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-[#3C9F89] cursor-pointer"
             >
               <RiPrinterLine className="h-4 w-4" />
               {isReprint ? 'Reprint' : 'Print Receipt'}

@@ -1,0 +1,60 @@
+/* Hopkid CRM Admin Panel — Standardized TanStack Table Theme */
+.hopkid-dt-wrapper {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.hopkid-dt-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hopkid-dt-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+  font-size: 0.75rem;
+}
+
+.hopkid-dt-thead {
+  background-color: #eaf6f2;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.hopkid-dt-th {
+  padding: 0.75rem 1rem;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #057a70;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.hopkid-dt-row {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  transition: background-color 140ms ease;
+}
+
+.hopkid-dt-row:nth-child(even) {
+  background-color: #f8fcfa;
+}
+
+.hopkid-dt-row:hover {
+  background-color: #f0f8f5;
+}
+
+.hopkid-dt-row[data-selected='true'] {
+  background-color: #dff1ea;
+}
+
+.hopkid-dt-td {
+  padding: 0.75rem 1rem;
+  color: #30343b;
+  vertical-align: middle;
+}

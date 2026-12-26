@@ -97,7 +97,7 @@ export const SubCategoriesPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#E91E63]">Sub Category List</h1>
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">Sub Category List</h1>
           <p className="text-xs font-semibold text-[#545454]">
             Manage sub-categories, parent categories, commissions and active status
           </p>
@@ -164,7 +164,7 @@ export const SubCategoriesPage: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-xs">
-            <thead className="border-b border-[#F3E5D8] bg-[#FFF8F1] text-[10px] font-extrabold uppercase tracking-wide text-[#E91E63]">
+            <thead className="border-b border-[#F3E5D8] bg-[#EBF7F4] text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 <th className="w-28 px-4 py-3 text-center">Actions</th>
                 <th className="px-4 py-3">Category Name</th>
@@ -192,7 +192,7 @@ export const SubCategoriesPage: React.FC = () => {
                 </tr>
               ) : (
                 items.map((sub, idx) => (
-                  <tr key={sub.id} className={idx % 2 === 1 ? 'bg-[#FFFBF6] hover:bg-[#EBF7F4]/40' : 'bg-white hover:bg-[#EBF7F4]/40'}>
+                  <tr key={sub.id} className={idx % 2 === 1 ? 'bg-[#F8FCFA] hover:bg-[#EBF7F4]/40' : 'bg-white hover:bg-[#EBF7F4]/40'}>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center justify-center gap-1.5">
                         <button

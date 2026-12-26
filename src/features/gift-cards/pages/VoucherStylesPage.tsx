@@ -19,7 +19,7 @@ import { VoucherCardPreview } from '@/features/gift-cards/components/VoucherCard
 
 const COLOR_PRESETS = [
   { name: 'Hopkid Teal', bg: '#0B4F3F', grad: '#3C9F89', text: '#FFFFFF', amount: '#FABF14' },
-  { name: 'Berry Pink', bg: '#880E4F', grad: '#D81B60', text: '#FFFFFF', amount: '#FDE68A' },
+  { name: 'Emerald Deep', bg: '#064E3B', grad: '#057A70', text: '#FFFFFF', amount: '#EBF7F4' },
   { name: 'Royal Navy', bg: '#1E293B', grad: '#334155', text: '#FFFFFF', amount: '#38BDF8' },
   { name: 'Warm Gold', bg: '#78350F', grad: '#D97706', text: '#FFFFFF', amount: '#FEF3C7' },
 ];
@@ -108,7 +108,7 @@ export const VoucherStylesPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">Voucher Styles</h1>
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">Voucher Styles</h1>
           <p className="text-xs font-semibold text-[#545454]">Design gift voucher layouts, colors, QR/barcode visibility, and thermal receipts</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -121,7 +121,7 @@ export const VoucherStylesPage: React.FC = () => {
             New Style
           </button>
           {draft.id && (
-            <button type="button" onClick={handleDuplicate} className="flex items-center gap-1 rounded-xl border border-[#EBEBEB] bg-[#FAF5E9] px-3.5 py-2 text-xs font-bold text-[#242424] cursor-pointer">
+            <button type="button" onClick={handleDuplicate} className="flex items-center gap-1 rounded-xl border border-[#EBEBEB] bg-[#EBF7F4] px-3.5 py-2 text-xs font-bold text-[#242424] cursor-pointer">
               <RiFileCopyLine className="h-4 w-4" />
               Duplicate
             </button>
@@ -137,7 +137,7 @@ export const VoucherStylesPage: React.FC = () => {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-start">
         {/* Left: Style List */}
         <section className="rounded-2xl border border-[#EBEBEB] bg-white p-3.5 shadow-sm lg:col-span-3 space-y-2">
-          <h2 className="border-b border-[#EBEBEB] pb-2 font-brand text-xs font-extrabold uppercase tracking-wide text-[#A7144C]">
+          <h2 className="border-b border-[#EBEBEB] pb-2 font-brand text-xs font-extrabold uppercase tracking-wide text-[#057A70]">
             Saved Styles
           </h2>
           {loading ? (
@@ -240,7 +240,7 @@ export const VoucherStylesPage: React.FC = () => {
 
         {/* Right: Main & Thermal Preview */}
         <section className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm lg:col-span-4 space-y-4">
-          <h2 className="border-b border-[#EBEBEB] pb-2 font-brand text-xs font-extrabold uppercase tracking-wide text-[#A7144C]">
+          <h2 className="border-b border-[#EBEBEB] pb-2 font-brand text-xs font-extrabold uppercase tracking-wide text-[#057A70]">
             Live Preview
           </h2>
           <VoucherCardPreview

@@ -171,7 +171,7 @@ export const BankMasterFormPage: React.FC = () => {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F5F9] pb-4">
         <div className="flex items-center gap-2">
           <RiBankLine className="h-5 w-5 text-[#4F46E5]" />
-          <h1 className="font-brand text-lg font-extrabold text-[#C2185B]">Bank Master</h1>
+          <h1 className="font-brand text-lg font-extrabold text-[#278B77]">Bank Master</h1>
         </div>
         <button
           type="button"
@@ -329,7 +329,7 @@ export const BankMasterFormPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/masters/banks')}
-            className="flex h-10 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAF7F2] px-6 text-xs font-bold text-[#374151] hover:bg-[#F1F5F9]"
+            className="flex h-10 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-6 text-xs font-bold text-[#374151] hover:bg-[#F1F5F9]"
           >
             <RiCloseLine className="h-4 w-4" />
             Cancel

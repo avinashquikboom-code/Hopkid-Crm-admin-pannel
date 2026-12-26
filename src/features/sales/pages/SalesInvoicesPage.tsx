@@ -79,7 +79,7 @@ export const SalesInvoicesPage: React.FC<{ title?: string }> = ({ title = 'Sale 
       <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
         {/* Header */}
         <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#E43D78]">{title}</h1>
+          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">{title}</h1>
           <PrimaryButton onClick={() => navigate('/pos')}>
             <RiAddLine className="h-4 w-4" />
             Add POS
@@ -110,7 +110,7 @@ export const SalesInvoicesPage: React.FC<{ title?: string }> = ({ title = 'Sale 
         {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1040px] text-left text-xs">
-            <thead className="border-y border-[#E5E7EB] bg-[#FFF8F2] text-[11px] font-extrabold uppercase tracking-wide text-[#E43D78]">
+            <thead className="border-y border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 <th className="px-4 py-3 text-center">ACTION</th>
                 <th className="px-4 py-3">BRANCH</th>
@@ -141,7 +141,7 @@ export const SalesInvoicesPage: React.FC<{ title?: string }> = ({ title = 'Sale 
                 paginatedItems.map((inv) => {
                   const raw = inv as Record<string, any>;
                   return (
-                    <tr key={inv.id} className="bg-white transition even:bg-[#FAFAFA] hover:bg-[#F5FAF8]">
+                    <tr key={inv.id} className="bg-white transition even:bg-white hover:bg-[#EBF7F4]/60">
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-1">
                           <button
@@ -202,7 +202,7 @@ export const SalesInvoicesPage: React.FC<{ title?: string }> = ({ title = 'Sale 
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl">
             <div className="flex items-start justify-between border-b border-[#E5E7EB] pb-4">
               <div>
-                <h2 className="font-brand text-lg font-extrabold text-[#E43D78]">{selected.invoice.invoice_no}</h2>
+                <h2 className="font-brand text-lg font-extrabold text-[#057A70]">{selected.invoice.invoice_no}</h2>
                 <p className="text-xs text-[#6B7280]">
                   {selected.invoice.branch_name} · {selected.invoice.invoice_date} · Customer: {selected.invoice.customer_name}
                 </p>
@@ -217,7 +217,7 @@ export const SalesInvoicesPage: React.FC<{ title?: string }> = ({ title = 'Sale 
             </div>
 
             <table className="mt-4 w-full text-left text-xs">
-              <thead className="border-b border-[#E5E7EB] bg-[#FFF8F2] text-[10px] font-extrabold uppercase text-[#E43D78]">
+              <thead className="border-b border-[#E5E7EB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#057A70]">
                 <tr>
                   <th className="px-3 py-2">Item</th>
                   <th className="px-3 py-2">Qty</th>

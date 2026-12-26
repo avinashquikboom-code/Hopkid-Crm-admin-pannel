@@ -189,7 +189,7 @@ export const ExpensesPage: React.FC<{ initialFormOpen?: boolean }> = ({ initialF
       <form onSubmit={handleSubmit} className="min-w-0 space-y-5 pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-brand text-xl font-extrabold text-[#D94378]">
+            <h1 className="font-brand text-xl font-extrabold text-[#057A70]">
               {editingRow ? 'Edit Expense' : 'Add New Expense'}
             </h1>
             <p className="text-xs font-medium text-[#6B7280]">Track store rent, utilities, packaging, and operational costs</p>
@@ -276,7 +276,7 @@ export const ExpensesPage: React.FC<{ initialFormOpen?: boolean }> = ({ initialF
     <div className="min-w-0 space-y-4">
       <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="font-brand text-xl font-extrabold text-[#D94378]">Expense List</h1>
+          <h1 className="font-brand text-xl font-extrabold text-[#057A70]">Expense List</h1>
           <div className="flex flex-wrap items-center gap-2">
             <PrimaryButton variant="export" onClick={handleExportCsv}>
               <RiFileExcel2Line className="h-4 w-4" /> Export Excel
@@ -299,7 +299,7 @@ export const ExpensesPage: React.FC<{ initialFormOpen?: boolean }> = ({ initialF
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px] text-left text-xs">
-            <thead className="border-y border-[#E5E7EB] bg-[#FFF0CC] text-[11px] font-extrabold uppercase tracking-wide text-[#D94378]">
+            <thead className="border-y border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 <th className="px-4 py-3">BRANCH</th>
                 <th className="px-4 py-3">EXPENSE TYPE</th>
@@ -319,7 +319,7 @@ export const ExpensesPage: React.FC<{ initialFormOpen?: boolean }> = ({ initialF
                 </tr>
               ) : (
                 items.map((e) => (
-                  <tr key={e.id} className="bg-white transition even:bg-[#FAFAFA] hover:bg-[#F5FAF8]">
+                  <tr key={e.id} className="bg-white transition even:bg-white hover:bg-[#EBF7F4]/60">
                     <td className="px-4 py-3 font-medium text-[#30343B]">{e.branch_name || '—'}</td>
                     <td className="px-4 py-3 font-bold text-[#30343B]">{e.expense_type_name || e.expense_type}</td>
                     <td className="px-4 py-3">{e.expense_date}</td>

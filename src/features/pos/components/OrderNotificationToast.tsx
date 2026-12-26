@@ -27,7 +27,7 @@ export const OrderNotificationToast: React.FC<OrderNotificationToastProps> = ({
           key={`${order.id}-${order.orderNo}`}
           className="pointer-events-auto overflow-hidden rounded-2xl border border-[#3C9F89]/40 bg-white shadow-2xl"
         >
-          <div className="flex items-center justify-between bg-[#057A70] px-3.5 py-2 text-white">
+          <div className="flex items-center justify-between bg-[#3C9F89] px-3.5 py-2 text-white">
             <div className="flex items-center gap-2 text-xs font-extrabold">
               <RiNotification3Line className="h-4 w-4 animate-bounce" />
               <span>New Online Order Received!</span>
@@ -43,7 +43,7 @@ export const OrderNotificationToast: React.FC<OrderNotificationToastProps> = ({
           </div>
           <div className="space-y-1.5 p-3.5 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-mono font-extrabold text-[#057A70]">{order.orderNo}</span>
+              <span className="font-mono font-extrabold text-[#3C9F89]">{order.orderNo}</span>
               <span className="text-[10px] font-semibold text-[#6B7280]">{order.receivedAt}</span>
             </div>
             <div className="flex items-center justify-between text-[#242424]">
@@ -78,7 +78,7 @@ export const OrderNotificationToast: React.FC<OrderNotificationToastProps> = ({
                   onViewOrder(order);
                   onDismiss(order.id, order.orderNo);
                 }}
-                className="rounded-lg bg-[#3C9F89] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#057A70] cursor-pointer"
+                className="rounded-lg bg-[#3C9F89] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#3C9F89] cursor-pointer"
               >
                 View Order
               </button>

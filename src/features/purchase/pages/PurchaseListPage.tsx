@@ -177,7 +177,7 @@ export const PurchaseListPage: React.FC = () => {
                             showToast(err?.message || 'Cannot cancel purchase', 'error');
                           }
                         }}
-                        className="rounded-lg p-1.5 text-[#A7144C] hover:bg-[#FFF2F6]"
+                        className="rounded-lg p-1.5 text-[#057A70] hover:bg-[#EBF7F4]"
                       >
                         <RiDeleteBinLine className="h-4 w-4" />
                       </button>

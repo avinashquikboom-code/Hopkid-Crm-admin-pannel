@@ -49,7 +49,7 @@ export const BanksPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#C2185B]">Bank Master Records</h1>
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#278B77]">Bank Master Records</h1>
           <p className="text-xs font-semibold text-[#545454]">Manage company bank accounts, IFSC codes, UPI and branch mappings</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -72,7 +72,7 @@ export const BanksPage: React.FC = () => {
       <div className="overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-xs">
-            <thead className="border-b border-[#EBEBEB] bg-[#FFF8F1] text-[10px] font-extrabold uppercase text-[#C2185B]">
+            <thead className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#278B77]">
               <tr>
                 <th className="px-4 py-3 text-center">Actions</th>
                 <th className="px-4 py-3">Bank Name</th>
@@ -95,7 +95,7 @@ export const BanksPage: React.FC = () => {
                     <td className="px-4 py-2.5 text-center">
                       <div className="flex justify-center gap-1">
                         <button type="button" onClick={() => navigate(`/masters/banks/${b.id}/edit`)} className="rounded-lg p-1.5 text-[#057A70] hover:bg-[#EBF7F4]"><RiEditLine className="h-4 w-4" /></button>
-                        <button type="button" onClick={() => handleDelete(b)} className="rounded-lg p-1.5 text-[#A7144C] hover:bg-[#FFF2F6]"><RiDeleteBinLine className="h-4 w-4" /></button>
+                        <button type="button" onClick={() => handleDelete(b)} className="rounded-lg p-1.5 text-[#057A70] hover:bg-[#EBF7F4]"><RiDeleteBinLine className="h-4 w-4" /></button>
                       </div>
                     </td>
                     <td className="px-4 py-2.5 font-bold text-[#242424]">{b.bankName}</td>

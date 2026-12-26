@@ -1218,7 +1218,7 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
                     <button
                       type="button"
                       onClick={() => removeImage(img.id)}
-                      className="rounded p-1 text-[#A7144C] hover:bg-[#FFF2F6]"
+                      className="rounded p-1 text-[#057A70] hover:bg-[#EBF7F4]"
                       title="Remove Image"
                     >
                       <RiDeleteBinLine className="h-3.5 w-3.5" />
@@ -1330,7 +1330,7 @@ export const ProductMasterFormPage: React.FC<{ readOnly?: boolean }> = ({ readOn
                           type="button"
                           onClick={() => removeVariant(v.localId)}
                           title="Remove Variant"
-                          className="rounded-lg p-1.5 text-[#A7144C] hover:bg-[#FFF2F6]"
+                          className="rounded-lg p-1.5 text-[#057A70] hover:bg-[#EBF7F4]"
                         >
                           <RiDeleteBinLine className="h-4 w-4" />
                         </button>

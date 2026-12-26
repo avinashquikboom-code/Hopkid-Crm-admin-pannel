@@ -89,7 +89,7 @@ export const PurchaseReturnListPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#E91E63]">Purchase Return List</h1>
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">Purchase Return List</h1>
           <p className="text-xs font-semibold text-[#545454]">
             Manage debit notes, supplier returns, stock reversals and Excel exports
           </p>
@@ -165,7 +165,7 @@ export const PurchaseReturnListPage: React.FC = () => {
       <div className="overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1150px] text-left text-xs">
-            <thead className="border-b border-[#EBEBEB] bg-[#FFF8F1] text-[10px] font-extrabold uppercase text-[#E91E63]">
+            <thead className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#057A70]">
               <tr>
                 <th className="px-3 py-3 text-center">Action</th>
                 <th className="px-3 py-3">Debit Note No</th>
@@ -189,13 +189,13 @@ export const PurchaseReturnListPage: React.FC = () => {
                 <tr><td colSpan={11} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">No purchase returns found.</td></tr>
               ) : (
                 items.map((r, idx) => (
-                  <tr key={r.id} className={idx % 2 === 1 ? 'bg-[#FFFBF6] hover:bg-[#EBF7F4]/40' : 'bg-white hover:bg-[#EBF7F4]/40'}>
+                  <tr key={r.id} className={idx % 2 === 1 ? 'bg-[#F8FCFA] hover:bg-[#EBF7F4]/40' : 'bg-white hover:bg-[#EBF7F4]/40'}>
                     <td className="px-3 py-2.5">
                       <div className="flex items-center justify-center gap-1">
                         <button type="button" onClick={() => navigate(`/purchase/returns/${r.id}/edit`)} title="Edit" className="rounded-lg p-1.5 text-[#057A70] hover:bg-[#EBF7F4]"><RiEditLine className="h-4 w-4" /></button>
                         <button type="button" onClick={() => window.print()} title="Print" className="rounded-lg p-1.5 text-[#545454] hover:bg-[#F1F5F9]"><RiPrinterLine className="h-4 w-4" /></button>
                         {r.status !== 'CANCELLED' && (
-                          <button type="button" onClick={() => handleCancel(r)} title="Cancel & Reverse Stock" className="rounded-lg p-1.5 text-[#A7144C] hover:bg-[#FFF2F6]"><RiDeleteBinLine className="h-4 w-4" /></button>
+                          <button type="button" onClick={() => handleCancel(r)} title="Cancel & Reverse Stock" className="rounded-lg p-1.5 text-[#057A70] hover:bg-[#EBF7F4]"><RiDeleteBinLine className="h-4 w-4" /></button>
                         )}
                       </div>
                     </td>

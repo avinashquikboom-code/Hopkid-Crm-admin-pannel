@@ -51,11 +51,11 @@ interface ActivityStats {
 const ACTION_BADGE_STYLES: Record<string, string> = {
   CREATE: 'bg-[#EBF7F4] text-[#057A70]',
   UPDATE: 'bg-[#FEF3C7] text-[#92400E]',
-  DELETE: 'bg-[#FFF2F6] text-[#A7144C]',
+  DELETE: 'bg-[#EBF7F4] text-[#057A70]',
   LOGIN_SUCCESS: 'bg-[#EBF7F4] text-[#057A70]',
-  LOGIN_FAILURE: 'bg-[#FFF2F6] text-[#A7144C]',
-  REFRESH_FAILURE: 'bg-[#FFF2F6] text-[#A7144C]',
-  SESSION_EXPIRED: 'bg-[#FFF2F6] text-[#A7144C]',
+  LOGIN_FAILURE: 'bg-[#EBF7F4] text-[#057A70]',
+  REFRESH_FAILURE: 'bg-[#EBF7F4] text-[#057A70]',
+  SESSION_EXPIRED: 'bg-[#EBF7F4] text-[#057A70]',
   LOGOUT: 'bg-[#F1F5F9] text-[#475569]',
 };
 
@@ -187,7 +187,7 @@ export const ActivityLogsPage: React.FC = () => {
 
       {/* Error State */}
       {error && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F3B8CC] bg-[#FFF2F6] px-4 py-3 text-xs font-semibold text-[#A7144C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#3C9F89] bg-[#EBF7F4] px-4 py-3 text-xs font-semibold text-[#057A70]">
           <div className="flex items-center gap-2">
             <RiErrorWarningLine className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -195,7 +195,7 @@ export const ActivityLogsPage: React.FC = () => {
           <button
             type="button"
             onClick={loadLogs}
-            className="rounded-xl bg-[#A7144C] px-3 py-1.5 font-bold text-white"
+            className="rounded-xl bg-[#057A70] px-3 py-1.5 font-bold text-white"
           >
             Retry
           </button>
@@ -230,12 +230,12 @@ export const ActivityLogsPage: React.FC = () => {
 
         <div className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="rounded-lg bg-[#FFF2F6] px-2 py-0.5 text-[11px] font-bold text-[#A7144C]">
+            <span className="rounded-lg bg-[#EBF7F4] px-2 py-0.5 text-[11px] font-bold text-[#057A70]">
               Failed Actions
             </span>
-            <RiErrorWarningLine className="h-4 w-4 text-[#A7144C]" />
+            <RiErrorWarningLine className="h-4 w-4 text-[#057A70]" />
           </div>
-          <p className="mt-3 text-xl font-extrabold text-[#A7144C] tabular-nums">
+          <p className="mt-3 text-xl font-extrabold text-[#057A70] tabular-nums">
             {formatNumber(stats?.failedCount ?? 0)}
           </p>
         </div>
@@ -491,7 +491,7 @@ export const ActivityLogsPage: React.FC = () => {
                       <span
                         className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
                           item.status === 'FAILURE'
-                            ? 'bg-[#FFF2F6] text-[#A7144C]'
+                            ? 'bg-[#EBF7F4] text-[#057A70]'
                             : 'bg-[#EBF7F4] text-[#057A70]'
                         }`}
                       >
@@ -605,8 +605,8 @@ export const ActivityLogsPage: React.FC = () => {
                     Change Comparison (Sensitive Fields Masked)
                   </h4>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-[#EBEBEB] bg-[#FFF2F6]/40 p-3">
-                      <span className="text-[11px] font-bold text-[#A7144C]">Before (Old Values)</span>
+                    <div className="rounded-xl border border-[#EBEBEB] bg-[#EBF7F4]/40 p-3">
+                      <span className="text-[11px] font-bold text-[#057A70]">Before (Old Values)</span>
                       <pre className="mt-1.5 overflow-x-auto text-[11px] font-medium text-[#242424]">
                         {selectedLog.oldValues
                           ? JSON.stringify(selectedLog.oldValues, null, 2)

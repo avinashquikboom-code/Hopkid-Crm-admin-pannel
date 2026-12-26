@@ -81,7 +81,7 @@ const getStatusBadge = (status: string) => {
   const key = String(status || 'COMPLETED').toUpperCase();
   if (key === 'CANCELLED') return 'bg-rose-50 text-rose-700 border-rose-200';
   if (key === 'HOLD') return 'bg-amber-50 text-amber-700 border-amber-200';
-  return 'bg-[#EBF7F4] text-[#057A70] border-[#3C9F89]/30';
+  return 'bg-[#EBF7F4] text-[#3C9F89] border-[#3C9F89]/30';
 };
 
 export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
@@ -334,7 +334,7 @@ export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-extrabold text-[#1F2937]">Order List</h2>
-                <span className="rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[11px] font-bold text-[#057A70] tabular-nums">
+                <span className="rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[11px] font-bold text-[#3C9F89] tabular-nums">
                   {total} {total === 1 ? 'Invoice' : 'Invoices'}
                 </span>
               </div>
@@ -346,7 +346,7 @@ export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
 
           <div className="flex items-center gap-2">
             {actionToast && (
-              <span className="hidden sm:inline-flex items-center rounded-lg bg-[#EBF7F4] px-3 py-1 text-xs font-bold text-[#057A70] border border-[#3C9F89]/30">
+              <span className="hidden sm:inline-flex items-center rounded-lg bg-[#EBF7F4] px-3 py-1 text-xs font-bold text-[#3C9F89] border border-[#3C9F89]/30">
                 {actionToast}
               </span>
             )}
@@ -472,14 +472,14 @@ export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
               <button
                 type="button"
                 onClick={fetchInvoices}
-                className="rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-bold text-white hover:bg-[#318572] cursor-pointer"
+                className="rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-bold text-white hover:bg-[#3C9F89] cursor-pointer"
               >
                 Retry
               </button>
             </div>
           ) : (
             <table className="w-full min-w-[980px] border-collapse text-left text-xs">
-              <thead className="sticky top-0 z-10 bg-[#EBF7F4] text-[#057A70]">
+              <thead className="sticky top-0 z-10 bg-[#EBF7F4] text-[#3C9F89]">
                 <tr>
                   <th className="px-3.5 py-2.5 font-extrabold w-12">Sr.</th>
                   <th className="px-3.5 py-2.5 font-extrabold">Invoice No</th>
@@ -530,7 +530,7 @@ export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
                           <button
                             type="button"
                             onClick={() => handleViewInvoice(row)}
-                            className="font-extrabold text-[#057A70] hover:underline cursor-pointer"
+                            className="font-extrabold text-[#3C9F89] hover:underline cursor-pointer"
                           >
                             {row.invoice_no}
                           </button>
@@ -570,7 +570,7 @@ export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
                               onClick={() => handleViewInvoice(row)}
                               disabled={busyId === row.id}
                               title="View Invoice"
-                              className="rounded-lg p-1.5 text-[#4B5563] hover:bg-[#EBF7F4] hover:text-[#057A70] cursor-pointer"
+                              className="rounded-lg p-1.5 text-[#4B5563] hover:bg-[#EBF7F4] hover:text-[#3C9F89] cursor-pointer"
                             >
                               <RiEyeLine className="h-3.5 w-3.5" />
                             </button>
@@ -705,7 +705,7 @@ export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
 
               <div className="overflow-x-auto rounded-xl border border-[#E5E7EB]">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#EBF7F4] text-[#057A70]">
+                  <thead className="bg-[#EBF7F4] text-[#3C9F89]">
                     <tr>
                       <th className="px-3 py-2 font-bold">Item</th>
                       <th className="px-3 py-2 font-bold text-center">Qty</th>
@@ -738,7 +738,7 @@ export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
               </div>
 
               <div className="flex flex-col items-end gap-1 text-xs">
-                <div className="flex w-56 justify-between"><span className="text-[#6B7280]">Grand Total</span><strong className="text-sm text-[#057A70]">{formatCurrency(viewData.invoice.total_amount)}</strong></div>
+                <div className="flex w-56 justify-between"><span className="text-[#6B7280]">Grand Total</span><strong className="text-sm text-[#3C9F89]">{formatCurrency(viewData.invoice.total_amount)}</strong></div>
                 <div className="flex w-56 justify-between"><span className="text-[#6B7280]">Paid Amount</span><strong>{formatCurrency(viewData.invoice.paid_amount)}</strong></div>
                 <div className="flex w-56 justify-between"><span className="text-[#6B7280]">Balance Due</span><strong className={Number(viewData.invoice.due_amount) > 0 ? 'text-rose-600' : ''}>{formatCurrency(viewData.invoice.due_amount)}</strong></div>
               </div>
@@ -781,7 +781,7 @@ export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePrintInvoice(viewData.invoice)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#318572] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#3C9F89] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#3C9F89] cursor-pointer"
                 >
                   <RiPrinterLine className="h-3.5 w-3.5" /> Print
                 </button>
@@ -835,7 +835,7 @@ export const PosOrderListModal: React.FC<PosOrderListModalProps> = ({
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditInvoice(null)} className="rounded-xl border border-[#E5E7EB] px-4 py-2 font-bold text-[#4B5563] cursor-pointer">Cancel</button>
-              <button type="submit" disabled={editSaving} className="rounded-xl bg-[#3C9F89] px-4 py-2 font-bold text-white hover:bg-[#318572] disabled:opacity-60 cursor-pointer">
+              <button type="submit" disabled={editSaving} className="rounded-xl bg-[#3C9F89] px-4 py-2 font-bold text-white hover:bg-[#3C9F89] disabled:opacity-60 cursor-pointer">
                 {editSaving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
