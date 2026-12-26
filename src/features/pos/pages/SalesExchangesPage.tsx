@@ -66,12 +66,13 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
 
   // Customer Selector state (invoices NEVER load until a customer is selected)
   const [customerSearch, setCustomerSearch] = useState('');
-  const [customerOptions, setCustomerOptions] = useState<Array<{ id: number | null; name: string; mobile: string }>>([]);
+  const [customerOptions, setCustomerOptions] = useState<Array<{ id: number | null; code?: string; name: string; mobile: string; source?: string }>>([]);
   const [customerLoading, setCustomerLoading] = useState(false);
   const [customerError, setCustomerError] = useState<string | null>(null);
   const [customerDropdownOpen, setCustomerDropdownOpen] = useState(false);
-  const [selectedCustomer, setSelectedCustomer] = useState<{ id: number | null; name: string; mobile: string } | null>(null);
+  const [selectedCustomer, setSelectedCustomer] = useState<{ id: number | null; code?: string; name: string; mobile: string; source?: string } | null>(null);
   const customerBoxRef = useRef<HTMLDivElement | null>(null);
+  const customerSeqRef = useRef(0);
   const [invoiceDetailLoading, setInvoiceDetailLoading] = useState(false);
 
   // Left Panel: Eligible Bills List & Original Invoice Lookup state
@@ -126,7 +127,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
 
-  // Search real customers (name, partial name, mobile, partial mobile, or code) — >= 2 chars, 300ms debounce
+  // Search real customers via POS-permissioned API (name, partial name, mobile, partial mobile, or code) — >= 2 chars, 300ms debounce
   useEffect(() => {
     const q = customerSearch.trim();
     if (selectedCustomer && q === (selectedCustomer.mobile ? `${selectedCustomer.name} (${selectedCustomer.mobile})` : selectedCustomer.name)) {
@@ -138,32 +139,26 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
       setCustomerError(null);
       return;
     }
-    let cancelled = false;
+    const seq = ++customerSeqRef.current;
     setCustomerLoading(true);
     setCustomerError(null);
     const timer = setTimeout(() => {
-      contactsApi
-        .searchCustomers(q, 20)
-        .then((list) => {
-          if (cancelled) return;
-          const mapped = (list || []).map((c: any) => ({
-            id: Number(c.id),
-            name: String(c.name || 'Customer'),
-            mobile: String(c.mobile || ''),
-          }));
-          setCustomerOptions(mapped);
+      posApi
+        .searchPosCustomers(q, 20)
+        .then((res) => {
+          if (seq !== customerSeqRef.current) return;
+          setCustomerOptions(Array.isArray(res?.items) ? res.items : []);
         })
         .catch((err: any) => {
-          if (cancelled) return;
-          setCustomerError(err?.message || 'Failed to search customers.');
+          if (seq !== customerSeqRef.current) return;
+          setCustomerError(err?.message || 'Failed to search customers. Please check your connection or permissions.');
           setCustomerOptions([]);
         })
         .finally(() => {
-          if (!cancelled) setCustomerLoading(false);
+          if (seq === customerSeqRef.current) setCustomerLoading(false);
         });
     }, 300);
     return () => {
-      cancelled = true;
       clearTimeout(timer);
     };
   }, [customerSearch, selectedCustomer]);
@@ -213,7 +208,9 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
           limit,
           ...(selectedCustomer.id !== null
             ? { customer_id: selectedCustomer.id }
-            : { walk_in: 'true' }),
+            : selectedCustomer.source === 'INVOICE'
+              ? { walk_in: 'true', ...(selectedCustomer.mobile ? { customer_mobile: selectedCustomer.mobile } : { q: selectedCustomer.name }) }
+              : { walk_in: 'true' }),
           ...(activeBranchId ? { branch_id: activeBranchId } : {}),
         });
         if (opts?.signal?.cancelled) return;
@@ -640,18 +637,23 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                         No matching customers found for "{customerSearch.trim()}".
                       </div>
                     ) : (
-                      customerOptions.map((c) => (
+                      customerOptions.map((c, idx) => (
                         <button
-                          key={c.id ?? 'WALK_IN'}
+                          key={c.id ?? `INV-${c.name}-${idx}`}
                           type="button"
                           onClick={() => handleSelectCustomer(c)}
                           className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs hover:bg-[#EBF7F4] cursor-pointer"
                         >
                           <div className="min-w-0">
                             <span className="font-bold text-[#1F2937]">{c.name}</span>
-                            {c.id !== null && (
+                            {c.code && (
                               <span className="ml-2 rounded bg-[#F1F5F9] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#475569]">
-                                CUST-{c.id}
+                                {c.code}
+                              </span>
+                            )}
+                            {c.source === 'INVOICE' && (
+                              <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-bold text-amber-800 border border-amber-200">
+                                From Invoice
                               </span>
                             )}
                           </div>
