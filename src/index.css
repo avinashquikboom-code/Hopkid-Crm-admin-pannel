@@ -7,18 +7,22 @@
   --font-brand: 'Fredoka', sans-serif;
   --font-body: 'Inter', sans-serif;
   --font-mono: 'Inter', sans-serif;
-  --color-brand-primary: #3BA38B;
-  --color-brand-secondary: #057A70;
-  --color-brand-accent: #FABF14;
-  --color-brand-berry: #A7144C;
+  --color-brand-primary: #3C9F89;
+  --color-brand-secondary: #278B77;
+  --color-brand-accent: #E5A000;
+  --color-brand-berry: #E43D78;
+  --color-table-header: #FFF8F2;
   --color-mint-bg: #EBF7F4;
   --color-peach-pastel: #FFE4D4;
   --color-lemon-pastel: #F1F3CD;
   --color-periwinkle-pastel: #CECAF5;
   --color-main-bg: #F7F7F7;
-  --color-text-primary: #242424;
-  --color-text-secondary: #545454;
-  --color-card-border: #EBEBEB;
+  --color-text-primary: #30343B;
+  --color-text-secondary: #6B7280;
+  --color-card-border: #E5E7EB;
+  --color-success: #159B72;
+  --color-danger: #DC3545;
+  --color-warning: #E5A000;
 }
 
 @layer base {
