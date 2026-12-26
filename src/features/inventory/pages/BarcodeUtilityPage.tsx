@@ -69,7 +69,7 @@ const DEFAULT_PRINTER: PrinterSettings = {
 };
 
 const SEARCH_MODES: Array<{ key: SearchMode; label: string; placeholder: string }> = [
-  { key: 'product', label: 'By Product', placeholder: 'Search product name, item code, SKU, design no, or ID...' },
+  { key: 'product', label: 'By Product', placeholder: 'Search Products by ItemCode / DesignNo / Name / Variant' },
   { key: 'barcode', label: 'By Barcode', placeholder: 'Scan or enter exact / partial barcode...' },
   { key: 'designNo', label: 'By Design No', placeholder: 'Search by design / pattern number...' },
   { key: 'purchase', label: 'By Purchase', placeholder: 'Search purchase bill no or supplier name...' },
@@ -271,91 +271,89 @@ export const BarcodeUtilityPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#057A70]">
-            <RiBarcodeLine className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">
+      {/* Main White Card */}
+      <div className="rounded-2xl border border-[#EBE4D8] bg-white shadow-sm overflow-hidden no-print">
+        {/* Card Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE8DA] px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <RiBarcodeLine className="h-5 w-5 text-[#B8326A]" />
+            <h1 className="font-brand text-lg sm:text-xl font-extrabold text-[#B8326A]">
               Barcode Utility
             </h1>
-            <p className="text-xs font-semibold text-[#545454]">
-              Search saved barcodes by product, design no, purchase, or stock transfer and print stickers.
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setPrinterOpen(true)}
-          className="flex items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-white px-4 py-2 text-xs font-extrabold text-[#057A70] shadow-sm hover:bg-[#EBF7F4] cursor-pointer"
-        >
-          <RiSettings3Line className="h-4 w-4" />
-          Printer Setup
-        </button>
-      </div>
-
-      {/* Main Card */}
-      <div className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm space-y-4 no-print">
-        {/* 5 Selectable Search Modes */}
-        <div className="flex flex-wrap gap-2">
-          {SEARCH_MODES.map((m) => (
-            <button
-              key={m.key}
-              type="button"
-              onClick={() => {
-                setMode(m.key);
-                setPage(1);
-                setSelectedIds(new Set());
-              }}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
-                mode === m.key
-                  ? 'border-[#3C9F89] bg-[#3C9F89] text-white shadow-sm'
-                  : 'border-[#EBEBEB] bg-[#FAF5E9]/60 text-[#545454] hover:border-[#3C9F89]/50 hover:text-[#057A70]'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Search Input */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[220px]">
-            <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
-            <input
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setPage(1);
-              }}
-              placeholder={activeMode.placeholder}
-              className="h-10 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] pl-9 pr-9 text-xs font-semibold outline-none focus:border-[#3C9F89] focus:bg-white"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  setPage(1);
-                }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#9CA3AF] hover:text-[#242424] cursor-pointer"
-              >
-                <RiCloseLine className="h-4 w-4" />
-              </button>
-            )}
           </div>
           <button
             type="button"
-            disabled={loading}
-            onClick={() => void fetchRows()}
-            className="flex h-10 items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-60 cursor-pointer"
+            onClick={() => setPrinterOpen(true)}
+            className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#3C9F89] to-[#2C8270] px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 cursor-pointer"
           >
-            <RiRefreshLine className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            Search
+            <RiSettings3Line className="h-4 w-4" />
+            Printer Setup
           </button>
         </div>
+
+        <div className="p-5 space-y-4">
+          {/* 5 Horizontally Aligned Radio Options */}
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-6">
+            {SEARCH_MODES.map((m) => (
+              <label
+                key={m.key}
+                className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#374151] cursor-pointer select-none"
+              >
+                <input
+                  type="radio"
+                  name="barcode_search_mode"
+                  value={m.key}
+                  checked={mode === m.key}
+                  onChange={() => {
+                    setMode(m.key);
+                    setPage(1);
+                    setSelectedIds(new Set());
+                  }}
+                  className="h-4 w-4 accent-[#3C9F89] cursor-pointer"
+                />
+                <span className={mode === m.key ? 'font-bold text-[#0F5144]' : ''}>{m.label}</span>
+              </label>
+            ))}
+          </div>
+
+          {/* Wide Search Input with separate left icon section & teal border */}
+          <div className="flex items-stretch gap-2">
+            <div className="flex flex-1 min-w-0 items-stretch overflow-hidden rounded-lg border border-[#3C9F89] bg-white focus-within:ring-2 focus-within:ring-[#3C9F89]/25">
+              <div className="flex items-center justify-center border-r border-[#3C9F89]/30 bg-[#F4FBF9] px-3 text-[#3C9F89]">
+                <RiSearchLine className="h-4 w-4" />
+              </div>
+              <input
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={activeMode.placeholder}
+                className="h-10 flex-1 min-w-0 bg-white px-3 text-xs sm:text-sm font-medium text-[#1F2937] outline-none placeholder:text-[#9CA3AF]"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setPage(1);
+                  }}
+                  className="px-2.5 text-[#9CA3AF] hover:text-[#242424] cursor-pointer"
+                >
+                  <RiCloseLine className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => void fetchRows()}
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#3C9F89] to-[#2C8270] px-4 text-xs font-bold text-white hover:opacity-95 disabled:opacity-60 cursor-pointer"
+            >
+              <RiRefreshLine className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              Search
+            </button>
+          </div>
 
         {error && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700 flex items-center justify-between">
@@ -514,25 +512,25 @@ export const BarcodeUtilityPage: React.FC = () => {
               type="button"
               disabled={selectedRows.length === 0}
               onClick={() => openPrintPreview(selectedRows, 'BARCODE')}
-              className="flex items-center gap-1 rounded-xl border border-[#3C9F89] bg-white px-3 py-2 text-xs font-bold text-[#057A70] hover:bg-[#EBF7F4] disabled:opacity-45 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#3C9F89] to-[#2C8270] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-45 cursor-pointer"
             >
               <RiPrinterLine className="h-3.5 w-3.5" />
-              Print Selected Barcodes ({selectedRows.length})
+              Print Selected Barcodes
             </button>
             <button
               type="button"
               disabled={rows.length === 0}
               onClick={() => openPrintPreview(rows, 'BARCODE')}
-              className="flex items-center gap-1 rounded-xl border border-[#EBEBEB] bg-[#FAF5E9] px-3 py-2 text-xs font-bold text-[#242424] hover:border-[#3C9F89] disabled:opacity-45 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#3C9F89] to-[#2C8270] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-45 cursor-pointer"
             >
               <RiPrinterLine className="h-3.5 w-3.5" />
-              Print All Filtered
+              Print All Barcodes
             </button>
             <button
               type="button"
               disabled={selectedRows.length === 0}
               onClick={() => openPrintPreview(selectedRows, 'STICKER')}
-              className="flex items-center gap-1 rounded-xl bg-[#3C9F89] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#057A70] disabled:opacity-45 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#3C9F89] to-[#2C8270] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-45 cursor-pointer"
             >
               <RiPrinterLine className="h-3.5 w-3.5" />
               Print Selected Stickers
@@ -541,12 +539,13 @@ export const BarcodeUtilityPage: React.FC = () => {
               type="button"
               disabled={rows.length === 0}
               onClick={() => openPrintPreview(rows, 'STICKER')}
-              className="flex items-center gap-1 rounded-xl bg-[#A7144C] px-3.5 py-2 text-xs font-extrabold text-white hover:opacity-90 disabled:opacity-45 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#3C9F89] to-[#2C8270] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 disabled:opacity-45 cursor-pointer"
             >
               <RiPrinterLine className="h-3.5 w-3.5" />
               Print All Stickers
             </button>
           </div>
+        </div>
         </div>
       </div>
 
