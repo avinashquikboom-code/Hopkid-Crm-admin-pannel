@@ -6,7 +6,7 @@ import { contactsApi } from '@/features/contacts/api';
 import { useToast } from '@/shared/context/ToastContext';
 
 const INPUT_CLS =
-  'h-10 w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 text-xs font-semibold text-[#242424] outline-none transition-colors placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:ring-2 focus:ring-[#3C9F89]/15';
+  'h-10 w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#242424] outline-none transition-colors placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:ring-2 focus:ring-[#3C9F89]/15';
 const LABEL_CLS = 'mb-1.5 block text-xs font-bold text-[#374151]';
 const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -179,7 +179,7 @@ export const CustomerFormPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[#EBE4D8] bg-white p-10 text-center text-xs font-semibold text-[#6B7280]">
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-10 text-center text-xs font-semibold text-[#6B7280]">
         Loading customer details...
       </div>
     );
@@ -189,7 +189,7 @@ export const CustomerFormPage: React.FC = () => {
     <form onSubmit={handleSubmit} className="min-w-0 space-y-5 pb-6">
       {/* Page Header & Breadcrumb */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#B8326A]">
+        <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">
           {isEdit ? 'Edit Customer' : 'Add Customer'}
         </h1>
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
@@ -213,19 +213,19 @@ export const CustomerFormPage: React.FC = () => {
       )}
 
       {/* Main White Customer Details Card */}
-      <div className="overflow-hidden rounded-2xl border border-[#EBE4D8] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
         {/* Card Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1ECE2] px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] px-5 py-4">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#EBF7F4] text-[#057A70]">
               <RiUser3Line className="h-4 w-4" />
             </span>
-            <h2 className="font-brand text-base font-extrabold text-[#B8326A]">Customer Details</h2>
+            <h2 className="font-brand text-base font-extrabold text-[#057A70]">Customer Details</h2>
           </div>
           <button
             type="button"
             onClick={() => navigate('/Customer/CustomerList')}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-4 text-xs font-bold text-[#374151] transition hover:bg-[#F3EEE4]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-4 text-xs font-bold text-[#374151] transition hover:bg-[#EBF7F4]"
           >
             <RiArrowLeftLine className="h-4 w-4" />
             Back to List
@@ -422,7 +422,7 @@ export const CustomerFormPage: React.FC = () => {
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Enter customer address"
-                className="w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2 text-xs font-semibold text-[#242424] outline-none transition-colors placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:ring-2 focus:ring-[#3C9F89]/15"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#242424] outline-none transition-colors placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:ring-2 focus:ring-[#3C9F89]/15"
               />
             </div>
             <div>
@@ -439,7 +439,7 @@ export const CustomerFormPage: React.FC = () => {
               </p>
             </div>
             <div className="flex items-start pt-6">
-              <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-4 py-2.5 text-xs font-bold text-[#242424]">
+              <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-4 py-2.5 text-xs font-bold text-[#242424]">
                 <input
                   type="checkbox"
                   checked={isActive}
@@ -453,11 +453,11 @@ export const CustomerFormPage: React.FC = () => {
         </div>
 
         {/* Card Footer */}
-        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#F1ECE2] bg-[#FCFBF8] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E5E7EB] bg-[#FFFFFF] px-5 py-3.5">
           <button
             type="button"
             onClick={() => navigate('/Customer/CustomerList')}
-            className="inline-flex h-10 items-center rounded-xl border border-[#E5DFD3] bg-white px-5 text-xs font-extrabold text-[#374151] transition hover:bg-[#FAF5EB]"
+            className="inline-flex h-10 items-center rounded-xl border border-[#E5E7EB] bg-white px-5 text-xs font-extrabold text-[#374151] transition hover:bg-[#EBF7F4]"
           >
             Cancel
           </button>

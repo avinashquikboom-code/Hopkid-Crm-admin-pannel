@@ -543,7 +543,7 @@ export const CrmDiscountsPage: React.FC = () => {
     return (
       <div className="space-y-4">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-[#EBE4D8] rounded-xl px-5 py-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-[#E5E7EB] rounded-xl px-5 py-4 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-[#EBF7F4] text-[#3C9F89] flex items-center justify-center">
               <RiPriceTag3Line size={20} />
@@ -576,9 +576,9 @@ export const CrmDiscountsPage: React.FC = () => {
         </div>
 
         {/* Main Card */}
-        <div className="bg-white border border-[#EBE4D8] rounded-xl shadow-sm overflow-hidden">
+        <div className="bg-white border border-[#E5E7EB] rounded-xl shadow-sm overflow-hidden">
           {/* Status Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-[#F2ECE1]">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-[#E5E7EB]">
             <div className="flex items-center gap-1.5">
               {tabs.map((t) => {
                 const active = statusTab === t.key;
@@ -593,7 +593,7 @@ export const CrmDiscountsPage: React.FC = () => {
                     className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border ${
                       active
                         ? 'bg-[#3C9F89] text-white border-[#3C9F89]'
-                        : 'bg-[#FAF7F2] text-slate-600 border-[#EBE4D8] hover:bg-[#F1ECE2]'
+                        : 'bg-[#F8FAFC] text-slate-600 border-[#E5E7EB] hover:bg-[#E5E7EB]'
                     }`}
                   >
                     <span>{t.label}</span>
@@ -620,7 +620,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search title or code..."
-                  className="pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30 w-56"
+                  className="pl-9 pr-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30 w-56"
                 />
               </div>
               <select
@@ -629,7 +629,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   setLimit(Number(e.target.value));
                   setPage(1);
                 }}
-                className="px-2.5 py-1.5 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30"
+                className="px-2.5 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30"
               >
                 {[10, 25, 50, 100].map((n) => (
                   <option key={n} value={n}>
@@ -641,7 +641,7 @@ export const CrmDiscountsPage: React.FC = () => {
                 type="button"
                 onClick={fetchList}
                 title="Refresh"
-                className="p-1.5 rounded-lg border border-[#E5DEC9] bg-white text-slate-600 hover:bg-[#FAF7F2]"
+                className="p-1.5 rounded-lg border border-[#E5E7EB] bg-white text-slate-600 hover:bg-[#F8FAFC]"
               >
                 <RiRefreshLine size={15} />
               </button>
@@ -651,7 +651,7 @@ export const CrmDiscountsPage: React.FC = () => {
           {/* Table */}
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#FAF5EB] text-[#B8326A] uppercase tracking-wide text-[11px] font-bold border-b border-[#EFE8DA]">
+              <thead className="bg-[#EBF7F4] text-[#057A70] uppercase tracking-wide text-[11px] font-bold border-b border-[#EFE8DA]">
                 <tr>
                   <th className="px-4 py-3 w-36">Action</th>
                   <th className="px-4 py-3">Title</th>
@@ -677,7 +677,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   </tr>
                 ) : (
                   items.map((rec) => (
-                    <tr key={rec.id} className="hover:bg-[#FDFBF6] transition">
+                    <tr key={rec.id} className="hover:bg-[#F0F8F5] transition">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5">
                           <button
@@ -750,7 +750,7 @@ export const CrmDiscountsPage: React.FC = () => {
           </div>
 
           {/* Pagination */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-5 py-3 border-t border-[#F2ECE1] bg-[#FDFBF7] text-xs text-slate-600">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-5 py-3 border-t border-[#E5E7EB] bg-[#FFFFFF] text-xs text-slate-600">
             <span>
               Showing {items.length === 0 ? 0 : (page - 1) * limit + 1}–
               {Math.min(page * limit, total)} of {total} entries
@@ -760,7 +760,7 @@ export const CrmDiscountsPage: React.FC = () => {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-3 py-1 rounded-md border border-[#E5DEC9] bg-white disabled:opacity-40 hover:bg-[#FAF7F2]"
+                className="px-3 py-1 rounded-md border border-[#E5E7EB] bg-white disabled:opacity-40 hover:bg-[#F8FAFC]"
               >
                 Prev
               </button>
@@ -771,7 +771,7 @@ export const CrmDiscountsPage: React.FC = () => {
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="px-3 py-1 rounded-md border border-[#E5DEC9] bg-white disabled:opacity-40 hover:bg-[#FAF7F2]"
+                className="px-3 py-1 rounded-md border border-[#E5E7EB] bg-white disabled:opacity-40 hover:bg-[#F8FAFC]"
               >
                 Next
               </button>
@@ -782,8 +782,8 @@ export const CrmDiscountsPage: React.FC = () => {
         {/* View Discount Modal */}
         {viewing && (
           <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-            <div className="bg-white rounded-xl shadow-xl border border-[#EBE4D8] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-[#F2ECE1] bg-[#FAF5EB]">
+            <div className="bg-white rounded-xl shadow-xl border border-[#E5E7EB] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5E7EB] bg-[#EBF7F4]">
                 <div>
                   <h2 className="text-base font-bold text-[#143E35]">{viewing.title}</h2>
                   <p className="text-xs text-slate-500">
@@ -801,24 +801,24 @@ export const CrmDiscountsPage: React.FC = () => {
               </div>
               <div className="p-5 space-y-4 text-xs">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div className="p-3 rounded-lg bg-[#FAF7F2] border border-[#EFE8DA]">
+                  <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#EFE8DA]">
                     <div className="text-slate-500">Status</div>
                     <div className="font-bold text-[#143E35] mt-0.5">{viewing.status}</div>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#FAF7F2] border border-[#EFE8DA]">
+                  <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#EFE8DA]">
                     <div className="text-slate-500">Applicable</div>
                     <div className="font-bold text-[#143E35] mt-0.5">
                       {viewing.discount_applicable === 'ENTIRE_BILL' ? 'Entire Bill' : 'Product-wise'}
                     </div>
                   </div>
-                  <div className="p-3 rounded-lg bg-[#FAF7F2] border border-[#EFE8DA]">
+                  <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#EFE8DA]">
                     <div className="text-slate-500">Auto Apply</div>
                     <div className="font-bold text-[#143E35] mt-0.5">{viewing.auto_apply ? 'Yes' : 'No'}</div>
                   </div>
                 </div>
 
                 <div className="p-3 rounded-lg border border-[#EFE8DA]">
-                  <div className="font-bold text-[#B8326A] uppercase text-[11px] mb-1">Validity & Requirements</div>
+                  <div className="font-bold text-[#057A70] uppercase text-[11px] mb-1">Validity & Requirements</div>
                   <div className="text-slate-700">Schedule: {validityLabel(viewing)}</div>
                   <div className="text-slate-700 mt-1">
                     Min Requirement:{' '}
@@ -831,7 +831,7 @@ export const CrmDiscountsPage: React.FC = () => {
                 </div>
 
                 <div className="p-3 rounded-lg border border-[#EFE8DA]">
-                  <div className="font-bold text-[#B8326A] uppercase text-[11px] mb-1">Branches</div>
+                  <div className="font-bold text-[#057A70] uppercase text-[11px] mb-1">Branches</div>
                   <div className="flex flex-wrap gap-1.5">
                     {viewing.branch_ids?.length ? (
                       viewing.branch_ids.map((id) => (
@@ -849,13 +849,13 @@ export const CrmDiscountsPage: React.FC = () => {
                 </div>
 
                 <div className="p-3 rounded-lg border border-[#EFE8DA]">
-                  <div className="font-bold text-[#B8326A] uppercase text-[11px] mb-1">Targeting & Barcodes</div>
+                  <div className="font-bold text-[#057A70] uppercase text-[11px] mb-1">Targeting & Barcodes</div>
                   <div className="text-slate-700 mb-2">
                     Target: <strong>{viewing.target_type}</strong>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {BARCODE_SECTIONS.map((s) => (
-                      <div key={s.key} className="p-2 rounded bg-[#FAF7F2] border border-[#EFE8DA]">
+                      <div key={s.key} className="p-2 rounded bg-[#F8FAFC] border border-[#EFE8DA]">
                         <div className="text-[10px] text-slate-500">{s.label}</div>
                         <div className="font-bold text-[#143E35] text-sm">
                           {viewing.barcodes?.[s.key]?.length || 0}
@@ -865,7 +865,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-              <div className="flex justify-end gap-2 px-5 py-3 border-t border-[#F2ECE1] bg-[#FDFBF7]">
+              <div className="flex justify-end gap-2 px-5 py-3 border-t border-[#E5E7EB] bg-[#FFFFFF]">
                 <button
                   type="button"
                   onClick={() => {
@@ -880,7 +880,7 @@ export const CrmDiscountsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setViewing(null)}
-                  className="px-3.5 py-1.5 rounded-lg border border-[#E5DEC9] bg-white text-slate-700 text-xs font-semibold"
+                  className="px-3.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-slate-700 text-xs font-semibold"
                 >
                   Close
                 </button>
@@ -901,7 +901,7 @@ export const CrmDiscountsPage: React.FC = () => {
   return (
     <form onSubmit={handleSave} className="space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-[#EBE4D8] rounded-xl px-5 py-4 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white border border-[#E5E7EB] rounded-xl px-5 py-4 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-[#EBF7F4] text-[#3C9F89] flex items-center justify-center">
             <RiPercentLine size={20} />
@@ -921,7 +921,7 @@ export const CrmDiscountsPage: React.FC = () => {
             setView('LIST');
             setEditingId(null);
           }}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5DEC9] bg-[#FAF7F2] text-[#143E35] text-xs font-semibold hover:bg-[#EFE8DA]"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] text-[#143E35] text-xs font-semibold hover:bg-[#EFE8DA]"
         >
           <RiArrowLeftLine size={15} />
           Back to List
@@ -933,8 +933,8 @@ export const CrmDiscountsPage: React.FC = () => {
         {/* LEFT COLUMN */}
         <div className="lg:col-span-8 space-y-4">
           {/* General Settings */}
-          <div className="bg-white border border-[#EBE4D8] rounded-xl shadow-sm p-5 space-y-4">
-            <h2 className="text-sm font-bold text-[#B8326A] uppercase tracking-wide border-b border-[#F2ECE1] pb-2">
+          <div className="bg-white border border-[#E5E7EB] rounded-xl shadow-sm p-5 space-y-4">
+            <h2 className="text-sm font-bold text-[#057A70] uppercase tracking-wide border-b border-[#E5E7EB] pb-2">
               General Settings
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -948,7 +948,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   value={form.title}
                   onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
                   placeholder="e.g. Summer Kids Sale 20% Off"
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30"
                 />
               </div>
 
@@ -959,7 +959,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   value={form.discount_code}
                   onChange={(e) => setForm((p) => ({ ...p, discount_code: e.target.value.toUpperCase() }))}
                   placeholder="Optional promo code"
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7] font-mono focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] font-mono focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30"
                 />
               </div>
 
@@ -973,7 +973,7 @@ export const CrmDiscountsPage: React.FC = () => {
                       discount_applicable: e.target.value === 'ENTIRE_BILL' ? 'ENTIRE_BILL' : 'PRODUCT_WISE',
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/30"
                 >
                   <option value="PRODUCT_WISE">Product-wise</option>
                   <option value="ENTIRE_BILL">Entire Bill</option>
@@ -1015,8 +1015,8 @@ export const CrmDiscountsPage: React.FC = () => {
           </div>
 
           {/* Discount Configuration */}
-          <div className="bg-white border border-[#EBE4D8] rounded-xl shadow-sm p-5 space-y-4">
-            <h2 className="text-sm font-bold text-[#B8326A] uppercase tracking-wide border-b border-[#F2ECE1] pb-2">
+          <div className="bg-white border border-[#E5E7EB] rounded-xl shadow-sm p-5 space-y-4">
+            <h2 className="text-sm font-bold text-[#057A70] uppercase tracking-wide border-b border-[#E5E7EB] pb-2">
               Discount Configuration
             </h2>
 
@@ -1030,7 +1030,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   className={`px-3 py-2 rounded-lg text-xs font-semibold border transition ${
                     form.discount_mode === m
                       ? 'bg-[#3C9F89] text-white border-[#3C9F89] shadow-sm'
-                      : 'bg-[#FAF7F2] text-slate-700 border-[#E5DEC9] hover:bg-[#F1ECE2]'
+                      : 'bg-[#F8FAFC] text-slate-700 border-[#E5E7EB] hover:bg-[#E5E7EB]'
                   }`}
                 >
                   {MODE_LABELS[m]}
@@ -1050,7 +1050,7 @@ export const CrmDiscountsPage: React.FC = () => {
                         discount_type: e.target.value === 'FIXED' ? 'FIXED' : 'PERCENTAGE',
                       }))
                     }
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                   >
                     <option value="PERCENTAGE">Percentage (%)</option>
                     <option value="FIXED">Fixed Amount (₹)</option>
@@ -1067,7 +1067,7 @@ export const CrmDiscountsPage: React.FC = () => {
                     max={form.discount_type === 'PERCENTAGE' ? 100 : undefined}
                     value={form.discount_value}
                     onChange={(e) => setForm((p) => ({ ...p, discount_value: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                   />
                 </div>
               </div>
@@ -1097,7 +1097,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   {form.ranges.map((slab, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end p-2.5 rounded-lg bg-[#FAF7F2] border border-[#EFE8DA]"
+                      className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-end p-2.5 rounded-lg bg-[#F8FAFC] border border-[#EFE8DA]"
                     >
                       <div>
                         <label className="block text-[11px] text-slate-600 mb-0.5">Min (₹)</label>
@@ -1113,7 +1113,7 @@ export const CrmDiscountsPage: React.FC = () => {
                               ),
                             }))
                           }
-                          className="w-full px-2 py-1.5 text-xs rounded border border-[#E5DEC9] bg-white"
+                          className="w-full px-2 py-1.5 text-xs rounded border border-[#E5E7EB] bg-white"
                         />
                       </div>
                       <div>
@@ -1133,7 +1133,7 @@ export const CrmDiscountsPage: React.FC = () => {
                               ),
                             }))
                           }
-                          className="w-full px-2 py-1.5 text-xs rounded border border-[#E5DEC9] bg-white"
+                          className="w-full px-2 py-1.5 text-xs rounded border border-[#E5E7EB] bg-white"
                         />
                       </div>
                       <div>
@@ -1153,7 +1153,7 @@ export const CrmDiscountsPage: React.FC = () => {
                               ),
                             }))
                           }
-                          className="w-full px-2 py-1.5 text-xs rounded border border-[#E5DEC9] bg-white"
+                          className="w-full px-2 py-1.5 text-xs rounded border border-[#E5E7EB] bg-white"
                         >
                           <option value="PERCENTAGE">%</option>
                           <option value="FIXED">₹</option>
@@ -1174,7 +1174,7 @@ export const CrmDiscountsPage: React.FC = () => {
                               ),
                             }))
                           }
-                          className="w-full px-2 py-1.5 text-xs rounded border border-[#E5DEC9] bg-white"
+                          className="w-full px-2 py-1.5 text-xs rounded border border-[#E5E7EB] bg-white"
                         />
                       </div>
                       <button
@@ -1204,7 +1204,7 @@ export const CrmDiscountsPage: React.FC = () => {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, buy_get: { ...p.buy_get, buy_qty: Number(e.target.value) } }))
                     }
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                   />
                 </div>
                 <div>
@@ -1216,7 +1216,7 @@ export const CrmDiscountsPage: React.FC = () => {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, buy_get: { ...p.buy_get, get_qty: Number(e.target.value) } }))
                     }
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                   />
                 </div>
                 <div>
@@ -1226,7 +1226,7 @@ export const CrmDiscountsPage: React.FC = () => {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, buy_get: { ...p.buy_get, reward_type: e.target.value } }))
                     }
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                   >
                     <option value="FREE">Free (100% Off)</option>
                     <option value="PERCENTAGE">Percentage Off</option>
@@ -1242,7 +1242,7 @@ export const CrmDiscountsPage: React.FC = () => {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, buy_get: { ...p.buy_get, reward_value: Number(e.target.value) } }))
                     }
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                   />
                 </div>
               </div>
@@ -1259,15 +1259,15 @@ export const CrmDiscountsPage: React.FC = () => {
                   step="0.01"
                   value={form.fixed_price}
                   onChange={(e) => setForm((p) => ({ ...p, fixed_price: Number(e.target.value) }))}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                 />
               </div>
             )}
           </div>
 
           {/* Applies To */}
-          <div className="bg-white border border-[#EBE4D8] rounded-xl shadow-sm p-5 space-y-4">
-            <h2 className="text-sm font-bold text-[#B8326A] uppercase tracking-wide border-b border-[#F2ECE1] pb-2">
+          <div className="bg-white border border-[#E5E7EB] rounded-xl shadow-sm p-5 space-y-4">
+            <h2 className="text-sm font-bold text-[#057A70] uppercase tracking-wide border-b border-[#E5E7EB] pb-2">
               Applies To
             </h2>
 
@@ -1282,7 +1282,7 @@ export const CrmDiscountsPage: React.FC = () => {
                     apply_entire_selection: e.target.value === 'ENTIRE_SELECTION',
                   }))
                 }
-                className="w-full sm:w-80 px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                className="w-full sm:w-80 px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
               >
                 {TARGET_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -1295,7 +1295,7 @@ export const CrmDiscountsPage: React.FC = () => {
             {['BRAND', 'BRAND_CATEGORY', 'BRAND_SUBCATEGORY', 'BRAND_DESIGN_NO'].includes(form.target_type) && (
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">Brands</label>
-                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 rounded-lg bg-[#FAF7F2] border border-[#EFE8DA]">
+                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 rounded-lg bg-[#F8FAFC] border border-[#EFE8DA]">
                   {brands.map((b) => {
                     const selected = form.target_brand_ids.includes(Number(b.id));
                     return (
@@ -1308,7 +1308,7 @@ export const CrmDiscountsPage: React.FC = () => {
                         className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
                           selected
                             ? 'bg-[#3C9F89] text-white border-[#3C9F89]'
-                            : 'bg-white text-slate-700 border-[#E5DEC9]'
+                            : 'bg-white text-slate-700 border-[#E5E7EB]'
                         }`}
                       >
                         {b.name}
@@ -1322,7 +1322,7 @@ export const CrmDiscountsPage: React.FC = () => {
             {['CATEGORY', 'BRAND_CATEGORY'].includes(form.target_type) && (
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">Categories</label>
-                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 rounded-lg bg-[#FAF7F2] border border-[#EFE8DA]">
+                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 rounded-lg bg-[#F8FAFC] border border-[#EFE8DA]">
                   {categories.map((c) => {
                     const selected = form.target_category_ids.includes(Number(c.id));
                     return (
@@ -1338,7 +1338,7 @@ export const CrmDiscountsPage: React.FC = () => {
                         className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
                           selected
                             ? 'bg-[#3C9F89] text-white border-[#3C9F89]'
-                            : 'bg-white text-slate-700 border-[#E5DEC9]'
+                            : 'bg-white text-slate-700 border-[#E5E7EB]'
                         }`}
                       >
                         {c.name}
@@ -1352,7 +1352,7 @@ export const CrmDiscountsPage: React.FC = () => {
             {form.target_type === 'BRAND_SUBCATEGORY' && (
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1.5">SubCategories</label>
-                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 rounded-lg bg-[#FAF7F2] border border-[#EFE8DA]">
+                <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 rounded-lg bg-[#F8FAFC] border border-[#EFE8DA]">
                   {subCategories.map((sc) => {
                     const selected = form.target_sub_category_ids.includes(Number(sc.id));
                     return (
@@ -1368,7 +1368,7 @@ export const CrmDiscountsPage: React.FC = () => {
                         className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
                           selected
                             ? 'bg-[#3C9F89] text-white border-[#3C9F89]'
-                            : 'bg-white text-slate-700 border-[#E5DEC9]'
+                            : 'bg-white text-slate-700 border-[#E5E7EB]'
                         }`}
                       >
                         {sc.name}
@@ -1394,7 +1394,7 @@ export const CrmDiscountsPage: React.FC = () => {
                       }
                     }}
                     placeholder="Enter design number and press Enter"
-                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                    className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                   />
                   <button
                     type="button"
@@ -1433,7 +1433,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   value={targetProdQuery}
                   onChange={(e) => setTargetProdQuery(e.target.value)}
                   placeholder="Type product name, SKU or item code..."
-                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                  className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                 />
                 {targetProdResults.length > 0 && (
                   <div className="max-h-36 overflow-y-auto border border-[#EFE8DA] rounded-lg divide-y divide-[#F3EDE2]">
@@ -1442,7 +1442,7 @@ export const CrmDiscountsPage: React.FC = () => {
                         key={p.id}
                         type="button"
                         onClick={() => handleAddProductId('target_product_ids', p)}
-                        className="w-full text-left px-3 py-1.5 text-xs hover:bg-[#FAF7F2] flex items-center justify-between"
+                        className="w-full text-left px-3 py-1.5 text-xs hover:bg-[#F8FAFC] flex items-center justify-between"
                       >
                         <span>{p.name || p.product_name}</span>
                         <span className="text-[11px] text-slate-400">{p.item_code || p.sku}</span>
@@ -1472,14 +1472,14 @@ export const CrmDiscountsPage: React.FC = () => {
             )}
 
             {/* Exclude Products */}
-            <div className="pt-2 border-t border-[#F2ECE1] space-y-2">
+            <div className="pt-2 border-t border-[#E5E7EB] space-y-2">
               <label className="block text-xs font-semibold text-slate-700">Excluded Products (Optional)</label>
               <input
                 type="text"
                 value={excludeProdQuery}
                 onChange={(e) => setExcludeProdQuery(e.target.value)}
                 placeholder="Search products to exclude..."
-                className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                className="w-full px-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
               />
               {excludeProdResults.length > 0 && (
                 <div className="max-h-36 overflow-y-auto border border-[#EFE8DA] rounded-lg divide-y divide-[#F3EDE2]">
@@ -1488,7 +1488,7 @@ export const CrmDiscountsPage: React.FC = () => {
                       key={p.id}
                       type="button"
                       onClick={() => handleAddProductId('excluded_product_ids', p)}
-                      className="w-full text-left px-3 py-1.5 text-xs hover:bg-[#FAF7F2] flex items-center justify-between"
+                      className="w-full text-left px-3 py-1.5 text-xs hover:bg-[#F8FAFC] flex items-center justify-between"
                     >
                       <span>{p.name || p.product_name}</span>
                       <span className="text-[11px] text-slate-400">{p.item_code || p.sku}</span>
@@ -1521,8 +1521,8 @@ export const CrmDiscountsPage: React.FC = () => {
           </div>
 
           {/* Requirements & Schedule */}
-          <div className="bg-white border border-[#EBE4D8] rounded-xl shadow-sm p-5 space-y-4">
-            <h2 className="text-sm font-bold text-[#B8326A] uppercase tracking-wide border-b border-[#F2ECE1] pb-2">
+          <div className="bg-white border border-[#E5E7EB] rounded-xl shadow-sm p-5 space-y-4">
+            <h2 className="text-sm font-bold text-[#057A70] uppercase tracking-wide border-b border-[#E5E7EB] pb-2">
               Requirements & Schedule
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1536,7 +1536,7 @@ export const CrmDiscountsPage: React.FC = () => {
                       min_requirement_type: e.target.value as FormState['min_requirement_type'],
                     }))
                   }
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                 >
                   <option value="NONE">None</option>
                   <option value="AMOUNT">Minimum Purchase Amount</option>
@@ -1552,7 +1552,7 @@ export const CrmDiscountsPage: React.FC = () => {
                     min={0}
                     value={form.min_purchase_amount}
                     onChange={(e) => setForm((p) => ({ ...p, min_purchase_amount: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                   />
                 </div>
               )}
@@ -1565,7 +1565,7 @@ export const CrmDiscountsPage: React.FC = () => {
                     min={0}
                     value={form.min_quantity}
                     onChange={(e) => setForm((p) => ({ ...p, min_quantity: Number(e.target.value) }))}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                   />
                 </div>
               )}
@@ -1581,7 +1581,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   required
                   value={form.start_at}
                   onChange={(e) => setForm((p) => ({ ...p, start_at: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7]"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF]"
                 />
               </div>
 
@@ -1603,7 +1603,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   disabled={!form.has_end_date}
                   value={form.end_at}
                   onChange={(e) => setForm((p) => ({ ...p, end_at: e.target.value }))}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7] disabled:opacity-50"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] disabled:opacity-50"
                 />
               </div>
             </div>
@@ -1613,11 +1613,11 @@ export const CrmDiscountsPage: React.FC = () => {
         {/* RIGHT COLUMN */}
         <div className="lg:col-span-4 space-y-4">
           {/* Branches Card */}
-          <div className="bg-white border border-[#EBE4D8] rounded-xl shadow-sm p-5 space-y-3">
-            <div className="flex items-center justify-between border-b border-[#F2ECE1] pb-2">
+          <div className="bg-white border border-[#E5E7EB] rounded-xl shadow-sm p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-2">
               <div className="flex items-center gap-2">
                 <RiStore2Line size={16} className="text-[#3C9F89]" />
-                <h2 className="text-sm font-bold text-[#B8326A] uppercase tracking-wide">Branches</h2>
+                <h2 className="text-sm font-bold text-[#057A70] uppercase tracking-wide">Branches</h2>
               </div>
               <button
                 type="button"
@@ -1645,7 +1645,7 @@ export const CrmDiscountsPage: React.FC = () => {
                       className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border text-xs cursor-pointer transition ${
                         checked
                           ? 'bg-[#EBF7F4] border-[#3C9F89]/40 text-[#143E35] font-medium'
-                          : 'bg-[#FAF7F2] border-[#EFE8DA] text-slate-700'
+                          : 'bg-[#F8FAFC] border-[#EFE8DA] text-slate-700'
                       }`}
                     >
                       <input
@@ -1668,10 +1668,10 @@ export const CrmDiscountsPage: React.FC = () => {
           </div>
 
           {/* Barcodes Card */}
-          <div className="bg-white border border-[#EBE4D8] rounded-xl shadow-sm p-5 space-y-3">
-            <div className="flex items-center gap-2 border-b border-[#F2ECE1] pb-2">
+          <div className="bg-white border border-[#E5E7EB] rounded-xl shadow-sm p-5 space-y-3">
+            <div className="flex items-center gap-2 border-b border-[#E5E7EB] pb-2">
               <RiBarcodeLine size={16} className="text-[#3C9F89]" />
-              <h2 className="text-sm font-bold text-[#B8326A] uppercase tracking-wide">Barcodes</h2>
+              <h2 className="text-sm font-bold text-[#057A70] uppercase tracking-wide">Barcodes</h2>
             </div>
             <div className="space-y-2.5">
               {BARCODE_SECTIONS.map((sec) => {
@@ -1679,12 +1679,12 @@ export const CrmDiscountsPage: React.FC = () => {
                 return (
                   <div
                     key={sec.key}
-                    className="p-3 rounded-lg bg-[#FAF7F2] border border-[#EFE8DA] flex items-center justify-between gap-2"
+                    className="p-3 rounded-lg bg-[#F8FAFC] border border-[#EFE8DA] flex items-center justify-between gap-2"
                   >
                     <div>
                       <div className="text-xs font-semibold text-[#143E35]">
                         {sec.label}{' '}
-                        <span className="ml-1 px-1.5 py-0.5 rounded-full bg-white text-[10px] font-bold text-[#3C9F89] border border-[#E5DEC9]">
+                        <span className="ml-1 px-1.5 py-0.5 rounded-full bg-white text-[10px] font-bold text-[#3C9F89] border border-[#E5E7EB]">
                           {list.length}
                         </span>
                       </div>
@@ -1709,14 +1709,14 @@ export const CrmDiscountsPage: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-end gap-2 bg-white border border-[#EBE4D8] rounded-xl px-5 py-3 shadow-sm sticky bottom-3">
+      <div className="flex items-center justify-end gap-2 bg-white border border-[#E5E7EB] rounded-xl px-5 py-3 shadow-sm sticky bottom-3">
         <button
           type="button"
           onClick={() => {
             setView('LIST');
             setEditingId(null);
           }}
-          className="px-4 py-2 rounded-lg border border-[#E5DEC9] bg-white text-slate-700 text-xs font-semibold hover:bg-[#FAF7F2]"
+          className="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white text-slate-700 text-xs font-semibold hover:bg-[#F8FAFC]"
         >
           Cancel
         </button>
@@ -1733,8 +1733,8 @@ export const CrmDiscountsPage: React.FC = () => {
       {/* Barcode Modal */}
       {barcodeModalKey && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-xl border border-[#EBE4D8] w-full max-w-md overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#F2ECE1] bg-[#FAF5EB]">
+          <div className="bg-white rounded-xl shadow-xl border border-[#E5E7EB] w-full max-w-md overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E7EB] bg-[#EBF7F4]">
               <h3 className="text-sm font-bold text-[#143E35]">
                 {BARCODE_SECTIONS.find((s) => s.key === barcodeModalKey)?.label}
               </h3>
@@ -1756,7 +1756,7 @@ export const CrmDiscountsPage: React.FC = () => {
                   value={barcodeDraft}
                   onChange={(e) => setBarcodeDraft(e.target.value)}
                   placeholder="8901230000063, 8901230000070"
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5DEC9] bg-[#FDFBF7] font-mono"
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] font-mono"
                 />
                 <button
                   type="button"
@@ -1785,11 +1785,11 @@ export const CrmDiscountsPage: React.FC = () => {
                 )}
               </div>
             </div>
-            <div className="flex justify-end px-4 py-3 border-t border-[#F2ECE1] bg-[#FDFBF7]">
+            <div className="flex justify-end px-4 py-3 border-t border-[#E5E7EB] bg-[#FFFFFF]">
               <button
                 type="button"
                 onClick={() => setBarcodeModalKey(null)}
-                className="px-4 py-1.5 rounded-lg border border-[#E5DEC9] bg-white text-xs font-semibold text-slate-700"
+                className="px-4 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-xs font-semibold text-slate-700"
               >
                 Done
               </button>

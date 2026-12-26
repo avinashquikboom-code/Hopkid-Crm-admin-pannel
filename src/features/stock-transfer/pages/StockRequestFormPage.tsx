@@ -161,7 +161,7 @@ export const StockRequestFormPage: React.FC = () => {
     <form onSubmit={handleSave} className="min-w-0 space-y-5 pb-6">
       {/* Page Header & Breadcrumb */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#B8326A]">
+        <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">
           Stock Request
         </h1>
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
@@ -185,7 +185,7 @@ export const StockRequestFormPage: React.FC = () => {
       )}
 
       {/* Card 1: Stock Request Information (4 Equal Columns) */}
-      <section className="rounded-2xl border border-[#EBE4D8] bg-white p-5 shadow-sm">
+      <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="mb-1.5 block text-xs font-bold text-[#374151]">
@@ -195,7 +195,7 @@ export const StockRequestFormPage: React.FC = () => {
               readOnly
               value={savedRequestNo}
               placeholder="Auto-generated on save"
-              className="h-10 w-full cursor-not-allowed rounded-xl border border-[#E5DFD3] bg-[#F3F4F6] px-3 text-xs font-extrabold text-[#057A70] placeholder:font-medium placeholder:text-[#9CA3AF] focus:outline-none"
+              className="h-10 w-full cursor-not-allowed rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-3 text-xs font-extrabold text-[#057A70] placeholder:font-medium placeholder:text-[#9CA3AF] focus:outline-none"
             />
           </div>
           <div>
@@ -223,7 +223,7 @@ export const StockRequestFormPage: React.FC = () => {
                 setRequestDate(e.target.value);
                 setDirty(true);
               }}
-              className="h-10 w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 text-xs font-semibold text-[#242424] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#242424] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
             />
           </div>
           <div>
@@ -237,26 +237,26 @@ export const StockRequestFormPage: React.FC = () => {
                 setDirty(true);
               }}
               placeholder="Optional reference number"
-              className="h-10 w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-3 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
+              className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
       </section>
 
       {/* Card 2: Product Selection, Table & Bottom Action Buttons */}
-      <section className="overflow-hidden rounded-2xl border border-[#EBE4D8] bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
         {/* Centered Search Input */}
-        <div className="relative border-b border-[#F1ECE2] px-5 py-4">
+        <div className="relative border-b border-[#E5E7EB] px-5 py-4">
           <div className="relative mx-auto w-full max-w-xl">
             <RiSearchLine className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#057A70]" />
             <input
               value={prodQuery}
               onChange={(e) => setProdQuery(e.target.value)}
               placeholder="Enter Barcode or Search Product"
-              className="h-10 w-full rounded-xl border border-[#3C9F89]/60 bg-[#FAF8F4] pl-10 pr-4 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] outline-none focus:border-[#057A70] focus:bg-white"
+              className="h-10 w-full rounded-xl border border-[#3C9F89]/60 bg-[#F8FAFC] pl-10 pr-4 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] outline-none focus:border-[#057A70] focus:bg-white"
             />
             {searchResults.length > 0 && (
-              <div className="absolute left-0 right-0 top-11 z-30 max-h-64 divide-y divide-[#F1ECE2] overflow-y-auto rounded-xl border border-[#E5DFD3] bg-white shadow-xl">
+              <div className="absolute left-0 right-0 top-11 z-30 max-h-64 divide-y divide-[#E5E7EB] overflow-y-auto rounded-xl border border-[#E5E7EB] bg-white shadow-xl">
                 {searchResults.map((v) => (
                   <button
                     key={v.id}
@@ -283,7 +283,7 @@ export const StockRequestFormPage: React.FC = () => {
         {/* Desktop Table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[680px] text-left text-xs">
-            <thead className="border-b border-[#F1ECE2] bg-[#FAF5EB] text-[11px] font-extrabold uppercase tracking-wide text-[#B8326A]">
+            <thead className="border-b border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 <th className="w-20 px-4 py-3 text-center">SR. NO.</th>
                 <th className="px-4 py-3">PRODUCT</th>
@@ -292,7 +292,7 @@ export const StockRequestFormPage: React.FC = () => {
                 <th className="w-24 px-4 py-3 text-center">ACTION</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1ECE2]">
+            <tbody className="divide-y divide-[#E5E7EB]">
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-10 text-center text-xs font-semibold text-[#6B7280]">
@@ -301,7 +301,7 @@ export const StockRequestFormPage: React.FC = () => {
                 </tr>
               ) : (
                 rows.map((r, idx) => (
-                  <tr key={r.variantId} className="bg-white transition even:bg-[#FCFBF8] hover:bg-[#F5FAF8]">
+                  <tr key={r.variantId} className="bg-white transition even:bg-[#FFFFFF] hover:bg-[#EBF7F4]/60">
                     <td className="px-4 py-2.5 text-center font-bold text-[#545454]">{idx + 1}</td>
                     <td className="px-4 py-2.5">
                       <div className="font-bold text-[#242424]">{r.productName}</div>
@@ -317,7 +317,7 @@ export const StockRequestFormPage: React.FC = () => {
                           setRows((prev) => prev.map((x) => (x.variantId === r.variantId ? { ...x, qty: val } : x)));
                           setDirty(true);
                         }}
-                        className="h-8 w-20 rounded-lg border border-[#E5DFD3] bg-white px-2 text-center text-xs font-extrabold text-[#057A70] focus:border-[#3C9F89] focus:outline-none"
+                        className="h-8 w-20 rounded-lg border border-[#E5E7EB] bg-white px-2 text-center text-xs font-extrabold text-[#057A70] focus:border-[#3C9F89] focus:outline-none"
                       />
                     </td>
                     <td className="px-4 py-2.5 text-center">
@@ -343,7 +343,7 @@ export const StockRequestFormPage: React.FC = () => {
         </div>
 
         {/* Mobile Cards */}
-        <div className="divide-y divide-[#F1ECE2] md:hidden">
+        <div className="divide-y divide-[#E5E7EB] md:hidden">
           {rows.length === 0 ? (
             <div className="px-4 py-8 text-center text-xs font-semibold text-[#6B7280]">No data found</div>
           ) : (
@@ -362,7 +362,7 @@ export const StockRequestFormPage: React.FC = () => {
                     <RiDeleteBinLine className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="flex items-center justify-between rounded-xl bg-[#FAF8F4] px-3 py-2 text-xs">
+                <div className="flex items-center justify-between rounded-xl bg-[#F8FAFC] px-3 py-2 text-xs">
                   <span className="font-semibold text-[#545454]">
                     Avail: <strong className="text-[#057A70]">{r.availableStock}</strong>
                   </span>
@@ -377,7 +377,7 @@ export const StockRequestFormPage: React.FC = () => {
                         setRows((prev) => prev.map((x) => (x.variantId === r.variantId ? { ...x, qty: val } : x)));
                         setDirty(true);
                       }}
-                      className="h-8 w-16 rounded-lg border border-[#E5DFD3] bg-white px-2 text-center text-xs font-extrabold text-[#057A70]"
+                      className="h-8 w-16 rounded-lg border border-[#E5E7EB] bg-white px-2 text-center text-xs font-extrabold text-[#057A70]"
                     />
                   </div>
                 </div>
@@ -387,7 +387,7 @@ export const StockRequestFormPage: React.FC = () => {
         </div>
 
         {/* Bottom Action Area */}
-        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#F1ECE2] bg-[#FCFBF8] px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#E5E7EB] bg-[#FFFFFF] px-5 py-3.5">
           <button
             type="submit"
             disabled={saving}
@@ -417,7 +417,7 @@ export const StockRequestFormPage: React.FC = () => {
           <button
             type="button"
             onClick={handleCancel}
-            className="inline-flex h-9 items-center rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] px-4 text-xs font-extrabold text-[#374151] transition hover:bg-[#F3EEE4]"
+            className="inline-flex h-9 items-center rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-4 text-xs font-extrabold text-[#374151] transition hover:bg-[#EBF7F4]"
           >
             Cancel
           </button>

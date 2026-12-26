@@ -368,7 +368,7 @@ export const PurchaseReturnFormPage: React.FC = () => {
     <form onSubmit={handleSave} className="space-y-4 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#E91E63]">
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">
             {isEdit ? 'Edit Purchase Return' : 'Create Purchase Return'}
           </h1>
           <nav className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
@@ -494,7 +494,7 @@ export const PurchaseReturnFormPage: React.FC = () => {
       <section className="overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1350px] text-left text-xs">
-            <thead className="border-b border-[#EBEBEB] bg-[#FFF8F1] text-[10px] font-extrabold uppercase text-[#E91E63]">
+            <thead className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#057A70]">
               <tr>
                 <th className="px-3 py-2.5">Barcode</th>
                 <th className="px-3 py-2.5">Product</th>
@@ -545,7 +545,7 @@ export const PurchaseReturnFormPage: React.FC = () => {
                       <td className="px-3 py-2 text-right font-semibold">{fmtInr(landing)}</td>
                       <td className="px-3 py-2 text-right font-extrabold">{fmtInr(total)}</td>
                       <td className="px-3 py-2 text-center">
-                        {!isEdit && <button type="button" onClick={() => setRows((p) => p.filter((x) => x.localId !== r.localId))} className="rounded-lg p-1 text-[#A7144C] hover:bg-[#FFF2F6]"><RiDeleteBinLine className="h-4 w-4" /></button>}
+                        {!isEdit && <button type="button" onClick={() => setRows((p) => p.filter((x) => x.localId !== r.localId))} className="rounded-lg p-1 text-[#057A70] hover:bg-[#EBF7F4]"><RiDeleteBinLine className="h-4 w-4" /></button>}
                       </td>
                     </tr>
                   );
@@ -584,7 +584,7 @@ export const PurchaseReturnFormPage: React.FC = () => {
             {showExpenses && (
               <div className="mt-3 space-y-2 overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-xs">
-                  <thead className="border-b border-[#EBEBEB] bg-[#FFF8F1] text-[10px] font-extrabold uppercase text-[#E91E63]">
+                  <thead className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#057A70]">
                     <tr>
                       <th className="w-12 px-2 py-2 text-center">SR</th>
                       <th className="w-12 px-2 py-2 text-center">Act</th>
@@ -603,7 +603,7 @@ export const PurchaseReturnFormPage: React.FC = () => {
                         <tr key={ex.localId}>
                           <td className="px-2 py-2 text-center font-bold text-[#545454]">{idx + 1}</td>
                           <td className="px-2 py-2 text-center">
-                            <button type="button" onClick={() => setExpenses((p) => p.filter((x) => x.localId !== ex.localId))} className="text-[#A7144C]">
+                            <button type="button" onClick={() => setExpenses((p) => p.filter((x) => x.localId !== ex.localId))} className="text-[#057A70]">
                               <RiDeleteBinLine className="h-4 w-4" />
                             </button>
                           </td>
@@ -684,7 +684,7 @@ export const PurchaseReturnFormPage: React.FC = () => {
             <span>Flat Discount (%)</span>
             <input disabled={isEdit} type="number" min="0" max="100" step="0.1" value={flatDiscountPercent} onChange={(e) => setFlatDiscountPercent(e.target.value)} className="h-8 w-20 rounded-lg border border-[#EBEBEB] px-2 text-right font-bold" />
           </div>
-          <div className="flex justify-between"><span>Discount</span><span className="font-bold text-[#A7144C]">{fmtInr(summary.discount)}</span></div>
+          <div className="flex justify-between"><span>Discount</span><span className="font-bold text-[#057A70]">{fmtInr(summary.discount)}</span></div>
           <div className="flex justify-between"><span>Taxable Amount</span><span className="font-bold">{fmtInr(summary.taxable)}</span></div>
           <div className="flex justify-between"><span>Tax</span><span className="font-bold">{fmtInr(summary.tax)}</span></div>
           <div className="flex justify-between"><span>Additional Expense</span><span className="font-bold">{fmtInr(summary.expenseTotal)}</span></div>

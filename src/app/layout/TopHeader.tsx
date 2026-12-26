@@ -221,7 +221,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
           >
             <RiNotification3Line className="h-4 w-4" />
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#A7144C] px-1 text-[10px] font-extrabold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#057A70] px-1 text-[10px] font-extrabold text-white">
                 {unreadCount}
               </span>
             )}

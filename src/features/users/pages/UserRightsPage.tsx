@@ -293,7 +293,7 @@ export const UserRightsPage: React.FC = () => {
               <RiShieldUserLine className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">
+              <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">
                 User Rights &amp; Roles
               </h1>
               <p className="text-xs font-semibold text-[#545454]">
@@ -335,7 +335,7 @@ export const UserRightsPage: React.FC = () => {
           <div className="overflow-x-auto rounded-xl border border-[#EBEBEB]">
             <table className="w-full min-w-[780px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#EBEBEB] bg-[#FAF5E9] text-[10px] font-extrabold uppercase tracking-wide text-[#A7144C]">
+                <tr className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">
                   <th className="px-3.5 py-2.5">Role Code</th>
                   <th className="px-3.5 py-2.5">Role Name</th>
                   <th className="px-3.5 py-2.5">Description</th>
@@ -410,7 +410,7 @@ export const UserRightsPage: React.FC = () => {
       {/* Header & Breadcrumb */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">
             {editingRoleId ? 'Edit Role & Right' : 'Add New Role & Right'}
           </h1>
           <p className="text-xs font-semibold text-[#6B7280]">
@@ -444,7 +444,7 @@ export const UserRightsPage: React.FC = () => {
             />
           </label>
           <label className="block space-y-1 text-xs font-bold text-[#545454]">
-            <span>Role Name <span className="text-[#A7144C]">*</span></span>
+            <span>Role Name <span className="text-[#057A70]">*</span></span>
             <input
               value={roleName}
               onChange={(e) => setRoleName(e.target.value)}
@@ -477,7 +477,7 @@ export const UserRightsPage: React.FC = () => {
         {/* Right: Hierarchical Permission Matrix */}
         <section className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm lg:col-span-8 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEBEB] pb-2.5">
-            <h2 className="font-brand text-sm font-extrabold text-[#A7144C]">
+            <h2 className="font-brand text-sm font-extrabold text-[#057A70]">
               Permission Matrix
             </h2>
             <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
@@ -501,7 +501,7 @@ export const UserRightsPage: React.FC = () => {
 
           <div className="max-h-[540px] overflow-auto rounded-xl border border-[#EBEBEB]">
             <table className="w-full min-w-[680px] text-left text-xs">
-              <thead className="sticky top-0 z-10 bg-[#FAF5E9] border-b border-[#EBEBEB] text-[10px] font-extrabold uppercase text-[#A7144C]">
+              <thead className="sticky top-0 z-10 bg-[#EBF7F4] border-b border-[#EBEBEB] text-[10px] font-extrabold uppercase text-[#057A70]">
                 <tr>
                   <th className="px-3 py-2.5">Right Name</th>
                   <th className="px-2 py-2.5 text-center w-20">Is View</th>
@@ -601,7 +601,7 @@ export const UserRightsPage: React.FC = () => {
         <button
           type="button"
           onClick={handleReset}
-          className="rounded-xl border border-[#EBEBEB] px-4 py-2 text-xs font-bold text-[#242424] hover:bg-[#FAF5E9] cursor-pointer"
+          className="rounded-xl border border-[#EBEBEB] px-4 py-2 text-xs font-bold text-[#242424] hover:bg-[#EBF7F4] cursor-pointer"
         >
           Reset
         </button>

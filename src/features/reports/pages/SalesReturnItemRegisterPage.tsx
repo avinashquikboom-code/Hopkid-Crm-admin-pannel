@@ -215,7 +215,7 @@ export const SalesReturnItemRegisterPage: React.FC<{ brandWise?: boolean }> = ({
         { label: 'Taxable', value: fmtInr(summary.taxable), cls: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]' },
         { label: 'Net Amount', value: fmtInr(summary.netAmount), cls: 'bg-[#EBF7F4] border-[#99DFD0] text-[#057A70]' },
         { label: 'Gross Profit', value: fmtInr(summary.grossProfit), cls: 'bg-[#F0F9FF] border-[#BAE6FD] text-[#075985]' },
-        { label: 'Net Profit', value: fmtInr(summary.netProfit), cls: 'bg-[#FDF2F8] border-[#FBCFE8] text-[#9D174D]' },
+        { label: 'Net Profit', value: fmtInr(summary.netProfit), cls: 'bg-[#EBF7F4] border-[#3C9F89]/30 text-[#057A70]' },
       ];
 
   const title = brandWise
@@ -306,7 +306,7 @@ export const SalesReturnItemRegisterPage: React.FC<{ brandWise?: boolean }> = ({
       <div className="overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
         <div className="max-h-[65vh] overflow-auto">
           <table className="w-full min-w-[3700px] text-left text-xs">
-            <thead className="sticky top-0 z-20 border-b border-[#EBEBEB] bg-[#FFF8F1] text-[10px] font-extrabold uppercase tracking-wide text-[#E91E63]">
+            <thead className="sticky top-0 z-20 border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 {COLUMNS.map((col) => (
                   <th
@@ -317,13 +317,13 @@ export const SalesReturnItemRegisterPage: React.FC<{ brandWise?: boolean }> = ({
                       else { setSortBy(col.sortKey); setSortOrder('asc'); }
                       setPage(1);
                     }}
-                    className={`whitespace-nowrap px-3 py-3 ${col.sortKey ? 'cursor-pointer hover:bg-[#FCEEE0]' : ''} ${
+                    className={`whitespace-nowrap px-3 py-3 ${col.sortKey ? 'cursor-pointer hover:bg-[#EBF7F4]' : ''} ${
                       col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : ''
                     } ${
                       col.sticky === 'sr'
-                        ? 'sticky left-0 z-30 w-14 bg-[#FFF8F1]'
+                        ? 'sticky left-0 z-30 w-14 bg-[#EBF7F4]'
                         : col.sticky === 'inv'
-                        ? 'sticky left-14 z-30 w-36 bg-[#FFF8F1] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]'
+                        ? 'sticky left-14 z-30 w-36 bg-[#EBF7F4] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]'
                         : ''
                     }`}
                   >
@@ -350,7 +350,7 @@ export const SalesReturnItemRegisterPage: React.FC<{ brandWise?: boolean }> = ({
                 </tr>
               ) : (
                 items.map((row, idx) => {
-                  const rowBg = idx % 2 === 1 ? 'bg-[#FFFBF6]' : 'bg-white';
+                  const rowBg = idx % 2 === 1 ? 'bg-[#F8FCFA]' : 'bg-white';
                   return (
                     <tr key={`${row.invoice_no}-${row.item_code}-${idx}`} className={`${rowBg} hover:bg-[#EBF7F4]/40`}>
                       {COLUMNS.map((col) => {

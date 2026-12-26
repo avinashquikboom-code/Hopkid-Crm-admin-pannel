@@ -21,7 +21,7 @@ function highlightMatch(text: string, query: string) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="rounded bg-[#EBF7F4] px-0.5 font-extrabold text-[#057A70]">
+      <mark className="rounded bg-[#EBF7F4] px-0.5 font-extrabold text-[#3C9F89]">
         {text.slice(idx, idx + clean.length)}
       </mark>
       {text.slice(idx + clean.length)}
@@ -160,7 +160,7 @@ export const CustomerAutocomplete: React.FC<CustomerAutocompleteProps> = ({
             ? 'border-[#3C9F89] focus:border-[#3C9F89] focus:ring-[#3C9F89]/15'
             : error
               ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-200'
-              : 'border-[#E5E7EB] focus:border-[#3BA38B] focus:ring-[#3BA38B]/15'
+              : 'border-[#E5E7EB] focus:border-[#3C9F89] focus:ring-[#3C9F89]/15'
         }`}
       />
       {loading && (
@@ -200,7 +200,7 @@ export const CustomerAutocomplete: React.FC<CustomerAutocompleteProps> = ({
                     </p>
                   </div>
                   {c.gstin && (
-                    <span className="shrink-0 rounded-full bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-extrabold text-[#057A70] border border-[#3C9F89]/25">
+                    <span className="shrink-0 rounded-full bg-[#EBF7F4] px-2 py-0.5 text-[10px] font-extrabold text-[#3C9F89] border border-[#3C9F89]/25">
                       {c.gstin}
                     </span>
                   )}
@@ -212,7 +212,7 @@ export const CustomerAutocomplete: React.FC<CustomerAutocompleteProps> = ({
           <button
             type="button"
             onClick={handleAddNewClick}
-            className="flex w-full items-center justify-center gap-1.5 border-t border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-[11px] font-extrabold text-[#057A70] hover:bg-[#EBF7F4] cursor-pointer"
+            className="flex w-full items-center justify-center gap-1.5 border-t border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-[11px] font-extrabold text-[#3C9F89] hover:bg-[#EBF7F4] cursor-pointer"
           >
             <RiAddLine className="h-3.5 w-3.5" />
             Add New Customer

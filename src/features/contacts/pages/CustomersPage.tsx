@@ -132,10 +132,10 @@ export const CustomersPage: React.FC = () => {
 
   return (
     <div className="min-w-0 space-y-5">
-      <div className="overflow-hidden rounded-2xl border border-[#EBE4D8] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
         {/* Card Header */}
-        <div className="flex flex-col gap-3 border-b border-[#F1ECE2] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#B8326A]">
+        <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">
             List Of Customer
           </h1>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -170,7 +170,7 @@ export const CustomersPage: React.FC = () => {
                 setLimit(Number(e.target.value));
                 setPage(1);
               }}
-              className="rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-2.5 py-1.5 text-xs font-bold text-[#242424] focus:border-[#3C9F89] focus:outline-none"
+              className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-2.5 py-1.5 text-xs font-bold text-[#242424] focus:border-[#3C9F89] focus:outline-none"
             >
               {[10, 25, 50, 100].map((size) => (
                 <option key={size} value={size}>
@@ -186,7 +186,7 @@ export const CustomersPage: React.FC = () => {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search name, mobile or GST..."
-              className="w-full rounded-xl border border-[#E5DFD3] bg-[#FAF8F4] py-2 pl-9 pr-3 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] py-2 pl-9 pr-3 text-xs font-semibold text-[#242424] placeholder:text-[#9CA3AF] focus:border-[#3C9F89] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -194,7 +194,7 @@ export const CustomersPage: React.FC = () => {
         {/* Desktop Table */}
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[940px] text-left text-xs">
-            <thead className="border-y border-[#F1ECE2] bg-[#FAF5EB] text-[11px] font-extrabold uppercase tracking-wide text-[#B8326A]">
+            <thead className="border-y border-[#E5E7EB] bg-[#EBF7F4] text-[11px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 <th className="px-4 py-3 text-center">ACTIONS</th>
                 <th className="px-4 py-3">NAME</th>
@@ -207,7 +207,7 @@ export const CustomersPage: React.FC = () => {
                 <th className="px-4 py-3">BRANCH</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1ECE2]">
+            <tbody className="divide-y divide-[#E5E7EB]">
               {loading ? (
                 <tr>
                   <td colSpan={9} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">
@@ -224,7 +224,7 @@ export const CustomersPage: React.FC = () => {
                 items.map((row) => {
                   const isActive = Number(row.active ?? 1) === 1;
                   return (
-                    <tr key={row.id} className="bg-white transition even:bg-[#FCFBF8] hover:bg-[#F5FAF8]">
+                    <tr key={row.id} className="bg-white transition even:bg-[#FFFFFF] hover:bg-[#EBF7F4]/60">
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-center gap-1">
                           {canEdit && (
@@ -298,7 +298,7 @@ export const CustomersPage: React.FC = () => {
         </div>
 
         {/* Mobile Cards */}
-        <div className="divide-y divide-[#F1ECE2] md:hidden">
+        <div className="divide-y divide-[#E5E7EB] md:hidden">
           {loading ? (
             <div className="px-4 py-8 text-center text-xs font-semibold text-[#6B7280]">Loading customers...</div>
           ) : items.length === 0 ? (
@@ -352,7 +352,7 @@ export const CustomersPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openHistory(row)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD3] px-3 py-1.5 text-xs font-bold text-[#545454]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-3 py-1.5 text-xs font-bold text-[#545454]"
                     >
                       <RiHistoryLine className="h-3.5 w-3.5" /> History
                     </button>
@@ -373,7 +373,7 @@ export const CustomersPage: React.FC = () => {
         </div>
 
         {/* Pagination */}
-        <div className="flex flex-col gap-3 border-t border-[#F1ECE2] bg-[#FCFBF8] px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-[#E5E7EB] bg-[#FFFFFF] px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs font-semibold text-[#6B7280]">
             Showing <span className="font-extrabold text-[#242424]">{startEntry}</span>–
             <span className="font-extrabold text-[#242424]">{endEntry}</span> of{' '}
@@ -384,7 +384,7 @@ export const CustomersPage: React.FC = () => {
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-2.5 py-1.5 text-xs font-bold text-[#374151] hover:bg-[#FAF5EB] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-bold text-[#374151] hover:bg-[#EBF7F4] disabled:opacity-50"
             >
               <RiArrowLeftSLine className="h-4 w-4" />
               Previous
@@ -397,7 +397,7 @@ export const CustomersPage: React.FC = () => {
                 className={`h-8 min-w-[32px] rounded-lg px-2 text-xs font-extrabold transition ${
                   num === page
                     ? 'bg-[#057A70] text-white shadow-sm'
-                    : 'border border-[#E5DFD3] bg-white text-[#374151] hover:bg-[#FAF5EB]'
+                    : 'border border-[#E5E7EB] bg-white text-[#374151] hover:bg-[#EBF7F4]'
                 }`}
               >
                 {num}
@@ -409,7 +409,7 @@ export const CustomersPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPage(totalPages)}
-                  className="h-8 min-w-[32px] rounded-lg border border-[#E5DFD3] bg-white px-2 text-xs font-bold text-[#374151] hover:bg-[#FAF5EB]"
+                  className="h-8 min-w-[32px] rounded-lg border border-[#E5E7EB] bg-white px-2 text-xs font-bold text-[#374151] hover:bg-[#EBF7F4]"
                 >
                   {totalPages}
                 </button>
@@ -419,7 +419,7 @@ export const CustomersPage: React.FC = () => {
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-2.5 py-1.5 text-xs font-bold text-[#374151] hover:bg-[#FAF5EB] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-bold text-[#374151] hover:bg-[#EBF7F4] disabled:opacity-50"
             >
               Next
               <RiArrowRightSLine className="h-4 w-4" />
@@ -431,8 +431,8 @@ export const CustomersPage: React.FC = () => {
       {/* Purchase History Modal */}
       {historyData && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-2xl rounded-3xl border border-[#EBE4D8] bg-white p-6 shadow-2xl">
-            <h2 className="text-lg font-extrabold text-[#B8326A]">
+          <div className="w-full max-w-2xl rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-2xl">
+            <h2 className="text-lg font-extrabold text-[#057A70]">
               {historyData.item.name} — Purchase History
             </h2>
             <p className="text-xs text-[#545454]">
@@ -441,7 +441,7 @@ export const CustomersPage: React.FC = () => {
             </p>
             <div className="mt-4 max-h-72 overflow-y-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#F1ECE2] bg-[#FAF5EB] text-[10px] font-extrabold uppercase text-[#B8326A]">
+                <thead className="border-b border-[#E5E7EB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#057A70]">
                   <tr>
                     <th className="px-3 py-2">Invoice No</th>
                     <th className="px-3 py-2">Date</th>
@@ -450,7 +450,7 @@ export const CustomersPage: React.FC = () => {
                     <th className="px-3 py-2 text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1ECE2]">
+                <tbody className="divide-y divide-[#E5E7EB]">
                   {(historyData.invoices || []).map((inv: any) => (
                     <tr key={inv.id}>
                       <td className="px-3 py-2 font-bold text-[#057A70]">{inv.invoice_no}</td>

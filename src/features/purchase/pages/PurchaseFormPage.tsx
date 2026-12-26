@@ -376,7 +376,7 @@ export const PurchaseFormPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#E91E63]">Product Purchase</h1>
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">Product Purchase</h1>
           <nav className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
             <Link to="/" className="hover:text-[#057A70]">Home</Link>
             <span>/</span>
@@ -482,7 +482,7 @@ export const PurchaseFormPage: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[2050px] text-left text-xs">
-            <thead className="border-b border-[#EBEBEB] bg-[#FFF8F1] text-[10px] font-extrabold uppercase text-[#E91E63]">
+            <thead className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase text-[#057A70]">
               <tr>
                 <th className="w-12 px-2.5 py-2.5 text-center">Sr</th>
                 <th className="w-12 px-2.5 py-2.5 text-center">Action</th>
@@ -517,7 +517,7 @@ export const PurchaseFormPage: React.FC = () => {
                     <tr key={row.localId} className="hover:bg-[#F8FAFC]">
                       <td className="px-2.5 py-2 text-center font-bold text-[#545454]">{idx + 1}</td>
                       <td className="px-2.5 py-2 text-center">
-                        <button type="button" onClick={() => removeRow(row.localId)} className="rounded-lg p-1 text-[#A7144C] hover:bg-[#FFF2F6]">
+                        <button type="button" onClick={() => removeRow(row.localId)} className="rounded-lg p-1 text-[#057A70] hover:bg-[#EBF7F4]">
                           <RiDeleteBinLine className="h-4 w-4" />
                         </button>
                       </td>
@@ -576,7 +576,7 @@ export const PurchaseFormPage: React.FC = () => {
           <div className="rounded-xl bg-[#F8FAFC] p-3"><div className="text-[10px] font-bold uppercase text-[#6B7280]">Total Qty</div><div className="mt-1 text-base font-extrabold">{summary.totalQty}</div></div>
           <div className="rounded-xl bg-[#F8FAFC] p-3"><div className="text-[10px] font-bold uppercase text-[#6B7280]">Print Qty</div><div className="mt-1 text-base font-extrabold">{summary.totalPrintQty}</div></div>
           <div className="rounded-xl bg-[#F8FAFC] p-3"><div className="text-[10px] font-bold uppercase text-[#6B7280]">Gross Amount</div><div className="mt-1 text-base font-extrabold">{fmtInr(summary.gross)}</div></div>
-          <div className="rounded-xl bg-[#F8FAFC] p-3"><div className="text-[10px] font-bold uppercase text-[#6B7280]">Discount</div><div className="mt-1 text-base font-extrabold text-[#A7144C]">{fmtInr(summary.discount)}</div></div>
+          <div className="rounded-xl bg-[#F8FAFC] p-3"><div className="text-[10px] font-bold uppercase text-[#6B7280]">Discount</div><div className="mt-1 text-base font-extrabold text-[#057A70]">{fmtInr(summary.discount)}</div></div>
           <div className="rounded-xl bg-[#F8FAFC] p-3"><div className="text-[10px] font-bold uppercase text-[#6B7280]">Taxable</div><div className="mt-1 text-base font-extrabold">{fmtInr(summary.taxable)}</div></div>
           <div className="rounded-xl bg-[#F8FAFC] p-3"><div className="text-[10px] font-bold uppercase text-[#6B7280]">CGST / SGST</div><div className="mt-1 text-sm font-extrabold">{fmtInr(summary.cgst)} / {fmtInr(summary.sgst)}</div></div>
         </div>

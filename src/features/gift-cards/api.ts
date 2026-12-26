@@ -32,7 +32,7 @@ export const DEFAULT_VOUCHER_STYLE: VoucherStyle = {
   amount_color: '#FABF14',
   gradient_angle: 135,
   corner_radius: 18,
-  font_family: 'Fredoka',
+  font_family: 'Inter',
   brand_text: 'HOPKID',
   label_text: 'GIFT VOUCHER',
   logo_url: '',

@@ -405,7 +405,7 @@ export const PurchaseExcelImportModal: React.FC<PurchaseExcelImportModalProps> =
 
               <div className="overflow-x-auto rounded-xl border border-[#EBEBEB]">
                 <table className="w-full min-w-[760px] text-left text-xs">
-                  <thead className="bg-[#FFF8F1] text-[#E91E63] text-[10px] font-extrabold uppercase border-b border-[#EBEBEB]">
+                  <thead className="bg-[#EBF7F4] text-[#057A70] text-[10px] font-extrabold uppercase border-b border-[#EBEBEB]">
                     <tr>
                       <th className="px-3 py-2">Row</th>
                       <th className="px-3 py-2">Product / SKU</th>

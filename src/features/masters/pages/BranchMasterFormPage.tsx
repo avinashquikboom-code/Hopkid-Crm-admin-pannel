@@ -864,7 +864,7 @@ export const BranchMasterFormPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setField('logoUrl', '')}
-                        className="flex items-center gap-1 rounded-xl border border-[#EBEBEB] bg-white px-3 py-2 text-xs font-bold text-[#A7144C] hover:bg-[#FFF2F6]"
+                        className="flex items-center gap-1 rounded-xl border border-[#EBEBEB] bg-white px-3 py-2 text-xs font-bold text-[#057A70] hover:bg-[#EBF7F4]"
                       >
                         <RiDeleteBinLine className="h-3.5 w-3.5" />
                         Remove

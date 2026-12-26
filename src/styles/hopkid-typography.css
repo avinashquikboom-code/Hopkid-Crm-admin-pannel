@@ -1,12 +1,4 @@
 @font-face {
-  font-family: 'Fredoka';
-  src: url('./fonts/Fredoka-Variable.ttf') format('truetype');
-  font-weight: 300 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: 'Inter';
   src: url('./fonts/Inter-Variable.ttf') format('truetype');
   font-weight: 100 900;
@@ -15,24 +7,31 @@
 }
 
 :root {
-  /* HOPKID Unified Brand Typography */
-  --font-brand: 'Fredoka', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-sans: var(--font-body);
-  --font-mono: var(--font-body);
+  /* HOPKID Unified CRM Typography — Inter Single Font System */
+  --font-family-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-brand: var(--font-family-primary);
+  --font-body: var(--font-family-primary);
+  --font-sans: var(--font-family-primary);
+  --font-mono: var(--font-family-primary);
 
   /* Weights */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  /* Line Heights */
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
 
   /* Responsive Type Scale */
-  --text-display: clamp(2rem, 4vw, 3.25rem);
-  --text-h1: clamp(1.625rem, 2.5vw, 2.25rem);
-  --text-h2: clamp(1.25rem, 1.8vw, 1.625rem);
-  --text-h3: 1.125rem;
-  --text-body: 0.9375rem;
+  --text-display: clamp(1.75rem, 3vw, 2.25rem);
+  --text-h1: clamp(1.375rem, 2vw, 1.625rem);
+  --text-h2: clamp(1.125rem, 1.5vw, 1.25rem);
+  --text-h3: 1rem;
+  --text-body: 0.875rem;
   --text-sm: 0.8125rem;
   --text-xs: 0.75rem;
 }
@@ -40,8 +39,9 @@
 @layer base {
   html,
   body {
-    font-family: var(--font-body);
-    font-weight: 400;
+    font-family: var(--font-family-primary);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--leading-normal);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -49,10 +49,14 @@
   h1,
   h2,
   h3,
+  h4,
+  h5,
+  h6,
   .font-brand,
   .hopkid-heading {
-    font-family: var(--font-brand);
-    letter-spacing: -0.01em;
+    font-family: var(--font-family-primary);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.015em;
   }
 
   button,
@@ -63,14 +67,18 @@
   select,
   textarea,
   label,
-  .font-body {
-    font-family: var(--font-body);
+  nav,
+  .font-body,
+  .font-sans {
+    font-family: var(--font-family-primary);
   }
 
   .font-mono,
   code,
-  pre {
-    font-family: var(--font-body);
+  pre,
+  .tabular-nums,
+  .hopkid-dt-td.text-right {
+    font-family: var(--font-family-primary);
     font-variant-numeric: tabular-nums;
   }
 }

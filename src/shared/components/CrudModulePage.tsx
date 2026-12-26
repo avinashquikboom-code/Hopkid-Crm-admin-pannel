@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import type { ColumnDef as TanStackColumnDef } from '@tanstack/react-table';
+import { DataTable as TanStackDataTable } from '@/shared/components/data-table';
 import {
   RiAddLine,
   RiDeleteBinLine,
@@ -176,7 +178,7 @@ export const CrudModulePage: React.FC<CrudModulePageProps> = ({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#E43D78]">{title}</h1>
+          <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">{title}</h1>
           <p className="text-xs font-medium text-[#6B7280]">{subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -258,124 +260,94 @@ export const CrudModulePage: React.FC<CrudModulePageProps> = ({
         </div>
       )}
 
-      {/* Data Table */}
+      {/* Data Table (TanStack Table v8) */}
       <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#E5E7EB] bg-[#FFF8F2] text-[11px] font-extrabold uppercase tracking-wide text-[#E43D78]">
-              <tr>
-                {columns.map((c) => (
-                  <th key={c.key} className="whitespace-nowrap px-4 py-3 font-extrabold">
-                    {c.label}
-                  </th>
-                ))}
-                {hasActiveFilter && <th className="px-4 py-3 font-extrabold">Status</th>}
-                <th className="px-4 py-3 text-right font-extrabold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
-              {loading ? (
-                <tr>
-                  <td colSpan={columns.length + 2} className="px-4 py-8 text-center text-[#6B7280]">
-                    Loading...
-                  </td>
-                </tr>
-              ) : items.length === 0 ? (
-                <tr>
-                  <td colSpan={columns.length + 2} className="px-4 py-10 text-center text-[#6B7280]">
-                    No records found. Click &ldquo;Add {title}&rdquo; to create one.
-                  </td>
-                </tr>
-              ) : (
-                items.map((row) => (
-                  <tr key={row.id} className="bg-white transition even:bg-[#FAFAFA] hover:bg-[#F5FAF8]">
-                    {columns.map((c) => (
-                      <td key={c.key} className="px-4 py-3 font-semibold text-[#30343B]">
-                        {c.render ? c.render(row) : String(row[c.key] ?? '—')}
-                      </td>
-                    ))}
-                    {hasActiveFilter && (
-                      <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleStatus(row)}
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold cursor-pointer ${
-                            row.active
-                              ? 'bg-[#EBF7F4] text-[#159B72]'
-                              : 'bg-rose-50 text-[#DC3545]'
-                          }`}
-                        >
-                          {row.active ? 'Active' : 'Inactive'}
-                        </button>
-                      </td>
-                    )}
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {extraActions && extraActions(row, loadData)}
-                        <button
-                          type="button"
-                          onClick={() => openView(row)}
-                          className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#EBF7F4] hover:text-[#278B77]"
-                          title="View Details"
-                        >
-                          <RiEyeLine className="h-4 w-4" />
-                        </button>
-                        {canEdit && (
-                          <button
-                            type="button"
-                            onClick={() => openEdit(row)}
-                            className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#EBF7F4] hover:text-[#3C9F89]"
-                            title="Edit"
-                          >
-                            <RiEditLine className="h-4 w-4" />
-                          </button>
-                        )}
-                        {canDelete && (
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(row)}
-                            className="rounded-lg p-1.5 text-[#6B7280] hover:bg-rose-50 hover:text-[#DC3545]"
-                            title="Delete"
-                          >
-                            <RiDeleteBinLine className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
-        <div className="flex items-center justify-between border-t border-[#E5E7EB] bg-[#FAFAFA] px-4 py-3 text-xs font-semibold text-[#6B7280]">
-          <span>
-            Showing {items.length} of {total} records
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 font-bold text-[#30343B] disabled:opacity-40 hover:bg-[#F7F7F7]"
-            >
-              Prev
-            </button>
-            <span className="rounded-lg bg-[#3C9F89] px-2.5 py-1 font-extrabold text-white">
-              {page} / {totalPages}
-            </span>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 font-bold text-[#30343B] disabled:opacity-40 hover:bg-[#F7F7F7]"
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        <TanStackDataTable
+          data={items}
+          getRowId={(r: any) => String(r.id)}
+          loading={loading}
+          error={error}
+          onRetry={loadData}
+          emptyText={`No records found. Click "Add ${title}" to create one.`}
+          manualPagination
+          showPagination
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          pageSize={20}
+          onPageChange={setPage}
+          columns={[
+            ...columns.map<TanStackColumnDef<any, any>>((c) => ({
+              id: c.key,
+              accessorFn: (row: any) => row?.[c.key],
+              header: c.label,
+              cell: (info) => (
+                <span className="font-semibold text-[#30343B]">
+                  {c.render ? c.render(info.row.original) : String(info.getValue() ?? '—')}
+                </span>
+              ),
+            })),
+            ...(hasActiveFilter
+              ? [
+                  {
+                    id: '__status__',
+                    accessorFn: (row: any) => (row.active ? 'Active' : 'Inactive'),
+                    header: 'Status',
+                    cell: ({ row }: any) => (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(row.original)}
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold cursor-pointer ${
+                          row.original.active ? 'bg-[#EBF7F4] text-[#159B72]' : 'bg-rose-50 text-[#DC3545]'
+                        }`}
+                      >
+                        {row.original.active ? 'Active' : 'Inactive'}
+                      </button>
+                    ),
+                  } as TanStackColumnDef<any, any>,
+                ]
+              : []),
+            {
+              id: '__actions__',
+              enableSorting: false,
+              header: 'Actions',
+              meta: { align: 'right' },
+              cell: ({ row }: any) => (
+                <div className="flex items-center justify-end gap-1.5">
+                  {extraActions && extraActions(row.original, loadData)}
+                  <button
+                    type="button"
+                    onClick={() => openView(row.original)}
+                    className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#EBF7F4] hover:text-[#278B77]"
+                    title="View Details"
+                  >
+                    <RiEyeLine className="h-4 w-4" />
+                  </button>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={() => openEdit(row.original)}
+                      className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#EBF7F4] hover:text-[#3C9F89]"
+                      title="Edit"
+                    >
+                      <RiEditLine className="h-4 w-4" />
+                    </button>
+                  )}
+                  {canDelete && (
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(row.original)}
+                      className="rounded-lg p-1.5 text-[#6B7280] hover:bg-rose-50 hover:text-[#DC3545]"
+                      title="Delete"
+                    >
+                      <RiDeleteBinLine className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              ),
+            } as TanStackColumnDef<any, any>,
+          ]}
+        />
       </div>
 
       {/* Create / Edit / View Modal */}

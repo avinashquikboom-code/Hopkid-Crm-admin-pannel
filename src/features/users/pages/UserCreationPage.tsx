@@ -263,7 +263,7 @@ export const UserCreationPage: React.FC = () => {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">
+            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">
               {editingId ? 'Edit User' : 'Add New User'}
             </h1>
             <p className="text-xs font-semibold text-[#6B7280]">
@@ -284,11 +284,11 @@ export const UserCreationPage: React.FC = () => {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 text-xs">
             {/* Row 1 */}
             <label className="space-y-1 font-bold text-[#545454]">
-              <span>Company <span className="text-[#A7144C]">*</span></span>
+              <span>Company <span className="text-[#057A70]">*</span></span>
               <input value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} className="h-10 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 font-semibold text-[#242424]" />
             </label>
             <label className="space-y-1 font-bold text-[#545454]">
-              <span>Branch <span className="text-[#A7144C]">*</span></span>
+              <span>Branch <span className="text-[#057A70]">*</span></span>
               <select value={form.branch_id} onChange={(e) => setForm({ ...form, branch_id: e.target.value })} className="h-10 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 font-semibold text-[#242424]">
                 <option value="">-- Select Branch --</option>
                 {branches.map((b: any) => (
@@ -297,7 +297,7 @@ export const UserCreationPage: React.FC = () => {
               </select>
             </label>
             <label className="space-y-1 font-bold text-[#545454]">
-              <span>User Role <span className="text-[#A7144C]">*</span></span>
+              <span>User Role <span className="text-[#057A70]">*</span></span>
               <select value={form.role_id} onChange={(e) => setForm({ ...form, role_id: e.target.value })} className="h-10 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 font-semibold text-[#242424]">
                 <option value="">-- Select Role --</option>
                 {roles.map((r) => (
@@ -308,15 +308,15 @@ export const UserCreationPage: React.FC = () => {
 
             {/* Row 2 */}
             <label className="space-y-1 font-bold text-[#545454]">
-              <span>Display Name <span className="text-[#A7144C]">*</span></span>
+              <span>Display Name <span className="text-[#057A70]">*</span></span>
               <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Full name" className="h-10 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 font-semibold text-[#242424]" />
             </label>
             <label className="space-y-1 font-bold text-[#545454]">
-              <span>User Name <span className="text-[#A7144C]">*</span></span>
+              <span>User Name <span className="text-[#057A70]">*</span></span>
               <input required disabled={editingId !== null} value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} placeholder="login username" className="h-10 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 font-semibold text-[#242424] disabled:opacity-60" />
             </label>
             <label className="space-y-1 font-bold text-[#545454]">
-              <span>Password {editingId ? '(optional)' : <span className="text-[#A7144C]">*</span>}</span>
+              <span>Password {editingId ? '(optional)' : <span className="text-[#057A70]">*</span>}</span>
               <input type="password" required={!editingId} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder={editingId ? 'Leave blank to keep unchanged' : 'Enter password'} className="h-10 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 font-semibold text-[#242424]" />
             </label>
 
@@ -330,7 +330,7 @@ export const UserCreationPage: React.FC = () => {
               <input value={form.alt_mobile} onChange={(e) => setForm({ ...form, alt_mobile: e.target.value })} placeholder="Optional secondary mobile" className="h-10 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 font-semibold text-[#242424]" />
             </label>
             <label className="space-y-1 font-bold text-[#545454]">
-              <span>Email <span className="text-[#A7144C]">*</span></span>
+              <span>Email <span className="text-[#057A70]">*</span></span>
               <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="user@hopkid.in" className="h-10 w-full rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 font-semibold text-[#242424]" />
             </label>
 
@@ -404,7 +404,7 @@ export const UserCreationPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#A7144C]">User List</h1>
+          <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">User List</h1>
           <p className="text-xs font-semibold text-[#545454]">Manage staff accounts, roles, branches, and contact details</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -435,7 +435,7 @@ export const UserCreationPage: React.FC = () => {
         <div className="overflow-x-auto rounded-xl border border-[#EBEBEB]">
           <table className="w-full min-w-[880px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[#EBEBEB] bg-[#FAF5E9] text-[10px] font-extrabold uppercase tracking-wide text-[#A7144C]">
+              <tr className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">
                 <th className="px-3 py-2.5 w-24">Actions</th>
                 <th className="px-3 py-2.5">Company</th>
                 <th className="px-3 py-2.5">Branch</th>

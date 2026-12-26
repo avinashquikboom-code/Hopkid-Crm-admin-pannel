@@ -45,7 +45,7 @@ export const OrderSoundToggle: React.FC<OrderSoundToggleProps> = ({
           aria-label={enabled ? 'Order Sound Enabled' : 'Order Sound Disabled'}
           className={`flex items-center gap-1.5 px-2 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
             enabled
-              ? 'text-[#057A70] hover:bg-[#EBF7F4]'
+              ? 'text-[#3C9F89] hover:bg-[#EBF7F4]'
               : 'text-[#6B7280] hover:bg-[#F3F4F6]'
           }`}
         >
@@ -83,7 +83,7 @@ export const OrderSoundToggle: React.FC<OrderSoundToggleProps> = ({
               onClick={onToggle}
               className={`rounded-lg px-2.5 py-1 text-[10px] font-extrabold transition-colors cursor-pointer ${
                 enabled
-                  ? 'bg-[#EBF7F4] text-[#057A70]'
+                  ? 'bg-[#EBF7F4] text-[#3C9F89]'
                   : 'bg-[#F3F4F6] text-[#545454]'
               }`}
             >
@@ -118,7 +118,7 @@ export const OrderSoundToggle: React.FC<OrderSoundToggleProps> = ({
               if (!enabled) return;
               onTestSound();
             }}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-3 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#057A70] cursor-pointer disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:cursor-not-allowed"
+            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-3 py-2 text-[11px] font-bold text-white transition-colors hover:bg-[#3C9F89] cursor-pointer disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:cursor-not-allowed"
           >
             {enabled ? (
               <RiNotification3Line className="h-3.5 w-3.5" />

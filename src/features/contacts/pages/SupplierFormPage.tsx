@@ -297,7 +297,7 @@ export const SupplierFormPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/contacts/suppliers')}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAF7F2] px-4 text-xs font-bold text-[#374151] hover:bg-[#F1F5F9] cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-xs font-bold text-[#374151] hover:bg-[#F1F5F9] cursor-pointer"
           >
             <RiArrowLeftLine className="h-4 w-4" />
             Back to List
@@ -600,7 +600,7 @@ export const SupplierFormPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/contacts/suppliers')}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAF7F2] px-6 text-xs font-bold text-[#374151] hover:bg-[#F1F5F9] cursor-pointer"
+            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-6 text-xs font-bold text-[#374151] hover:bg-[#F1F5F9] cursor-pointer"
           >
             <RiCloseLine className="h-4 w-4" />
             Cancel

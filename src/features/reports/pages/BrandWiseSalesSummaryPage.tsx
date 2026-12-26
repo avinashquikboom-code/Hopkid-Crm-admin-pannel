@@ -219,7 +219,7 @@ export const BrandWiseSalesSummaryPage: React.FC = () => {
       <div className="overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] text-left text-xs">
-            <thead className="border-b border-[#EBEBEB] bg-[#FFF8F1] text-[10px] font-extrabold uppercase tracking-wide text-[#E91E63]">
+            <thead className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">
               <tr>
                 <th className="w-16 px-4 py-3 text-center">Sr No.</th>
                 <th className="px-4 py-3">Branch Name</th>
@@ -248,7 +248,7 @@ export const BrandWiseSalesSummaryPage: React.FC = () => {
                 </tr>
               ) : (
                 items.map((row, idx) => (
-                  <tr key={`${row.branch_name}-${row.brand}-${idx}`} className={idx % 2 === 1 ? 'bg-[#FFFBF6] hover:bg-[#EBF7F4]/40' : 'bg-white hover:bg-[#EBF7F4]/40'}>
+                  <tr key={`${row.branch_name}-${row.brand}-${idx}`} className={idx % 2 === 1 ? 'bg-[#F8FCFA] hover:bg-[#EBF7F4]/40' : 'bg-white hover:bg-[#EBF7F4]/40'}>
                     <td className="px-4 py-2.5 text-center font-bold text-[#545454]">{row.sr_no}</td>
                     <td className="px-4 py-2.5 font-semibold text-[#242424]">{row.branch_name}</td>
                     <td className="px-4 py-2.5 font-bold text-[#057A70]">{row.brand}</td>

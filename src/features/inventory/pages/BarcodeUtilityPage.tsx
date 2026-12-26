@@ -272,12 +272,12 @@ export const BarcodeUtilityPage: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Main White Card */}
-      <div className="rounded-2xl border border-[#EBE4D8] bg-white shadow-sm overflow-hidden no-print">
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-sm overflow-hidden no-print">
         {/* Card Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE8DA] px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <RiBarcodeLine className="h-5 w-5 text-[#B8326A]" />
-            <h1 className="font-brand text-lg sm:text-xl font-extrabold text-[#B8326A]">
+            <RiBarcodeLine className="h-5 w-5 text-[#057A70]" />
+            <h1 className="font-brand text-lg sm:text-xl font-extrabold text-[#057A70]">
               Barcode Utility
             </h1>
           </div>
@@ -368,7 +368,7 @@ export const BarcodeUtilityPage: React.FC = () => {
         <div className="overflow-x-auto rounded-xl border border-[#EBEBEB]">
           <table className="w-full min-w-[920px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[#EBEBEB] bg-[#FAF5E9] text-[10px] font-extrabold uppercase tracking-wide text-[#A7144C]">
+              <tr className="border-b border-[#EBEBEB] bg-[#EBF7F4] text-[10px] font-extrabold uppercase tracking-wide text-[#057A70]">
                 <th className="px-3 py-2.5 w-10 text-center">
                   <input
                     type="checkbox"
@@ -459,7 +459,7 @@ export const BarcodeUtilityPage: React.FC = () => {
                           type="button"
                           onClick={() => openPrintPreview([r], 'STICKER')}
                           title="Print Barcode Sticker"
-                          className="rounded-lg p-1.5 text-[#A7144C] hover:bg-rose-50 cursor-pointer"
+                          className="rounded-lg p-1.5 text-[#057A70] hover:bg-rose-50 cursor-pointer"
                         >
                           <RiPrinterLine className="h-3.5 w-3.5" />
                         </button>
@@ -719,7 +719,7 @@ export const BarcodeUtilityPage: React.FC = () => {
               </label>
             </div>
 
-            <p className="rounded-xl bg-[#FAF5E9] border border-[#EBE3D2] p-2.5 text-[11px] font-medium text-[#545454]">
+            <p className="rounded-xl bg-[#EBF7F4] border border-[#EBE3D2] p-2.5 text-[11px] font-medium text-[#545454]">
               Browser printing opens your OS print dialog. Select your thermal printer there and set margins to &ldquo;None&rdquo; for exact sticker sizing. Direct silent USB/raw printing requires a local print agent.
             </p>
 

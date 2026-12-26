@@ -71,7 +71,7 @@ const statusBadgeClass = (status: string) => {
     case 'COMPLETED':
     case 'REFUNDED':
     case 'APPROVED':
-      return 'bg-[#EBF7F4] text-[#057A70] border-[#3C9F89]/30';
+      return 'bg-[#EBF7F4] text-[#3C9F89] border-[#3C9F89]/30';
     case 'PENDING_APPROVAL':
     case 'REFUND_PENDING':
     case 'PARTIALLY_REFUNDED':
@@ -429,7 +429,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
               <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#242424]">
                 Walk-in Sale Return
               </h1>
-              <span className="rounded-full border border-[#3C9F89]/30 bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#057A70]">
+              <span className="rounded-full border border-[#3C9F89]/30 bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[#3C9F89]">
                 Store Walk-in Only
               </span>
             </div>
@@ -490,7 +490,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
               <button
                 type="submit"
                 disabled={lookupLoading}
-                className="flex h-10 sm:col-span-3 items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-bold text-white hover:bg-[#057A70] disabled:opacity-60 cursor-pointer"
+                className="flex h-10 sm:col-span-3 items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-bold text-white hover:bg-[#3C9F89] disabled:opacity-60 cursor-pointer"
               >
                 {lookupLoading ? <RiRefreshLine className="h-4 w-4 animate-spin" /> : <RiSearchLine className="h-4 w-4" />}
                 Search Walk-in Bill
@@ -507,7 +507,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                     className="rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] p-3 text-left text-xs hover:border-[#3C9F89] hover:bg-[#EBF7F4]/50 cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-extrabold text-[#057A70]">{inv.invoice_no}</span>
+                      <span className="font-mono font-extrabold text-[#3C9F89]">{inv.invoice_no}</span>
                       <span className="font-extrabold text-[#242424]">{formatCurrency(inv.grand_total)}</span>
                     </div>
                     <p className="mt-1 font-bold text-[#242424]">{inv.customer_name}</p>
@@ -527,7 +527,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEBEB] pb-3">
                   <div>
                     <h2 className="font-brand text-sm font-extrabold text-[#242424]">
-                      Invoice <span className="font-mono text-[#057A70]">{selectedInvoice.invoice_no}</span>
+                      Invoice <span className="font-mono text-[#3C9F89]">{selectedInvoice.invoice_no}</span>
                     </h2>
                     <p className="text-[11px] font-semibold text-[#545454]">
                       {selectedInvoice.invoice_date} · {selectedInvoice.customer_name} ({selectedInvoice.customer_mobile || '—'}) · {selectedInvoice.branch_name} · Paid via {selectedInvoice.payment_mode}
@@ -539,13 +539,13 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                         {selectedInvoice.previous_returns.length} prior return(s)
                       </span>
                     )}
-                    <span className="rounded-lg bg-[#EBF7F4] px-2.5 py-1 text-xs font-extrabold text-[#057A70]">
+                    <span className="rounded-lg bg-[#EBF7F4] px-2.5 py-1 text-xs font-extrabold text-[#3C9F89]">
                       Paid Total: {formatCurrency(selectedInvoice.grand_total)}
                     </span>
                     <button
                       type="button"
                       onClick={() => setSelectedInvoice(null)}
-                      className="text-xs font-bold text-[#A7144C] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#3C9F89] hover:underline cursor-pointer"
                     >
                       Change Bill
                     </button>
@@ -596,11 +596,11 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                                 <span className="font-bold text-[#242424]">{it.product_name}</span>
                               </div>
                             </td>
-                            <td className="px-2.5 py-2.5 font-mono text-[11px] text-[#057A70]">{it.sku || it.item_code}</td>
+                            <td className="px-2.5 py-2.5 font-mono text-[11px] text-[#3C9F89]">{it.sku || it.item_code}</td>
                             <td className="px-2.5 py-2.5 font-semibold text-[#545454]">{it.size_name} / {it.color_name}</td>
                             <td className="px-2.5 py-2.5 text-center font-bold">{it.original_qty}</td>
-                            <td className="px-2.5 py-2.5 text-center font-bold text-[#A7144C]">{it.returned_qty}</td>
-                            <td className="px-2.5 py-2.5 text-center font-extrabold text-[#057A70]">{it.remaining_qty}</td>
+                            <td className="px-2.5 py-2.5 text-center font-bold text-[#3C9F89]">{it.returned_qty}</td>
+                            <td className="px-2.5 py-2.5 text-center font-extrabold text-[#3C9F89]">{it.remaining_qty}</td>
                             <td className="px-2.5 py-2.5 text-right font-semibold">{formatCurrency(it.per_unit_net)}</td>
                             <td className="px-2.5 py-2.5 text-center">
                               <input
@@ -613,7 +613,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                                 className="h-8 w-16 rounded-lg border border-[#EBEBEB] bg-white px-2 text-center text-xs font-bold disabled:bg-[#F3F4F6]"
                               />
                             </td>
-                            <td className="px-2.5 py-2.5 text-right font-extrabold text-[#057A70]">{formatCurrency(rowAmt)}</td>
+                            <td className="px-2.5 py-2.5 text-right font-extrabold text-[#3C9F89]">{formatCurrency(rowAmt)}</td>
                           </tr>
                         );
                       })}
@@ -629,7 +629,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                   <section className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block text-xs font-extrabold text-[#242424]">
-                        Return Reason <span className="text-[#A7144C]">*</span>
+                        Return Reason <span className="text-[#3C9F89]">*</span>
                       </label>
                       <select
                         value={returnReason}
@@ -657,7 +657,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                   <section className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm space-y-3">
                     <div className="flex items-center justify-between border-b border-[#EBEBEB] pb-2">
                       <h2 className="flex items-center gap-1.5 font-brand text-sm font-extrabold text-[#242424]">
-                        <RiShieldCheckLine className="h-4 w-4 text-[#057A70]" />
+                        <RiShieldCheckLine className="h-4 w-4 text-[#3C9F89]" />
                         Product Inspection
                       </h2>
                       <span className="text-[11px] font-semibold text-[#545454]">
@@ -679,7 +679,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                             <div key={idx} className="rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] p-3 text-xs space-y-2">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="font-bold text-[#242424]">
-                                  {it.product_name} <span className="font-mono text-[#057A70]">({it.sku || it.item_code})</span>
+                                  {it.product_name} <span className="font-mono text-[#3C9F89]">({it.sku || it.item_code})</span>
                                 </span>
                                 <span className="text-[11px] font-bold text-[#545454]">Return Qty: {st.returnQty}</span>
                               </div>
@@ -705,7 +705,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                                   />
                                 </div>
                                 <div className="sm:col-span-2 flex items-center gap-1">
-                                  <span className="text-[10px] font-bold text-[#057A70]">Acc:</span>
+                                  <span className="text-[10px] font-bold text-[#3C9F89]">Acc:</span>
                                   <input
                                     type="number"
                                     min={0}
@@ -716,7 +716,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                                   />
                                 </div>
                                 <div className="sm:col-span-3 flex items-center justify-end gap-1 font-bold">
-                                  <span className="text-[10px] text-[#A7144C]">Rejected: {rejected}</span>
+                                  <span className="text-[10px] text-[#3C9F89]">Rejected: {rejected}</span>
                                 </div>
                               </div>
                               <input
@@ -736,14 +736,14 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                 {/* Refund Summary Card */}
                 <section className="rounded-2xl border border-[#3C9F89]/35 bg-white p-4 shadow-sm space-y-3 text-xs h-fit">
                   <h2 className="flex items-center gap-1.5 border-b border-[#EBEBEB] pb-2 font-brand text-sm font-extrabold text-[#242424]">
-                    <RiMoneyRupeeCircleLine className="h-4 w-4 text-[#057A70]" />
+                    <RiMoneyRupeeCircleLine className="h-4 w-4 text-[#3C9F89]" />
                     Refund Summary
                   </h2>
                   <div className="space-y-1.5 font-semibold text-[#545454]">
                     <div className="flex justify-between"><span>Return Subtotal</span><span>{formatCurrency(summary.subtotal)}</span></div>
                     <div className="flex justify-between"><span>Original Discount Adj.</span><span>-{formatCurrency(summary.discountAdj)}</span></div>
                     <div className="flex justify-between"><span>Applicable Tax Adj.</span><span>{formatCurrency(summary.taxAdj)}</span></div>
-                    <div className="flex justify-between border-t border-[#EBEBEB] pt-2 text-sm font-extrabold text-[#057A70]">
+                    <div className="flex justify-between border-t border-[#EBEBEB] pt-2 text-sm font-extrabold text-[#3C9F89]">
                       <span>Eligible Refund</span>
                       <span>{formatCurrency(summary.eligibleRefund)}</span>
                     </div>
@@ -772,7 +772,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                     type="button"
                     disabled={submitting || summary.selectedLines.length === 0 || !returnReason}
                     onClick={handleSubmitReturn}
-                    className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] font-extrabold text-white hover:bg-[#057A70] disabled:opacity-50 cursor-pointer"
+                    className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] font-extrabold text-white hover:bg-[#3C9F89] disabled:opacity-50 cursor-pointer"
                   >
                     {submitting ? <RiRefreshLine className="h-4 w-4 animate-spin" /> : <RiArrowGoBackLine className="h-4 w-4" />}
                     Submit Sale Return
@@ -838,12 +838,12 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                 ) : (
                   history.map((r) => (
                     <tr key={r.id} className="hover:bg-[#F8FAFC]">
-                      <td className="py-3 pr-3 font-mono font-extrabold text-[#057A70]">{r.return_no}</td>
+                      <td className="py-3 pr-3 font-mono font-extrabold text-[#3C9F89]">{r.return_no}</td>
                       <td className="py-3 px-3 font-mono font-semibold">{r.invoice_no}</td>
                       <td className="py-3 px-3 font-bold text-[#242424]">{r.customer_name}</td>
                       <td className="py-3 px-3 font-semibold text-[#545454]">{r.return_reason}</td>
                       <td className="py-3 px-3 text-right font-semibold">{formatCurrency(r.eligible_refund_amount || 0)}</td>
-                      <td className="py-3 px-3 text-right font-extrabold text-[#057A70]">{formatCurrency(r.refund_amount || 0)}</td>
+                      <td className="py-3 px-3 text-right font-extrabold text-[#3C9F89]">{formatCurrency(r.refund_amount || 0)}</td>
                       <td className="py-3 px-3 font-semibold text-[#545454]">{String(r.refund_method || '—').replace(/_/g, ' ')}</td>
                       <td className="py-3 px-3">
                         <span className={`inline-block rounded-lg border px-2 py-0.5 text-[10px] font-bold ${statusBadgeClass(r.status)}`}>
@@ -859,7 +859,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                                 disabled={processingAction}
                                 onClick={() => handleApprove(r)}
                                 title="Approve"
-                                className="rounded-lg bg-[#EBF7F4] p-1.5 text-[#057A70] hover:bg-[#3C9F89] hover:text-white cursor-pointer"
+                                className="rounded-lg bg-[#EBF7F4] p-1.5 text-[#3C9F89] hover:bg-[#3C9F89] hover:text-white cursor-pointer"
                               >
                                 <RiCheckLine className="h-3.5 w-3.5" />
                               </button>
@@ -883,7 +883,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                                 setModalRefundRef(r.refund_reference || '');
                                 setModalConfirm(true);
                               }}
-                              className="rounded-lg bg-[#3C9F89] px-2 py-1 text-[10px] font-bold text-white hover:bg-[#057A70] cursor-pointer"
+                              className="rounded-lg bg-[#3C9F89] px-2 py-1 text-[10px] font-bold text-white hover:bg-[#3C9F89] cursor-pointer"
                             >
                               Process Refund
                             </button>
@@ -897,7 +897,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
                               Cancel
                             </button>
                           )}
-                          <button type="button" onClick={() => setReceiptItem(r)} title="View / Print Receipt" className="rounded-lg p-1.5 text-[#057A70] hover:bg-[#EBF7F4] cursor-pointer">
+                          <button type="button" onClick={() => setReceiptItem(r)} title="View / Print Receipt" className="rounded-lg p-1.5 text-[#3C9F89] hover:bg-[#EBF7F4] cursor-pointer">
                             <RiEyeLine className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -925,7 +925,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
             <div className="flex items-center justify-between border-b border-[#EBEBEB] pb-3">
               <div>
                 <h3 className="font-brand text-base font-extrabold text-[#242424]">Hopkid Walk-in Return Receipt</h3>
-                <p className="font-mono text-[11px] font-bold text-[#057A70]">{receiptItem.return_no}</p>
+                <p className="font-mono text-[11px] font-bold text-[#3C9F89]">{receiptItem.return_no}</p>
               </div>
               <button type="button" onClick={() => setReceiptItem(null)} className="rounded-lg p-1 hover:bg-[#F3F4F6] cursor-pointer"><RiCloseLine className="h-5 w-5" /></button>
             </div>
@@ -940,7 +940,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
               <div><span className="text-[#6B7280]">Status:</span> <strong>{String(receiptItem.status).replace(/_/g, ' ')}</strong></div>
             </div>
             <div className="space-y-1.5 border-t border-[#EBEBEB] pt-2">
-              <p className="font-extrabold text-[#057A70]">Returned Items &amp; Inspection</p>
+              <p className="font-extrabold text-[#3C9F89]">Returned Items &amp; Inspection</p>
               {(receiptItem.returned_items || []).map((r: any, i: number) => (
                 <div key={i} className="rounded-lg bg-[#F8FAFC] p-2">
                   <div className="flex justify-between gap-2 font-bold">
@@ -955,7 +955,7 @@ export const SaleReturnPage: React.FC<SaleReturnPageProps> = ({ embedded = false
             </div>
             <div className="space-y-1 border-t border-[#EBEBEB] pt-2 font-bold">
               <div className="flex justify-between"><span>Eligible Refund</span><span>{formatCurrency(receiptItem.eligible_refund_amount || 0)}</span></div>
-              <div className="flex justify-between text-[#057A70]"><span>Refunded Amount</span><span>{formatCurrency(receiptItem.refund_amount || 0)}</span></div>
+              <div className="flex justify-between text-[#3C9F89]"><span>Refunded Amount</span><span>{formatCurrency(receiptItem.refund_amount || 0)}</span></div>
               <div className="flex justify-between text-[11px] text-[#545454]"><span>Refund Method</span><span>{String(receiptItem.refund_method || '—').replace(/_/g, ' ')}</span></div>
               {receiptItem.refund_reference && (
                 <div className="flex justify-between text-[11px] text-[#545454]"><span>Txn Reference</span><span className="font-mono">{receiptItem.refund_reference}</span></div>

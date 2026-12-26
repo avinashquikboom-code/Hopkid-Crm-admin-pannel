@@ -77,12 +77,12 @@ interface InventoryHealth {
 
 const PASTEL_ACCENTS = [
   'bg-[#EBF7F4] text-[#057A70]',
-  'bg-[#FFE4D4] text-[#A7144C]',
-  'bg-[#F1F3CD] text-[#242424]',
+  'bg-[#FFE4D4] text-[#057A70]',
+  'bg-[#EAF6F2] text-[#242424]',
   'bg-[#CECAF5] text-[#242424]',
 ];
 
-const CHART_COLORS = ['#3BA38B', '#057A70', '#FABF14', '#A7144C', '#545454'];
+const CHART_COLORS = ['#3BA38B', '#057A70', '#FABF14', '#057A70', '#545454'];
 
 const usePrefersReducedMotion = (): boolean => {
   const [reduced, setReduced] = useState(false);
@@ -269,7 +269,7 @@ const AdminDashboard: React.FC = () => {
 
       {/* Error State (no fake zeros) */}
       {error && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F3B8CC] bg-[#FFF2F6] px-4 py-3 text-sm font-semibold text-[#A7144C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#3C9F89] bg-[#EBF7F4] px-4 py-3 text-sm font-semibold text-[#057A70]">
           <div className="flex items-center gap-2">
             <RiErrorWarningLine className="h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -277,7 +277,7 @@ const AdminDashboard: React.FC = () => {
           <button
             type="button"
             onClick={loadDashboard}
-            className="rounded-xl bg-[#A7144C] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
+            className="rounded-xl bg-[#057A70] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
           >
             Retry
           </button>
@@ -561,15 +561,15 @@ const AdminDashboard: React.FC = () => {
                   {formatCurrency(inventoryHealth?.stockValue || 0)}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#FFF8E1] p-3">
+              <div className="rounded-xl bg-[#EAF6F2] p-3">
                 <span className="font-semibold text-[#545454]">Low Stock (≤5)</span>
                 <p className="mt-1 text-base font-extrabold text-[#B7791F]">
                   {formatNumber(inventoryHealth?.lowStockCount || 0)}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#FFF2F6] p-3">
+              <div className="rounded-xl bg-[#EBF7F4] p-3">
                 <span className="font-semibold text-[#545454]">Out of Stock</span>
-                <p className="mt-1 text-base font-extrabold text-[#A7144C]">
+                <p className="mt-1 text-base font-extrabold text-[#057A70]">
                   {formatNumber(inventoryHealth?.outOfStockCount || 0)}
                 </p>
               </div>
@@ -705,7 +705,7 @@ const AdminDashboard: React.FC = () => {
                 <span>Mode: {selectedInvoice.payment_mode}</span>
                 <span>Paid: {formatCurrency(selectedInvoice.paid_amount)}</span>
                 {Number(selectedInvoice.due_amount || 0) > 0 && (
-                  <span className="text-[#A7144C]">
+                  <span className="text-[#057A70]">
                     Due: {formatCurrency(selectedInvoice.due_amount)}
                   </span>
                 )}
