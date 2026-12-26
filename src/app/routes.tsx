@@ -44,6 +44,7 @@ const PurchaseFormPage = page(() => import('@/features/purchase/pages/PurchaseFo
 const PurchaseReturnListPage = page(() => import('@/features/purchase/pages/PurchaseReturnListPage'), 'PurchaseReturnListPage');
 const PurchaseReturnFormPage = page(() => import('@/features/purchase/pages/PurchaseReturnFormPage'), 'PurchaseReturnFormPage');
 const StockTransferListPage = page(() => import('@/features/stock-transfer/pages/StockTransferListPage'), 'StockTransferListPage');
+const StockTransferFormPage = page(() => import('@/features/stock-transfer/pages/StockTransferFormPage'), 'StockTransferFormPage');
 const StockRequestsPage = page(() => import('@/features/stock-transfer/pages/StockRequestsPage'), 'StockRequestsPage');
 const StockRequestFormPage = page(() => import('@/features/stock-transfer/pages/StockRequestFormPage'), 'StockRequestFormPage');
 const SalesRegisterPage = page(() => import('@/features/pos/pages/SalesRegisterPage'), 'SalesRegisterPage');
@@ -148,6 +149,8 @@ export const SHELL_ROUTES: AppRoute[] = [
 
   // Stock transfer
   { path: '/stock-transfer/list', element: <StockTransferListPage /> },
+  { path: '/stock-transfer/new', element: <StockTransferFormPage /> },
+  { path: '/StockTransfer/StockTransferAdd', element: <StockTransferFormPage /> },
   { path: '/stock-transfer/requests', element: <StockRequestsPage /> },
   { path: '/stock-transfer/approvals', element: <StockRequestsPage approvalMode /> },
   { path: '/StockRequest/StockRequest', element: <StockRequestFormPage /> },
