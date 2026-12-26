@@ -15,7 +15,6 @@ import {
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/shared/context/ToastContext';
 import { formatCurrency } from '@/shared/lib/format';
-import { contactsApi } from '@/features/contacts/api';
 import { inventoryApi } from '@/features/inventory/api';
 import { posApi } from '@/features/pos/api';
 
@@ -29,6 +28,8 @@ interface ReturnRow {
   size_name: string;
   color_name: string;
   sold_qty: number;
+  returned_qty: number;
+  returnable_qty: number;
   return_qty: number;
   rate: number;
   tax_rate: number;
@@ -79,6 +80,13 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
   const [customerMobile, setCustomerMobile] = useState('');
   const [returnDate, setReturnDate] = useState(todayInput);
 
+  // Original invoice selector state
+  const [customerInvoices, setCustomerInvoices] = useState<any[]>([]);
+  const [invoicesLoading, setInvoicesLoading] = useState(false);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('');
+  const [selectedInvoiceNo, setSelectedInvoiceNo] = useState<string>('');
+  const [invoiceItemsLoading, setInvoiceItemsLoading] = useState(false);
+
   // Return reasons master
   const [reasons, setReasons] = useState<string[]>(DEFAULT_REASONS);
   const [returnReason, setReturnReason] = useState('');
@@ -106,6 +114,9 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
   const resetForm = useCallback(() => {
     setSelectedCustomer(WALK_IN_CUSTOMER);
     setCustomerMobile('');
+    setCustomerInvoices([]);
+    setSelectedInvoiceId('');
+    setSelectedInvoiceNo('');
     setReturnDate(todayInput());
     setSearchQuery('');
     setSearchResults([]);
@@ -119,24 +130,117 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
     submitKeyRef.current = `dret-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   }, []);
 
-  // Load real customers & return reasons when modal opens
+  // Load real customers (via POS-permissioned API) & return reasons when modal opens
   const loadMasters = useCallback(async () => {
     const [custRes, reasonRes] = await Promise.allSettled([
-      contactsApi.searchCustomers('', 50),
+      posApi.searchPosCustomers('aa', 1).catch(() => ({ items: [] })),
       posApi.getReturnReasons(),
     ]);
-    if (custRes.status === 'fulfilled' && Array.isArray(custRes.value)) {
-      const mapped: CustomerOption[] = custRes.value.map((c: any) => ({
-        id: Number(c.id),
-        name: String(c.name || 'Customer'),
-        mobile: String(c.mobile || ''),
-      }));
-      setCustomers([WALK_IN_CUSTOMER, ...mapped]);
-    }
     if (reasonRes.status === 'fulfilled' && Array.isArray(reasonRes.value?.items) && reasonRes.value.items.length > 0) {
       setReasons(reasonRes.value.items);
     }
+    // Load full customer list using existing POS-safe contacts fallback
+    try {
+      const { apiRequest } = await import('@/shared/api/client');
+      const res = await apiRequest<{ items?: any[] }>('/contacts/customers?limit=100');
+      if (Array.isArray(res?.items)) {
+        const mapped: CustomerOption[] = res.items.map((c: any) => ({
+          id: Number(c.id),
+          name: String(c.name || 'Customer'),
+          mobile: String(c.mobile || ''),
+        }));
+        setCustomers([WALK_IN_CUSTOMER, ...mapped]);
+      }
+    } catch {
+      void custRes;
+      setCustomers([WALK_IN_CUSTOMER]);
+    }
   }, []);
+
+  // Load original invoice products into the Return table using the canonical invoice detail API
+  const loadInvoiceItems = useCallback(async (invoiceId: number) => {
+    if (!invoiceId) {
+      setRows([]);
+      setSelectedInvoiceNo('');
+      return;
+    }
+    setInvoiceItemsLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await posApi.getExchangeInvoice(invoiceId);
+      const inv = res?.item;
+      if (!inv) {
+        setRows([]);
+        return;
+      }
+      setSelectedInvoiceNo(String(inv.invoice_no || ''));
+      const mapped: ReturnRow[] = (inv.items || []).map((it: any, idx: number) => {
+        const sold = Math.max(0, Number(it.purchased_qty || 0));
+        const returned = Math.max(0, Number(it.returned_qty || 0));
+        const returnable = Math.max(0, Number(it.returnable_qty ?? sold - returned));
+        return {
+          variant_id: Number(it.variant_id || -(idx + 1)),
+          selected: false,
+          product_name: String(it.product_name || 'Product'),
+          item_code: String(it.item_code || ''),
+          barcode: String(it.barcode || ''),
+          image_url: it.image_url || null,
+          size_name: String(it.size_name || '—'),
+          color_name: String(it.color_name || '—'),
+          sold_qty: sold,
+          returned_qty: returned,
+          returnable_qty: returnable,
+          return_qty: returnable > 0 ? 1 : 0,
+          rate: Number(it.per_unit_net ?? it.unit_price ?? 0),
+          tax_rate: Number(it.tax_rate || 0),
+          condition: 'GOOD_RESTOCKABLE',
+        };
+      });
+      setRows(mapped);
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to load original invoice products.');
+      setRows([]);
+    } finally {
+      setInvoiceItemsLoading(false);
+    }
+  }, []);
+
+  // Automatically fetch eligible invoices whenever the selected customer changes
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    setInvoicesLoading(true);
+    setSelectedInvoiceId('');
+    setSelectedInvoiceNo('');
+    setRows([]);
+    posApi
+      .listEligibleExchangeBills({
+        eligibility: 'ELIGIBLE',
+        limit: 50,
+        ...(selectedCustomer.id !== null
+          ? { customer_id: selectedCustomer.id }
+          : { walk_in: 'true' }),
+        ...(activeBranchId ? { branch_id: activeBranchId } : {}),
+      })
+      .then((res) => {
+        if (cancelled) return;
+        const list = res.items || [];
+        setCustomerInvoices(list);
+        if (list.length === 1 && list[0]?.id) {
+          setSelectedInvoiceId(String(list[0].id));
+          void loadInvoiceItems(Number(list[0].id));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCustomerInvoices([]);
+      })
+      .finally(() => {
+        if (!cancelled) setInvoicesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, selectedCustomer, activeBranchId, loadInvoiceItems]);
 
   useEffect(() => {
     if (!open) return;
@@ -224,6 +328,8 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
         size_name: String(v.size_name || '—'),
         color_name: String(v.color_name || '—'),
         sold_qty: Math.max(1, branchStock || 1),
+        returned_qty: 0,
+        returnable_qty: 999,
         return_qty: 1,
         rate: Number(v.selling_price ?? v.mrp ?? 0),
         tax_rate: Number(v.tax_rate || 0),
@@ -251,9 +357,13 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
   };
 
   const updateRowQty = (variantId: number, qty: number) => {
-    const safe = Math.max(0, Math.min(999, Math.floor(qty || 0)));
     setRows((prev) =>
-      prev.map((r) => (r.variant_id === variantId ? { ...r, return_qty: safe, selected: safe > 0 } : r)),
+      prev.map((r) => {
+        if (r.variant_id !== variantId) return r;
+        const maxQty = r.returnable_qty > 0 ? r.returnable_qty : 0;
+        const safe = Math.max(0, Math.min(maxQty, Math.floor(qty || 0)));
+        return { ...r, return_qty: safe, selected: safe > 0 };
+      }),
     );
   };
 
@@ -292,6 +402,8 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
     try {
       const res = await posApi.createDirectReturn({
         direct_return: true,
+        invoice_id: selectedInvoiceId ? Number(selectedInvoiceId) : undefined,
+        invoice_no: selectedInvoiceNo || undefined,
         branch_id: activeBranchId || undefined,
         customer_id: selectedCustomer.id || undefined,
         customer_name: selectedCustomer.name,
@@ -528,6 +640,48 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
                   onChange={(e) => setReturnDate(e.target.value)}
                   className="h-10 w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#111827] outline-none focus:border-[#3C9F89] focus:bg-white"
                 />
+              </div>
+            </div>
+
+            {/* Original Sales Invoice Selector */}
+            <div className="mt-3 pt-3 border-t border-[#F1F5F9]">
+              <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#4B5563]">
+                Original Sales Invoice
+              </label>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <select
+                  value={selectedInvoiceId}
+                  disabled={invoicesLoading}
+                  onChange={(e) => {
+                    const idVal = e.target.value;
+                    setSelectedInvoiceId(idVal);
+                    if (idVal) void loadInvoiceItems(Number(idVal));
+                    else {
+                      setSelectedInvoiceNo('');
+                      setRows([]);
+                    }
+                  }}
+                  className="h-10 flex-1 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#111827] outline-none focus:border-[#3C9F89] focus:bg-white disabled:opacity-60"
+                >
+                  <option value="">
+                    {invoicesLoading
+                      ? 'Loading customer invoices...'
+                      : customerInvoices.length === 0
+                        ? 'No eligible invoices found for this customer'
+                        : `-- Select Original Invoice (${customerInvoices.length} available) --`}
+                  </option>
+                  {customerInvoices.map((inv) => (
+                    <option key={inv.id} value={String(inv.id)}>
+                      {inv.invoice_no} · {inv.invoice_date} · {formatCurrency(inv.grand_total)} ·{' '}
+                      {inv.total_remaining_qty} item(s) eligible
+                    </option>
+                  ))}
+                </select>
+                {invoiceItemsLoading && (
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#057A70] shrink-0">
+                    <RiRefreshLine className="h-3.5 w-3.5 animate-spin" /> Loading products...
+                  </span>
+                )}
               </div>
             </div>
           </section>
