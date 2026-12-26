@@ -223,7 +223,7 @@ export const CrudModulePage: React.FC<CrudModulePageProps> = ({
 
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#EBEBEB] bg-white p-3.5">
-        <div className="relative flex-1 min-w-[220px] max-w-sm">
+        <div className="relative flex-1 w-full min-w-0 sm:min-w-[220px] max-w-sm">
           <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#545454]" />
           <input
             type="text"

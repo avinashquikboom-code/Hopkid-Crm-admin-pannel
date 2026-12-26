@@ -90,8 +90,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
   const activeBranch = branches.find((b) => b.id === dashboardBranchId);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#EBEBEB] bg-white px-4 sm:px-6 no-print">
-      <div className="flex items-center gap-3 flex-1 min-w-0">
+    <header className="sticky top-0 z-30 flex h-14 sm:h-16 w-full max-w-full items-center justify-between gap-2 sm:gap-3 border-b border-[#EBEBEB] bg-white px-2.5 sm:px-4 lg:px-6 no-print">
+      <div className="flex items-center gap-1.5 sm:gap-3 flex-1 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileSidebar}
@@ -131,7 +131,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
                   if (!isStoreLocked) setDashboardBranchId(e.target.value ? Number(e.target.value) : null);
                 }}
                 title={isStoreLocked ? 'Locked to your assigned store' : 'Dashboard location filter (applies only to Dashboard)'}
-                className="bg-transparent text-xs font-bold text-[#242424] outline-none cursor-pointer max-w-[170px] disabled:cursor-not-allowed disabled:opacity-80"
+                className="bg-transparent text-xs font-bold text-[#242424] outline-none cursor-pointer max-w-[130px] lg:max-w-[170px] disabled:cursor-not-allowed disabled:opacity-80"
                 aria-label="Dashboard Branch or Warehouse"
               >
                 {!isStoreLocked && <option value="">All Warehouses</option>}
@@ -146,7 +146,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onOpenMobileSidebar }) => 
         })()}
 
         {/* Product Search */}
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative flex-1 min-w-0 max-w-sm">
           <RiSearchLine className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#545454]" />
           <input
             type="text"

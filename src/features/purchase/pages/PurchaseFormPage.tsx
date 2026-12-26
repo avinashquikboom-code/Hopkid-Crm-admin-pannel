@@ -7,6 +7,7 @@ import {
   RiDeleteBinLine,
   RiDownloadLine,
   RiErrorWarningLine,
+  RiFileExcel2Line,
   RiRefreshLine,
   RiSaveLine,
   RiSearchLine,
@@ -17,6 +18,7 @@ import { contactsApi } from '@/features/contacts/api';
 import { inventoryApi } from '@/features/inventory/api';
 import { branchesApi } from '@/features/masters/api';
 import { purchaseApi } from '@/features/purchase/api';
+import { PurchaseExcelImportModal, type ImportedPurchaseRow } from '@/features/purchase/components/PurchaseExcelImportModal';
 import type { Supplier, Variant } from '@/schemas';
 import { SearchableSelect, type SearchableOption } from '@/shared/components/SearchableSelect';
 import { useToast } from '@/shared/context/ToastContext';
@@ -87,6 +89,7 @@ export const PurchaseFormPage: React.FC = () => {
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showImportExcel, setShowImportExcel] = useState(false);
 
   // Import modals
   const [showImportProducts, setShowImportProducts] = useState(false);
@@ -468,6 +471,9 @@ export const PurchaseFormPage: React.FC = () => {
             <button type="button" onClick={openImportPrevious} className="flex h-8 items-center gap-1.5 rounded-lg border border-[#EBEBEB] bg-white px-3 text-xs font-bold text-[#242424] hover:bg-[#F8FAFC]">
               <RiDownloadLine className="h-3.5 w-3.5 text-[#057A70]" /> Import Purchase Product
             </button>
+            <button type="button" onClick={() => setShowImportExcel(true)} className="flex h-8 items-center gap-1.5 rounded-lg border border-[#3C9F89] bg-[#EBF7F4] px-3 text-xs font-bold text-[#057A70] hover:bg-[#3C9F89] hover:text-white cursor-pointer">
+              <RiFileExcel2Line className="h-3.5 w-3.5" /> Import Excel
+            </button>
             <button type="button" onClick={() => window.open('/Product/ProductAdd', '_blank')} className="flex h-8 items-center gap-1.5 rounded-lg border border-[#EBEBEB] bg-white px-3 text-xs font-bold text-[#242424] hover:bg-[#F8FAFC]">
               <RiAddLine className="h-3.5 w-3.5 text-[#3C9F89]" /> Add New Product
             </button>
@@ -671,6 +677,24 @@ export const PurchaseFormPage: React.FC = () => {
           </div>
         </div>
       )}
+      <PurchaseExcelImportModal
+        open={showImportExcel}
+        onClose={() => setShowImportExcel(false)}
+        variants={variants}
+        existingVariantIds={new Set(rows.map((r) => r.variantId).filter(Boolean))}
+        taxType={taxType}
+        onImport={(imported: ImportedPurchaseRow[]) => {
+          setRows((prev) => [
+            ...prev,
+            ...imported.map((item, i) => ({
+              localId: `xl-${Date.now()}-${i}-${item.variantId}`,
+              ...item,
+            })),
+          ]);
+          setDirty(true);
+          showToast(`Imported ${imported.length} row(s) from Excel.`, 'success');
+        }}
+      />
     </form>
   );
 };

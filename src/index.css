@@ -97,3 +97,14 @@
     page-break-inside: avoid;
   }
 }
+
+/* Global responsive safety: prevent page-level horizontal overflow & smooth table scrolling on touch devices */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
