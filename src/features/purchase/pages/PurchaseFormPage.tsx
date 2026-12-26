@@ -468,9 +468,6 @@ export const PurchaseFormPage: React.FC = () => {
             <button type="button" onClick={() => setShowImportProducts(true)} className="flex h-8 items-center gap-1.5 rounded-lg border border-[#3C9F89] bg-[#EBF7F4] px-3 text-xs font-bold text-[#057A70] hover:bg-[#3C9F89] hover:text-white">
               <RiDownloadLine className="h-3.5 w-3.5" /> Import Product
             </button>
-            <button type="button" onClick={openImportPrevious} className="flex h-8 items-center gap-1.5 rounded-lg border border-[#EBEBEB] bg-white px-3 text-xs font-bold text-[#242424] hover:bg-[#F8FAFC]">
-              <RiDownloadLine className="h-3.5 w-3.5 text-[#057A70]" /> Import Purchase Product
-            </button>
             <button type="button" onClick={() => setShowImportExcel(true)} className="flex h-8 items-center gap-1.5 rounded-lg border border-[#3C9F89] bg-[#EBF7F4] px-3 text-xs font-bold text-[#057A70] hover:bg-[#3C9F89] hover:text-white cursor-pointer">
               <RiFileExcel2Line className="h-3.5 w-3.5" /> Import Excel
             </button>
@@ -510,7 +507,7 @@ export const PurchaseFormPage: React.FC = () => {
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={17} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">
-                    No items added yet. Click <strong>Add Row</strong>, <strong>Import Product</strong>, or <strong>Import Purchase Product</strong>.
+                    No items added yet. Click <strong>Add Row</strong>, <strong>Import Product</strong>, or <strong>Import Excel</strong>.
                   </td>
                 </tr>
               ) : (
