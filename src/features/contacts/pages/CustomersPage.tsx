@@ -104,7 +104,7 @@ export const CustomersPage: React.FC = () => {
         Number(r.loyalty_points ?? 0),
         Number(r.credit_balance ?? 0).toFixed(2),
         Number(r.active ?? 1) === 1 ? 'Active' : 'Inactive',
-        r.branch_name || '',
+        r.branch?.name || r.branch_name || '',
         r.created_by_name || '',
       ]);
       const csv = [headers, ...csvRows].map((row) => row.map(escapeCsv).join(',')).join('\n');
@@ -305,7 +305,7 @@ export const CustomersPage: React.FC = () => {
                           {isActive ? 'Active' : 'Inactive'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 font-medium text-[#374151]">{row.branch_name || '—'}</td>
+                      <td className="px-4 py-3 font-medium text-[#374151]">{row.branch?.name || row.branch_name || '—'}</td>
                       <td className="px-4 py-3 font-medium text-[#374151]">{row.created_by_name || '—'}</td>
                     </tr>
                   );
@@ -361,7 +361,7 @@ export const CustomersPage: React.FC = () => {
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#545454]">
                     <span>GST: {row.gstin || '—'}</span>
-                    <span>Branch: {row.branch_name || '—'}</span>
+                    <span>Branch: {row.branch?.name || row.branch_name || '—'}</span>
                     <span>Created By: {row.created_by_name || '—'}</span>
                   </div>
                   <div className="flex items-center justify-end gap-2">
