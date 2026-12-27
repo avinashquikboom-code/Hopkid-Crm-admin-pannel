@@ -26,6 +26,7 @@ import {
   type WhatsAppIntegrationConfig,
 } from '@/features/settings/api';
 import { WhatsAppBusinessDrawer } from '@/features/settings/components/WhatsAppBusinessDrawer';
+import { TestWhatsAppModal } from '@/features/settings/components/TestWhatsAppModal';
 import { useToast } from '@/shared/context/ToastContext';
 
 type DrawerKind = 'gstinapi' | 'whatsapp' | 'msg91' | 's3' | null;
@@ -63,6 +64,7 @@ export const IntegrationsPage: React.FC = () => {
 
   const [gstConfig, setGstConfig] = useState<GstIntegrationConfig | null>(null);
   const [waConfig, setWaConfig] = useState<WhatsAppIntegrationConfig | null>(null);
+  const [waTestOpen, setWaTestOpen] = useState(false);
   const [msg91Config, setMsg91Config] = useState<Msg91IntegrationConfig | null>(null);
   const [s3Config, setS3Config] = useState<S3IntegrationConfig | null>(null);
   const [loading, setLoading] = useState(true);
@@ -544,15 +546,26 @@ export const IntegrationsPage: React.FC = () => {
               />
               <span>{waConfig?.enabled ? 'Enabled' : 'Disabled'}</span>
             </label>
-            <button
-              type="button"
-              onClick={() => openDrawer('whatsapp')}
-              disabled={loading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-extrabold text-white hover:bg-[#057A70] cursor-pointer disabled:opacity-60"
-            >
-              <RiSettings3Line className="h-4 w-4" />
-              Configure
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setWaTestOpen(true)}
+                disabled={loading}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-white px-3.5 text-xs font-extrabold text-[#3C9F89] hover:bg-[#EBF7F4] cursor-pointer disabled:opacity-60"
+              >
+                <RiWhatsappLine className="h-4 w-4" />
+                Test WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() => openDrawer('whatsapp')}
+                disabled={loading}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-extrabold text-white hover:bg-[#057A70] cursor-pointer disabled:opacity-60"
+              >
+                <RiSettings3Line className="h-4 w-4" />
+                Configure
+              </button>
+            </div>
           </div>
         </div>
 
@@ -760,6 +773,23 @@ export const IntegrationsPage: React.FC = () => {
             if (err?.data?.config) setWaConfig(err.data.config);
             else void whatsappIntegrationApi.get().then((r) => setWaConfig(r.config)).catch(() => undefined);
             return { ok: false, message: err?.message || 'WhatsApp connection test failed.' };
+          }
+        }}
+      />
+
+      <TestWhatsAppModal
+        open={waTestOpen}
+        onClose={() => setWaTestOpen(false)}
+        onSend={async (payload) => {
+          try {
+            const res = await whatsappIntegrationApi.sendTest(payload);
+            if (res.config) setWaConfig(res.config);
+            showToast(res.message || 'Test WhatsApp message sent successfully.');
+            return { ok: true, message: res.message || 'Test WhatsApp message sent successfully.', messageId: res.messageId };
+          } catch (err: any) {
+            if (err?.data?.config) setWaConfig(err.data.config);
+            else void whatsappIntegrationApi.get().then((r) => setWaConfig(r.config)).catch(() => undefined);
+            return { ok: false, message: err?.message || 'Failed to send test WhatsApp message.' };
           }
         }}
       />
