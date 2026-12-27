@@ -481,7 +481,7 @@ export const PosPage: React.FC = () => {
       const result = await contactsApi.lookupCustomerByMobile(clean);
       if (result.found) {
         setCustomer(result.customer);
-        setCustomerMobile(result.customer.mobile || clean);
+        setCustomerMobile(result.customer.name || result.customer.mobile || clean);
         setAddCustomerOpen(false);
         showToast(`Customer found: ${result.customer.name}`);
       } else {
@@ -552,7 +552,7 @@ export const PosPage: React.FC = () => {
       const created = res?.item;
       if (created) {
         setCustomer(created);
-        setCustomerMobile(created.mobile || mobile);
+        setCustomerMobile(created.name || created.mobile || mobile);
         lastLookedUpMobileRef.current = mobile;
         // Immediately refresh the Customer Details panel from backend history endpoint.
         if (created.id) {
@@ -682,7 +682,7 @@ export const PosPage: React.FC = () => {
       setOrderType('ONLINE');
       setRefNo(order.order_no);
       setCustomer(canonicalCustomer);
-      setCustomerMobile(canonicalCustomer?.mobile || order.customer_mobile || '');
+      setCustomerMobile(canonicalCustomer?.name || order.customer_name || canonicalCustomer?.mobile || order.customer_mobile || '');
       setBillItems(items);
       // Preserve historical snapshot values without double-applying line discounts.
       setAdditionalCharges(Number(order.shipping_charges) || 0);
@@ -1486,11 +1486,14 @@ export const PosPage: React.FC = () => {
                 onChange={(val) => {
                   setCustomerMobile(val);
                   setCustomerLookupError(null);
-                  if (!val.trim()) setCustomer(null);
+                  if (!val.trim()) {
+                    setCustomer(null);
+                    lastLookedUpMobileRef.current = '';
+                  }
                 }}
                 onSelect={(selected) => {
                   setCustomer(selected);
-                  setCustomerMobile(selected.mobile || selected.name || '');
+                  setCustomerMobile(selected.name || selected.mobile || '');
                   lastLookedUpMobileRef.current = String(selected.mobile || '').replace(/\D/g, '').slice(-10);
                   setCustomerLookupError(null);
                   showToast(`Selected customer: ${selected.name}`);
@@ -2665,7 +2668,8 @@ export const PosPage: React.FC = () => {
               mobile: inv.customer_mobile || '',
             });
           }
-          if (inv?.customer_mobile) setCustomerMobile(inv.customer_mobile);
+          if (inv?.customer_name) setCustomerMobile(inv.customer_name);
+          else if (inv?.customer_mobile) setCustomerMobile(inv.customer_mobile);
         }}
         onToast={showToast}
       />
@@ -2753,7 +2757,7 @@ export const PosPage: React.FC = () => {
         onClose={() => !submitting && setPayLaterOpen(false)}
         billAmount={finalTotal}
         initialCustomer={customer}
-        initialMobile={customerMobile}
+        initialMobile={customer?.mobile || customerMobile}
         submitting={submitting}
         onAddNewCustomer={(prefill) => {
           setNewCustomerName(prefill.name || '');

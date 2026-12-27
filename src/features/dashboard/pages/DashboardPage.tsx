@@ -31,6 +31,7 @@ import { dashboardApi } from '@/features/dashboard/api';
 import { isCashierRole } from '@/features/auth/roleUtils';
 import { CashierDashboard } from '@/features/dashboard/components/CashierDashboard';
 import { RecentSalesInvoicesSection } from '@/features/dashboard/components/RecentSalesInvoicesSection';
+import { CustomerPurchaseInsightSection } from '@/features/dashboard/components/CustomerPurchaseInsightSection';
 
 interface KpiCard {
   key: string;
@@ -738,6 +739,9 @@ const AdminDashboard: React.FC = () => {
         onSelectInvoice={(inv) => setSelectedInvoice(inv)}
         onViewAll={() => navigate('/sales/invoices')}
       />
+
+      {/* Customer Purchase Insight (RFM Segmentation) */}
+      <CustomerPurchaseInsightSection branchId={dashboardBranchId} />
 
       {/* Invoice Quick Detail Modal */}
       {selectedInvoice && (
