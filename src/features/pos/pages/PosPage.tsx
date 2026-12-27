@@ -154,6 +154,7 @@ export const PosPage: React.FC = () => {
   const [billItems, setBillItems] = useState<BillItem[]>([]);
   const [flatDiscount, setFlatDiscount] = useState(0);
   const [autoRoundOff, setAutoRoundOff] = useState(true);
+  const [manualRoundOff, setManualRoundOff] = useState('');
   const [additionalCharges, setAdditionalCharges] = useState(0);
   const [couponCode, setCouponCode] = useState('');
   const [couponDiscount, setCouponDiscount] = useState(0);
@@ -582,6 +583,7 @@ export const PosPage: React.FC = () => {
     lastLookedUpMobileRef.current = '';
     setSelectedSalesmanId('');
     setFlatDiscount(0);
+    setManualRoundOff('');
     setAdditionalCharges(0);
     setCouponCode('');
     setCouponDiscount(0);
@@ -700,8 +702,16 @@ export const PosPage: React.FC = () => {
     0,
     itemsNetSum + additionalCharges - flatDiscount - couponDiscount - redeemedCredits - redeemedLoyalty - voucherAmount
   );
-  const finalTotal = autoRoundOff ? Math.round(preRoundTotal) : Number(preRoundTotal.toFixed(2));
-  const roundOff = autoRoundOff ? Number((finalTotal - preRoundTotal).toFixed(2)) : 0;
+  const parsedManualRoundOff = manualRoundOff.trim() === '' || manualRoundOff.trim() === '-' || manualRoundOff.trim() === '+'
+    ? null
+    : Number(manualRoundOff);
+  const autoComputedRoundOff = Number((Math.round(preRoundTotal) - preRoundTotal).toFixed(2));
+  const roundOff = !autoRoundOff
+    ? 0
+    : parsedManualRoundOff !== null && Number.isFinite(parsedManualRoundOff)
+      ? Number(parsedManualRoundOff.toFixed(2))
+      : autoComputedRoundOff;
+  const finalTotal = Math.max(0, Number((preRoundTotal + roundOff).toFixed(2)));
 
   const performCheckout = async (
     mode: string,
@@ -1673,21 +1683,30 @@ export const PosPage: React.FC = () => {
                     checked={autoRoundOff}
                     disabled={isOnlineOrder}
                     onChange={(e) => setAutoRoundOff(e.target.checked)}
-                    title={autoRoundOff ? 'Auto round off enabled (click to disable)' : 'Auto round off disabled (click to enable)'}
+                    title={autoRoundOff ? 'Round off enabled (uncheck to disable)' : 'Round off disabled (check to apply)'}
                     className="h-3 w-3 accent-[#3C9F89] cursor-pointer disabled:cursor-not-allowed"
                   />
                 </div>
-                <p
-                  className={`mt-0.5 text-sm font-extrabold tabular-nums ${
-                    roundOff > 0 ? 'text-[#3C9F89]' : roundOff < 0 ? 'text-rose-600' : 'text-[#1F2937]'
-                  }`}
-                >
-                  {roundOff > 0
-                    ? `+₹${roundOff.toFixed(2)}`
-                    : roundOff < 0
-                      ? `-₹${Math.abs(roundOff).toFixed(2)}`
-                      : '₹0.00'}
-                </p>
+                <div className="relative mt-0.5">
+                  <span className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#6B7280]">₹</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    disabled={isOnlineOrder}
+                    value={manualRoundOff !== '' ? manualRoundOff : String(autoRoundOff ? roundOff.toFixed(2) : '0.00')}
+                    onFocus={(e) => e.currentTarget.select()}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '' || /^-?\d*(\.\d{0,2})?$/.test(val)) {
+                        setManualRoundOff(val);
+                      }
+                    }}
+                    placeholder="0.00"
+                    className={`w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] pl-4 pr-1 py-0.5 text-center text-xs font-extrabold tabular-nums focus:border-[#3C9F89] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${
+                      roundOff > 0 ? 'text-[#3C9F89]' : roundOff < 0 ? 'text-rose-600' : 'text-[#1F2937]'
+                    }`}
+                  />
+                </div>
               </div>
             </div>
           </div>
