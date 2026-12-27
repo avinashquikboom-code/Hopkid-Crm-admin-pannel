@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   RiArrowDownSLine,
   RiCheckLine,
@@ -21,11 +21,16 @@ export interface SalesmanOption {
   isActive?: boolean;
 }
 
+export interface SearchableSalesmanDropdownHandle {
+  focusAndOpen: () => void;
+}
+
 interface SearchableSalesmanDropdownProps {
   value: number | '';
   selectedLabel?: string;
   branchId?: number | null;
   initialOptions?: SalesmanOption[];
+  highlightError?: boolean;
   onChange: (salesman: SalesmanOption | null) => void;
 }
 
@@ -40,15 +45,28 @@ const toSalesmanOption = (e: any): SalesmanOption => ({
   isActive: e.isActive !== false && String(e.status || 'ACTIVE').toUpperCase() === 'ACTIVE',
 });
 
-export const SearchableSalesmanDropdown: React.FC<SearchableSalesmanDropdownProps> = ({
+export const SearchableSalesmanDropdown = forwardRef<
+  SearchableSalesmanDropdownHandle,
+  SearchableSalesmanDropdownProps
+>(({
   value,
   selectedLabel,
   branchId,
   initialOptions = [],
+  highlightError = false,
   onChange,
-}) => {
+}, ref) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useImperativeHandle(ref, () => ({
+    focusAndOpen: () => {
+      triggerRef.current?.focus();
+      setOpen(true);
+      window.setTimeout(() => searchInputRef.current?.focus(), 40);
+    },
+  }));
 
   const [open, setOpen] = useState(false);
   const [searchInput, setSearchInput] = useState('');
@@ -182,12 +200,15 @@ export const SearchableSalesmanDropdown: React.FC<SearchableSalesmanDropdownProp
   return (
     <div ref={containerRef} className="relative" onKeyDown={handleKeyDown}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label="Select Salesman"
-        className="flex min-w-[180px] max-w-[240px] items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-left text-xs font-semibold text-[#1F2937] transition-colors hover:border-[#3C9F89] focus:border-[#3C9F89] focus:bg-white focus:outline-none cursor-pointer"
+        className={`flex min-w-[180px] max-w-[240px] items-center justify-between gap-2 rounded-xl border bg-[#F9FAFB] px-2.5 py-1.5 text-left text-xs font-semibold text-[#1F2937] transition-colors hover:border-[#3C9F89] focus:border-[#3C9F89] focus:bg-white focus:outline-none cursor-pointer ${
+          highlightError ? 'border-rose-500 ring-2 ring-rose-200' : 'border-[#E5E7EB]'
+        }`}
       >
         <span className="flex min-w-0 items-center gap-1.5">
           <RiUser3Line className="h-3.5 w-3.5 shrink-0 text-[#3C9F89]" />
@@ -299,4 +320,6 @@ export const SearchableSalesmanDropdown: React.FC<SearchableSalesmanDropdownProp
       )}
     </div>
   );
-};
+});
+
+SearchableSalesmanDropdown.displayName = 'SearchableSalesmanDropdown';

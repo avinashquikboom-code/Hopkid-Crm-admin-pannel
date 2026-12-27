@@ -48,7 +48,10 @@ import {
 import { formatCurrency } from '@/shared/lib/format';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/shared/context/ToastContext';
-import { SearchableSalesmanDropdown } from '@/features/pos/components/SearchableSalesmanDropdown';
+import {
+  SearchableSalesmanDropdown,
+  type SearchableSalesmanDropdownHandle,
+} from '@/features/pos/components/SearchableSalesmanDropdown';
 import { ThermalReceiptModal } from '@/features/pos/components/ThermalReceipt';
 import { PosOrderListModal } from '@/features/pos/components/PosOrderListModal';
 import { PosOnlineOrdersModal } from '@/features/pos/components/PosOnlineOrdersModal';
@@ -130,6 +133,17 @@ export const PosPage: React.FC = () => {
   const [salesmenLoading, setSalesmenLoading] = useState(false);
   const [salesmenError, setSalesmenError] = useState<string | null>(null);
   const [selectedSalesmanId, setSelectedSalesmanId] = useState<number | ''>('');
+  const [salesmanError, setSalesmanError] = useState(false);
+  const salesmanRef = useRef<SearchableSalesmanDropdownHandle>(null);
+
+  const requireSalesman = () => {
+    if (selectedSalesmanId) return true;
+    setSalesmanError(true);
+    setProductResults([]);
+    showToast('Please select a salesman first.', 'error');
+    salesmanRef.current?.focusAndOpen();
+    return false;
+  };
   const [refNo, setRefNo] = useState('');
   const [activeRegister, setActiveRegister] = useState<any>(null);
 
@@ -375,7 +389,7 @@ export const PosPage: React.FC = () => {
   }, [activeBranchId]);
 
   useEffect(() => {
-    if (!productQuery.trim()) {
+    if (!selectedSalesmanId || !productQuery.trim()) {
       setProductResults([]);
       return;
     }
@@ -386,9 +400,10 @@ export const PosPage: React.FC = () => {
         .catch(() => setProductResults([]));
     }, 180);
     return () => clearTimeout(t);
-  }, [productQuery, activeBranchId]);
+  }, [productQuery, activeBranchId, selectedSalesmanId]);
 
   const addVariantToBill = (v: any) => {
+    if (!requireSalesman()) return;
     if (v.is_active === false) {
       showToast(`${v.product_name} (${v.item_code}) is inactive and cannot be billed`, 'error');
       return;
@@ -432,6 +447,7 @@ export const PosPage: React.FC = () => {
 
   const handleBarcodeScan = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireSalesman()) return;
     const code = String(barcodeQuery || '').trim();
     if (!code || barcodeInFlightRef.current) return;
     barcodeInFlightRef.current = true;
@@ -819,6 +835,9 @@ export const PosPage: React.FC = () => {
       showToast('Switch to Online mode to use Online Payment.', 'error');
       return false;
     }
+    if (!options?.hold && !isOnlineOrder && !requireSalesman()) {
+      return false;
+    }
     if (!options?.hold && !activeRegister) {
       setOpeningCashError(null);
       setOpeningCashModalOpen(true);
@@ -1180,17 +1199,25 @@ export const PosPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5 text-[#1F2937]">
-            <span className="hidden sm:inline text-[11px] font-bold text-white/85 whitespace-nowrap">Salesman:</span>
+            <span className="hidden sm:inline text-[11px] font-bold text-white/85 whitespace-nowrap">
+              Salesman <span className="text-amber-200">*</span>:
+            </span>
             <SearchableSalesmanDropdown
+              ref={salesmanRef}
               value={selectedSalesmanId}
               branchId={activeBranchId}
               initialOptions={salesmen}
+              highlightError={salesmanError}
               onChange={(emp) => {
                 if (!emp) {
                   setSelectedSalesmanId('');
+                  setProductResults([]);
                   return;
                 }
                 setSelectedSalesmanId(emp.id);
+                setSalesmanError(false);
+                // Consistently reassign salesman_id on any existing bill items without losing bill data.
+                setBillItems((prev) => prev.map((it) => ({ ...it, salesman_id: emp.id })));
                 setSalesmen((prev) =>
                   prev.some((s: any) => s.id === emp.id) ? prev : [emp, ...prev]
                 );
@@ -1361,11 +1388,18 @@ export const PosPage: React.FC = () => {
                 value={productQuery}
                 disabled={isOnlineOrder}
                 title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Scan barcode or search by Product Name, SKU, or Item Code'}
-                onChange={(e) => setProductQuery(e.target.value)}
-                autoFocus
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val.trim() && !selectedSalesmanId) {
+                    requireSalesman();
+                    return;
+                  }
+                  setProductQuery(val);
+                }}
                 onKeyDown={async (e) => {
                   if (e.key !== 'Enter') return;
                   e.preventDefault();
+                  if (!requireSalesman()) return;
                   const q = String(productQuery || '').trim();
                   if (!q || barcodeInFlightRef.current) return;
                   const ql = q.toLowerCase();
@@ -1425,7 +1459,7 @@ export const PosPage: React.FC = () => {
                     barcodeInFlightRef.current = false;
                   }
                 }}
-                placeholder="Scan Barcode or Search Product Name / SKU / Item Code..."
+                placeholder={selectedSalesmanId ? 'Scan Barcode or Search Product Name / SKU / Item Code...' : 'Select a salesman first to scan or search products...'}
                 className="w-full rounded-xl border border-[#E5E0D5] bg-white py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/15 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {productResults.length > 0 && (
