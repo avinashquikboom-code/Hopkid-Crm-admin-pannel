@@ -163,7 +163,7 @@ export const PosOnlineOrdersModal: React.FC<PosOnlineOrdersModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-5 no-print">
-      <div className="flex w-[95vw] sm:w-[90vw] max-w-[1280px] max-h-[88vh] flex-col rounded-2xl border border-[#E5E7EB] bg-white shadow-2xl overflow-hidden">
+      <div className="flex w-full h-[100dvh] sm:w-[90vw] sm:max-w-[1280px] sm:h-[88dvh] flex-col sm:rounded-2xl sm:border sm:border-[#E5E7EB] bg-white shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3.5 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#3C9F89]">

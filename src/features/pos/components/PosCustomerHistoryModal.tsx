@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { RiCloseLine, RiHistoryLine, RiPrinterLine, RiSearchLine } from '@remixicon/react';
+import { RiHistoryLine, RiPrinterLine, RiSearchLine } from '@remixicon/react';
 import { formatCurrency } from '@/shared/lib/format';
 import { posApi } from '../api';
+import { POSActionModal } from './POSActionModal';
 
 interface PosCustomerHistoryModalProps {
   open: boolean;
@@ -37,23 +38,15 @@ export const PosCustomerHistoryModal: React.FC<PosCustomerHistoryModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-[1px]" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-[85dvh] sm:max-w-5xl sm:rounded-2xl sm:border sm:border-[#E5E7EB]">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3C9F89] text-white">
-              <RiHistoryLine className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-extrabold text-[#242424]">Customer History</h2>
-              <p className="text-[11px] font-semibold text-[#64748B]">View customer purchases, returns &amp; payments</p>
-            </div>
-          </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F9] cursor-pointer">
-            <RiCloseLine className="h-5 w-5" />
-          </button>
-        </div>
-
+    <POSActionModal
+      open={open}
+      onClose={onClose}
+      title="Customer History"
+      subtitle="View customer purchases, returns & payments"
+      icon={RiHistoryLine}
+      error={error}
+    >
+      <div className="flex h-full flex-col">
         <form onSubmit={handleSearch} className="flex gap-2 border-b border-[#E5E7EB] bg-[#F8FAFC] p-4 text-xs">
           <input type="text" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="Enter customer mobile number..." className="h-9 flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 font-semibold outline-none focus:border-[#3C9F89]" />
           <button type="submit" disabled={loading} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#3C9F89] px-5 font-extrabold text-white cursor-pointer">
@@ -63,7 +56,6 @@ export const PosCustomerHistoryModal: React.FC<PosCustomerHistoryModalProps> = (
         </form>
 
         <div className="flex-1 overflow-auto p-4 text-xs">
-          {error && <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 font-semibold text-rose-700">{error}</div>}
           <div className="overflow-x-auto rounded-xl border border-[#E5E7EB]">
             <table className="w-full min-w-[820px] text-left">
               <thead className="bg-[#EAF6F2] text-[11px] font-bold uppercase text-[#057A70]">
@@ -112,6 +104,6 @@ export const PosCustomerHistoryModal: React.FC<PosCustomerHistoryModalProps> = (
           </div>
         </div>
       </div>
-    </div>
+    </POSActionModal>
   );
 };
