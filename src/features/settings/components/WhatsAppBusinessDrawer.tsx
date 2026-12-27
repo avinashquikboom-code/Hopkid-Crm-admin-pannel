@@ -9,6 +9,20 @@ import {
   RiShieldCheckLine,
   RiWhatsappLine,
 } from '@remixicon/react';
+import { CRM_API_BASE } from '@/shared/api/client';
+
+function buildWebhookCallbackUrl(serverUrl: string | undefined, apiBase: string): string {
+  const raw = String(serverUrl || '').trim().replace(/\/+$/, '');
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const trimmedBase = String(apiBase || '').trim().replace(/\/+$/, '');
+  const originMatch = trimmedBase.match(/^(https?:\/\/[^/]+)/i);
+  const origin = originMatch
+    ? originMatch[1]
+    : typeof window !== 'undefined'
+      ? window.location.origin
+      : '';
+  return `${origin.replace(/\/+$/, '')}/api/v1/webhooks/whatsapp`;
+}
 
 export interface SharedWhatsAppConfig {
   provider: string;
@@ -128,7 +142,7 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
   if (!open) return null;
 
   const isConnected = config?.connectionStatus === 'CONNECTED';
-  const callbackUrl = config?.webhookCallbackUrl || '/api/v1/webhooks/whatsapp';
+  const callbackUrl = buildWebhookCallbackUrl(config?.webhookCallbackUrl, CRM_API_BASE);
 
   const handleCopyCallback = async () => {
     try {
