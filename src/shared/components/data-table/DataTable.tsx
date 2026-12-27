@@ -164,7 +164,24 @@ export function DataTable<T extends object>({
       )}
 
       <div className="hopkid-dt-scroll">
-        <table className={`hopkid-dt-table ${minWidthClass}`}>
+        <table
+          className={`hopkid-dt-table ${minWidthClass}`}
+          style={
+            finalColumns.some((c) => typeof c.size === 'number' && c.size > 0 && c.size !== 150)
+              ? { tableLayout: 'fixed' }
+              : undefined
+          }
+        >
+          {finalColumns.some((c) => typeof c.size === 'number' && c.size > 0 && c.size !== 150) && (
+            <colgroup>
+              {table.getAllLeafColumns().map((col) => (
+                <col
+                  key={col.id}
+                  style={col.columnDef.size ? { width: `${col.columnDef.size}%` } : undefined}
+                />
+              ))}
+            </colgroup>
+          )}
           <thead className="hopkid-dt-thead">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>

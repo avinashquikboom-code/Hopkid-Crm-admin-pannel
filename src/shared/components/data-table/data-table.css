@@ -33,6 +33,7 @@
   color: #057a70;
   white-space: nowrap;
   user-select: none;
+  box-sizing: border-box;
 }
 
 .hopkid-dt-row {
@@ -57,4 +58,5 @@
   padding: 0.75rem 1rem;
   color: #30343b;
   vertical-align: middle;
+  box-sizing: border-box;
 }
