@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { RiBarcodeLine, RiCloseLine, RiSearchEyeLine, RiSearchLine } from '@remixicon/react';
+import { RiBarcodeLine, RiSearchEyeLine, RiSearchLine } from '@remixicon/react';
 import { apiRequest } from '@/shared/api/client';
 import { formatCurrency } from '@/shared/lib/format';
+import { POSActionModal } from './POSActionModal';
 
 interface PosFindProductModalProps {
   open: boolean;
@@ -51,23 +52,14 @@ export const PosFindProductModal: React.FC<PosFindProductModalProps> = ({ open, 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-[1px]" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white shadow-2xl sm:h-[88dvh] sm:max-w-6xl sm:rounded-2xl sm:border sm:border-[#E5E7EB]">
-        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3C9F89] text-white">
-              <RiSearchEyeLine className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-extrabold text-[#242424]">Find Product</h2>
-              <p className="text-[11px] font-semibold text-[#64748B]">Branch stock lookup &amp; barcode history</p>
-            </div>
-          </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F9] cursor-pointer">
-            <RiCloseLine className="h-5 w-5" />
-          </button>
-        </div>
-
+    <POSActionModal
+      open={open}
+      onClose={onClose}
+      title="Find Product"
+      subtitle="Branch stock lookup & barcode history"
+      icon={RiSearchEyeLine}
+    >
+      <div className="flex h-full flex-col">
         <div className="flex gap-1 border-b border-[#E5E7EB] bg-[#F8FAFC] px-4 py-2">
           <button type="button" onClick={() => setTab('PRODUCT')} className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${tab === 'PRODUCT' ? 'bg-[#3C9F89] text-white' : 'text-[#545454]'}`}>
             Find Product
@@ -213,6 +205,6 @@ export const PosFindProductModal: React.FC<PosFindProductModalProps> = ({ open, 
           )}
         </div>
       </div>
-    </div>
+    </POSActionModal>
   );
 };
