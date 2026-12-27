@@ -371,13 +371,6 @@ export const PurchaseReturnFormPage: React.FC = () => {
           <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">
             {isEdit ? 'Edit Purchase Return' : 'Create Purchase Return'}
           </h1>
-          <nav className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-            <Link to="/" className="hover:text-[#057A70]">Home</Link>
-            <span>/</span>
-            <Link to="/Product/PurchaseReturnList" className="hover:text-[#057A70]">Purchase Returns</Link>
-            <span>/</span>
-            <span className="text-[#242424]">{isEdit ? 'Edit' : 'New'}</span>
-          </nav>
         </div>
         <button type="button" onClick={() => navigate('/Product/PurchaseReturnList')} className="flex h-9 items-center gap-1.5 rounded-xl border border-[#EBEBEB] bg-white px-4 text-xs font-bold hover:bg-[#F8FAFC]">
           <RiArrowLeftLine className="h-4 w-4" /> Back to List

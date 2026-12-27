@@ -229,15 +229,6 @@ export const SalesItemRegisterPage: React.FC<{ brandWise?: boolean }> = ({ brand
           <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#242424]">
             {brandWise ? 'Sales And Item Register Brand Wise' : 'Sales And Sales Item Register'}
           </h1>
-          <nav className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-            <Link to="/" className="hover:text-[#057A70]">Home</Link>
-            <span>/</span>
-            <Link to="/Report/Report" className="hover:text-[#057A70]">Reports</Link>
-            <span>/</span>
-            <span className="text-[#242424]">
-              {brandWise ? 'Sales And Item Register Brand Wise' : 'Sales And Sales Item Register'}
-            </span>
-          </nav>
         </div>
         <Link
           to="/Report/Report"

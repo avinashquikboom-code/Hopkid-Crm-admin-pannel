@@ -159,22 +159,11 @@ export const StockRequestFormPage: React.FC = () => {
 
   return (
     <form onSubmit={handleSave} className="min-w-0 space-y-5 pb-6">
-      {/* Page Header & Breadcrumb */}
+      {/* Page Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-brand text-xl font-extrabold tracking-tight text-[#057A70]">
           Stock Request
         </h1>
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-          <Link to="/" className="hover:text-[#057A70]">
-            Home
-          </Link>
-          <span>/</span>
-          <Link to="/stock-transfer/list" className="hover:text-[#057A70]">
-            Stock Transfer
-          </Link>
-          <span>/</span>
-          <span className="font-bold text-[#057A70]">Stock Request</span>
-        </nav>
       </div>
 
       {error && (

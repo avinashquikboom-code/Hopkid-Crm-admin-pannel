@@ -361,20 +361,9 @@ export const SalesInvoiceFormPage: React.FC = () => {
 
   return (
     <form onSubmit={handleSave} className="min-w-0 space-y-4 pb-8">
-      {/* Page Title & Breadcrumb */}
+      {/* Page Title */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl font-bold tracking-tight text-[#30343B]">Sales Invoice</h1>
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-          <Link to="/" className="hover:text-[#3C9F89]">
-            Home
-          </Link>
-          <span>/</span>
-          <Link to="/sales/invoices" className="hover:text-[#3C9F89]">
-            Sales Invoice List
-          </Link>
-          <span>/</span>
-          <span className="font-bold text-[#3C9F89]">Sales Invoice</span>
-        </nav>
       </div>
 
       {error && (
