@@ -520,7 +520,7 @@ export const DirectProductReturnModal: React.FC<DirectProductReturnModalProps> =
       onClick={onClose}
     >
       <div
-        className="flex flex-col w-full h-full sm:w-[94vw] sm:max-w-[1280px] sm:h-[92vh] bg-white sm:rounded-2xl shadow-2xl overflow-hidden border border-[#E5E7EB]"
+        className="flex flex-col w-full h-[100dvh] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:pt-0 sm:pb-0 sm:w-[90vw] sm:max-w-[1280px] sm:h-[88dvh] bg-white sm:rounded-2xl shadow-2xl overflow-hidden border-0 sm:border sm:border-[#E5E7EB]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
