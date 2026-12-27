@@ -130,19 +130,19 @@ export const CustomerDetailsPage: React.FC = () => {
         accessorKey: 'branch_name',
         header: 'Branch',
         size: 18,
-        meta: { align: 'left' },
-        cell: ({ row }) => <span className="block truncate font-medium text-[#374151]">{row.original.branch_name || '—'}</span>,
+        meta: { align: 'center' },
+        cell: ({ row }) => <span className="block truncate text-center font-medium text-[#374151]">{row.original.branch_name || '—'}</span>,
       },
       {
         accessorKey: 'invoice_no',
         header: 'Invoice No.',
         size: 17,
-        meta: { align: 'left' },
+        meta: { align: 'center' },
         cell: ({ row }) => (
           <button
             type="button"
             onClick={() => void handleOpenInvoice(Number(row.original.id))}
-            className="block max-w-full truncate font-mono font-extrabold text-[#3C9F89] hover:text-[#278B77] hover:underline cursor-pointer"
+            className="mx-auto block max-w-full truncate font-mono font-extrabold text-[#3C9F89] hover:text-[#278B77] hover:underline cursor-pointer"
             title="View / Print Invoice"
           >
             {row.original.invoice_no || `#${row.original.id}`}
@@ -153,14 +153,14 @@ export const CustomerDetailsPage: React.FC = () => {
         accessorKey: 'invoice_date',
         header: 'Date',
         size: 12,
-        meta: { align: 'left' },
+        meta: { align: 'center' },
         cell: ({ row }) => <span className="tabular-nums text-[#374151]">{fmtDate(row.original.invoice_date || row.original.createdAt)}</span>,
       },
       {
         accessorKey: 'total_amount',
         header: 'Total Amount',
         size: 13,
-        meta: { align: 'right' },
+        meta: { align: 'center' },
         cell: ({ row }) => (
           <span className="font-extrabold tabular-nums text-[#1F2937]">
             {formatCurrency(row.original.total_amount ?? 0)}
@@ -171,7 +171,7 @@ export const CustomerDetailsPage: React.FC = () => {
         accessorKey: 'paid_amount',
         header: 'Paid Amount',
         size: 13,
-        meta: { align: 'right' },
+        meta: { align: 'center' },
         cell: ({ row }) => (
           <span className="font-bold tabular-nums text-[#3C9F89]">
             {formatCurrency(row.original.paid_amount ?? 0)}
@@ -182,7 +182,7 @@ export const CustomerDetailsPage: React.FC = () => {
         accessorKey: 'due_amount',
         header: 'Due Amount',
         size: 13,
-        meta: { align: 'right' },
+        meta: { align: 'center' },
         cell: ({ row }) => {
           const due = Number(row.original.due_amount ?? 0);
           return (
@@ -196,8 +196,8 @@ export const CustomerDetailsPage: React.FC = () => {
         accessorKey: 'created_by_name',
         header: 'Created By',
         size: 14,
-        meta: { align: 'left' },
-        cell: ({ row }) => <span className="block truncate text-[#4B5563]">{row.original.created_by_name || '—'}</span>,
+        meta: { align: 'center' },
+        cell: ({ row }) => <span className="block truncate text-center text-[#4B5563]">{row.original.created_by_name || '—'}</span>,
       },
     ],
     [handleOpenInvoice],
@@ -205,24 +205,24 @@ export const CustomerDetailsPage: React.FC = () => {
 
   const creditNoteColumns = useMemo<ColumnDef<Record<string, any>>[]>(
     () => [
-      { accessorKey: 'credit_note_no', header: 'Credit Note No.', size: 18, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate font-mono font-bold text-[#3C9F89]">{row.original.credit_note_no}</span> },
-      { accessorKey: 'date', header: 'Date', size: 13, meta: { align: 'left' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.date)}</span> },
-      { accessorKey: 'reference_no', header: 'Reference', size: 17, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate font-mono text-[#4B5563]">{row.original.reference_no || '—'}</span> },
-      { accessorKey: 'amount', header: 'Amount', size: 14, meta: { align: 'right' }, cell: ({ row }) => <span className="font-extrabold tabular-nums">{formatCurrency(row.original.amount ?? 0)}</span> },
+      { accessorKey: 'credit_note_no', header: 'Credit Note No.', size: 18, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center font-mono font-bold text-[#3C9F89]">{row.original.credit_note_no}</span> },
+      { accessorKey: 'date', header: 'Date', size: 13, meta: { align: 'center' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.date)}</span> },
+      { accessorKey: 'reference_no', header: 'Reference', size: 17, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center font-mono text-[#4B5563]">{row.original.reference_no || '—'}</span> },
+      { accessorKey: 'amount', header: 'Amount', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="font-extrabold tabular-nums">{formatCurrency(row.original.amount ?? 0)}</span> },
       { accessorKey: 'status', header: 'Status', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="inline-block rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-bold text-[#3C9F89]">{row.original.status}</span> },
-      { accessorKey: 'remarks', header: 'Remarks', size: 24, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate text-[#4B5563]" title={row.original.remarks || ''}>{row.original.remarks || '—'}</span> },
+      { accessorKey: 'remarks', header: 'Remarks', size: 24, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center text-[#4B5563]" title={row.original.remarks || ''}>{row.original.remarks || '—'}</span> },
     ],
     [],
   );
 
   const exchangeColumns = useMemo<ColumnDef<Record<string, any>>[]>(
     () => [
-      { accessorKey: 'code', header: 'Exchange No.', size: 16, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate font-mono font-bold text-[#3C9F89]">{row.original.code}</span> },
-      { accessorKey: 'date', header: 'Date', size: 12, meta: { align: 'left' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.date)}</span> },
-      { accessorKey: 'old_invoice_no', header: 'Old Invoice', size: 16, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate font-mono text-[#4B5563]">{row.original.old_invoice_no || '—'}</span> },
-      { accessorKey: 'return_total', header: 'Return Total', size: 14, meta: { align: 'right' }, cell: ({ row }) => <span className="tabular-nums">{formatCurrency(row.original.return_total ?? 0)}</span> },
-      { accessorKey: 'new_total', header: 'New Total', size: 14, meta: { align: 'right' }, cell: ({ row }) => <span className="tabular-nums">{formatCurrency(row.original.new_total ?? 0)}</span> },
-      { accessorKey: 'payable_amount', header: 'Payable', size: 14, meta: { align: 'right' }, cell: ({ row }) => <span className="font-extrabold tabular-nums text-[#057A70]">{formatCurrency(row.original.payable_amount ?? 0)}</span> },
+      { accessorKey: 'code', header: 'Exchange No.', size: 16, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center font-mono font-bold text-[#3C9F89]">{row.original.code}</span> },
+      { accessorKey: 'date', header: 'Date', size: 12, meta: { align: 'center' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.date)}</span> },
+      { accessorKey: 'old_invoice_no', header: 'Old Invoice', size: 16, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center font-mono text-[#4B5563]">{row.original.old_invoice_no || '—'}</span> },
+      { accessorKey: 'return_total', header: 'Return Total', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="tabular-nums">{formatCurrency(row.original.return_total ?? 0)}</span> },
+      { accessorKey: 'new_total', header: 'New Total', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="tabular-nums">{formatCurrency(row.original.new_total ?? 0)}</span> },
+      { accessorKey: 'payable_amount', header: 'Payable', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="font-extrabold tabular-nums text-[#057A70]">{formatCurrency(row.original.payable_amount ?? 0)}</span> },
       { accessorKey: 'status', header: 'Status', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="inline-block rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-bold text-[#3C9F89]">{row.original.status}</span> },
     ],
     [],
@@ -230,45 +230,45 @@ export const CustomerDetailsPage: React.FC = () => {
 
   const loyaltyColumns = useMemo<ColumnDef<Record<string, any>>[]>(
     () => [
-      { accessorKey: 'createdAt', header: 'Date', size: 13, meta: { align: 'left' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.createdAt)}</span> },
+      { accessorKey: 'createdAt', header: 'Date', size: 13, meta: { align: 'center' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.createdAt)}</span> },
       { accessorKey: 'type', header: 'Type', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="inline-block rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-[10px] font-bold text-[#374151]">{row.original.type}</span> },
       {
         accessorKey: 'points',
         header: 'Points',
         size: 12,
-        meta: { align: 'right' },
+        meta: { align: 'center' },
         cell: ({ row }) => {
           const pts = Number(row.original.points ?? 0);
           return <span className={`font-extrabold tabular-nums ${pts >= 0 ? 'text-[#3C9F89]' : 'text-rose-600'}`}>{pts >= 0 ? `+${pts}` : pts}</span>;
         },
       },
-      { accessorKey: 'balance_after', header: 'Balance After', size: 14, meta: { align: 'right' }, cell: ({ row }) => <span className="font-bold tabular-nums">{Number(row.original.balance_after ?? 0)}</span> },
-      { accessorKey: 'reference_id', header: 'Reference', size: 18, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate font-mono text-[#4B5563]" title={row.original.reference_id || ''}>{row.original.reference_id || '—'}</span> },
-      { accessorKey: 'description', header: 'Description', size: 29, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate text-[#4B5563]" title={row.original.description || ''}>{row.original.description || '—'}</span> },
+      { accessorKey: 'balance_after', header: 'Balance After', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="font-bold tabular-nums">{Number(row.original.balance_after ?? 0)}</span> },
+      { accessorKey: 'reference_id', header: 'Reference', size: 18, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center font-mono text-[#4B5563]" title={row.original.reference_id || ''}>{row.original.reference_id || '—'}</span> },
+      { accessorKey: 'description', header: 'Description', size: 29, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center text-[#4B5563]" title={row.original.description || ''}>{row.original.description || '—'}</span> },
     ],
     [],
   );
 
   const creditsColumns = useMemo<ColumnDef<Record<string, any>>[]>(
     () => [
-      { accessorKey: 'date', header: 'Date', size: 13, meta: { align: 'left' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.date)}</span> },
-      { accessorKey: 'code', header: 'Reference', size: 18, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate font-mono font-bold text-[#3C9F89]" title={row.original.code || ''}>{row.original.code}</span> },
+      { accessorKey: 'date', header: 'Date', size: 13, meta: { align: 'center' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.date)}</span> },
+      { accessorKey: 'code', header: 'Reference', size: 18, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center font-mono font-bold text-[#3C9F89]" title={row.original.code || ''}>{row.original.code}</span> },
       { accessorKey: 'type', header: 'Type', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="inline-block rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-[10px] font-bold text-[#374151]">{row.original.type}</span> },
-      { accessorKey: 'amount', header: 'Amount', size: 14, meta: { align: 'right' }, cell: ({ row }) => <span className="font-extrabold tabular-nums">{formatCurrency(row.original.amount ?? 0)}</span> },
-      { accessorKey: 'balance_after', header: 'Balance After', size: 15, meta: { align: 'right' }, cell: ({ row }) => <span className="tabular-nums">{row.original.balance_after !== null ? formatCurrency(row.original.balance_after) : '—'}</span> },
-      { accessorKey: 'description', header: 'Description', size: 26, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate text-[#4B5563]" title={row.original.description || ''}>{row.original.description || '—'}</span> },
+      { accessorKey: 'amount', header: 'Amount', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="font-extrabold tabular-nums">{formatCurrency(row.original.amount ?? 0)}</span> },
+      { accessorKey: 'balance_after', header: 'Balance After', size: 15, meta: { align: 'center' }, cell: ({ row }) => <span className="tabular-nums">{row.original.balance_after !== null ? formatCurrency(row.original.balance_after) : '—'}</span> },
+      { accessorKey: 'description', header: 'Description', size: 26, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center text-[#4B5563]" title={row.original.description || ''}>{row.original.description || '—'}</span> },
     ],
     [],
   );
 
   const paymentColumns = useMemo<ColumnDef<Record<string, any>>[]>(
     () => [
-      { accessorKey: 'payment_no', header: 'Payment No.', size: 17, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate font-mono font-bold text-[#3C9F89]">{row.original.payment_no}</span> },
-      { accessorKey: 'payment_date', header: 'Date', size: 13, meta: { align: 'left' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.payment_date || row.original.createdAt)}</span> },
-      { accessorKey: 'reference_no', header: 'Invoice / Ref', size: 18, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate font-mono text-[#4B5563]" title={row.original.reference_no || ''}>{row.original.reference_no || '—'}</span> },
+      { accessorKey: 'payment_no', header: 'Payment No.', size: 17, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center font-mono font-bold text-[#3C9F89]">{row.original.payment_no}</span> },
+      { accessorKey: 'payment_date', header: 'Date', size: 13, meta: { align: 'center' }, cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.payment_date || row.original.createdAt)}</span> },
+      { accessorKey: 'reference_no', header: 'Invoice / Ref', size: 18, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center font-mono text-[#4B5563]" title={row.original.reference_no || ''}>{row.original.reference_no || '—'}</span> },
       { accessorKey: 'payment_mode', header: 'Mode', size: 13, meta: { align: 'center' }, cell: ({ row }) => <span className="inline-block rounded-full bg-[#EBF7F4] px-2.5 py-0.5 text-[10px] font-bold text-[#3C9F89]">{row.original.payment_mode}</span> },
-      { accessorKey: 'amount', header: 'Amount', size: 14, meta: { align: 'right' }, cell: ({ row }) => <span className="font-extrabold tabular-nums text-[#057A70]">{formatCurrency(row.original.amount ?? 0)}</span> },
-      { accessorKey: 'notes', header: 'Notes', size: 25, meta: { align: 'left' }, cell: ({ row }) => <span className="block truncate text-[#4B5563]" title={row.original.notes || ''}>{row.original.notes || '—'}</span> },
+      { accessorKey: 'amount', header: 'Amount', size: 14, meta: { align: 'center' }, cell: ({ row }) => <span className="font-extrabold tabular-nums text-[#057A70]">{formatCurrency(row.original.amount ?? 0)}</span> },
+      { accessorKey: 'notes', header: 'Notes', size: 25, meta: { align: 'center' }, cell: ({ row }) => <span className="block truncate text-center text-[#4B5563]" title={row.original.notes || ''}>{row.original.notes || '—'}</span> },
     ],
     [],
   );
