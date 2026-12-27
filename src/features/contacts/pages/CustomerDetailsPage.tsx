@@ -48,6 +48,8 @@ export const CustomerDetailsPage: React.FC = () => {
   const [tab, setTab] = useState<TabKey>('INVOICE');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState<number | null>(null);
+  const downloadingRef = useRef(false);
 
   const [customer, setCustomer] = useState<Record<string, any> | null>(null);
   const [accountSummary, setAccountSummary] = useState({
@@ -114,11 +116,28 @@ export const CustomerDetailsPage: React.FC = () => {
   }, [load]);
 
   const handleOpenInvoice = useCallback(
-    async (invoiceId: number) => {
+    async (invoiceId: number, invoiceNo?: string) => {
+      if (!invoiceId || downloadingRef.current) return;
+      downloadingRef.current = true;
+      setDownloadingInvoiceId(invoiceId);
       try {
-        await posApi.invoicePdf(invoiceId);
+        const blob = await posApi.invoicePdf(invoiceId);
+        const safeNo = String(invoiceNo || `INV-${invoiceId}`).replace(/[^\w-]+/g, '_');
+        const filename = `Invoice_${safeNo}.pdf`;
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded ${filename}`);
       } catch (err: any) {
-        showToast(err?.message || 'Failed to open invoice PDF.', 'error');
+        showToast(err?.message || 'Failed to download invoice PDF.', 'error');
+      } finally {
+        downloadingRef.current = false;
+        setDownloadingInvoiceId(null);
       }
     },
     [showToast],
@@ -138,16 +157,23 @@ export const CustomerDetailsPage: React.FC = () => {
         header: 'Invoice No.',
         size: 17,
         meta: { align: 'center' },
-        cell: ({ row }) => (
-          <button
-            type="button"
-            onClick={() => void handleOpenInvoice(Number(row.original.id))}
-            className="mx-auto block max-w-full truncate font-mono font-extrabold text-[#3C9F89] hover:text-[#278B77] hover:underline cursor-pointer"
-            title="View / Print Invoice"
-          >
-            {row.original.invoice_no || `#${row.original.id}`}
-          </button>
-        ),
+        cell: ({ row }) => {
+          const invId = Number(row.original.id);
+          const invNo = row.original.invoice_no || `#${invId}`;
+          const isDownloading = downloadingInvoiceId === invId;
+          return (
+            <button
+              type="button"
+              disabled={downloadingInvoiceId !== null}
+              onClick={() => void handleOpenInvoice(invId, row.original.invoice_no)}
+              className="mx-auto inline-flex max-w-full items-center gap-1.5 truncate font-mono font-extrabold text-[#3C9F89] hover:text-[#278B77] hover:underline disabled:opacity-50 disabled:cursor-wait cursor-pointer"
+              title={`Download Invoice PDF (${invNo})`}
+            >
+              {isDownloading && <RiRefreshLine className="h-3.5 w-3.5 shrink-0 animate-spin" />}
+              <span className="truncate">{isDownloading ? 'Downloading...' : invNo}</span>
+            </button>
+          );
+        },
       },
       {
         accessorKey: 'invoice_date',
@@ -200,7 +226,7 @@ export const CustomerDetailsPage: React.FC = () => {
         cell: ({ row }) => <span className="block truncate text-center text-[#4B5563]">{row.original.created_by_name || '—'}</span>,
       },
     ],
-    [handleOpenInvoice],
+    [handleOpenInvoice, downloadingInvoiceId],
   );
 
   const creditNoteColumns = useMemo<ColumnDef<Record<string, any>>[]>(
