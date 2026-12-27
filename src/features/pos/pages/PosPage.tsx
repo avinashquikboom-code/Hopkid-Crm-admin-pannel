@@ -2207,7 +2207,21 @@ export const PosPage: React.FC = () => {
         onCancel={() => setCloseRegisterOpen(false)}
         onClosed={() => {
           setCloseRegisterOpen(false);
+          setHoldBillOpen(false);
+          setAddPaymentOpen(false);
+          setCashControlOpen(false);
+          setCreditNotesOpen(false);
+          setReceiveAmountOpen(false);
+          setStockRequestOpen(false);
+          setFindBillOpen(false);
+          setFindProductOpen(false);
+          setCustomerHistoryOpen(false);
+          setDirectReturnOpen(false);
+          setSaleExchangeOpen(false);
+          setWorkspace('billing');
+          resetBill();
           setActiveRegister(null);
+          showToast('Register closed. Active POS session has been reset.');
           navigate('/pos/orders');
         }}
       />
