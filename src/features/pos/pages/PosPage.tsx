@@ -65,6 +65,8 @@ import { PosStockRequestModal } from '@/features/pos/components/PosStockRequestM
 import { PosFindBillModal } from '@/features/pos/components/PosFindBillModal';
 import { PosFindProductModal } from '@/features/pos/components/PosFindProductModal';
 import { PosCustomerHistoryModal } from '@/features/pos/components/PosCustomerHistoryModal';
+import { PosMultiplePaymentModal } from '@/features/pos/components/PosMultiplePaymentModal';
+import { PosGiftVoucherModal } from '@/features/pos/components/PosGiftVoucherModal';
 import { CustomerAutocomplete } from '@/features/pos/components/CustomerAutocomplete';
 import { OrderSoundToggle } from '@/features/pos/components/OrderSoundToggle';
 import { OrderNotificationToast } from '@/features/pos/components/OrderNotificationToast';
@@ -151,6 +153,8 @@ export const PosPage: React.FC = () => {
 
   const [billItems, setBillItems] = useState<BillItem[]>([]);
   const [flatDiscount, setFlatDiscount] = useState(0);
+  const [autoRoundOff, setAutoRoundOff] = useState(true);
+  const [manualRoundOff, setManualRoundOff] = useState('');
   const [additionalCharges, setAdditionalCharges] = useState(0);
   const [couponCode, setCouponCode] = useState('');
   const [couponDiscount, setCouponDiscount] = useState(0);
@@ -579,6 +583,7 @@ export const PosPage: React.FC = () => {
     lastLookedUpMobileRef.current = '';
     setSelectedSalesmanId('');
     setFlatDiscount(0);
+    setManualRoundOff('');
     setAdditionalCharges(0);
     setCouponCode('');
     setCouponDiscount(0);
@@ -697,8 +702,16 @@ export const PosPage: React.FC = () => {
     0,
     itemsNetSum + additionalCharges - flatDiscount - couponDiscount - redeemedCredits - redeemedLoyalty - voucherAmount
   );
-  const finalTotal = Math.round(preRoundTotal);
-  const roundOff = Number((finalTotal - preRoundTotal).toFixed(2));
+  const parsedManualRoundOff = manualRoundOff.trim() === '' || manualRoundOff.trim() === '-' || manualRoundOff.trim() === '+'
+    ? null
+    : Number(manualRoundOff);
+  const autoComputedRoundOff = Number((Math.round(preRoundTotal) - preRoundTotal).toFixed(2));
+  const roundOff = !autoRoundOff
+    ? 0
+    : parsedManualRoundOff !== null && Number.isFinite(parsedManualRoundOff)
+      ? Number(parsedManualRoundOff.toFixed(2))
+      : autoComputedRoundOff;
+  const finalTotal = Math.max(0, Number((preRoundTotal + roundOff).toFixed(2)));
 
   const performCheckout = async (
     mode: string,
@@ -1662,11 +1675,38 @@ export const PosPage: React.FC = () => {
                   className="mt-0.5 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-center text-xs font-extrabold tabular-nums text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
-              <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Round Off</p>
-                <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#1F2937]">
-                  {roundOff >= 0 ? `+${roundOff}` : roundOff}
-                </p>
+              <div className="rounded-xl border border-[#E5E7EB] bg-white px-2.5 py-2 text-center shadow-2xs">
+                <div className="flex items-center justify-center gap-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Round Off</p>
+                  <input
+                    type="checkbox"
+                    checked={autoRoundOff}
+                    disabled={isOnlineOrder}
+                    onChange={(e) => setAutoRoundOff(e.target.checked)}
+                    title={autoRoundOff ? 'Round off enabled (uncheck to disable)' : 'Round off disabled (check to apply)'}
+                    className="h-3 w-3 accent-[#3C9F89] cursor-pointer disabled:cursor-not-allowed"
+                  />
+                </div>
+                <div className="relative mt-0.5">
+                  <span className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-[#6B7280]">₹</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    disabled={isOnlineOrder}
+                    value={manualRoundOff !== '' ? manualRoundOff : String(autoRoundOff ? roundOff.toFixed(2) : '0.00')}
+                    onFocus={(e) => e.currentTarget.select()}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '' || /^-?\d*(\.\d{0,2})?$/.test(val)) {
+                        setManualRoundOff(val);
+                      }
+                    }}
+                    placeholder="0.00"
+                    className={`w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] pl-4 pr-1 py-0.5 text-center text-xs font-extrabold tabular-nums focus:border-[#3C9F89] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed ${
+                      roundOff > 0 ? 'text-[#3C9F89]' : roundOff < 0 ? 'text-rose-600' : 'text-[#1F2937]'
+                    }`}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -2063,7 +2103,7 @@ export const PosPage: React.FC = () => {
       />
 
       {/* Action Modals */}
-      {activeModal && (
+      {activeModal && activeModal !== 'MULTIPLE_PAYMENT' && activeModal !== 'VOUCHER' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 no-print">
           <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
@@ -2505,6 +2545,33 @@ export const PosPage: React.FC = () => {
         open={findProductOpen}
         onClose={() => setFindProductOpen(false)}
         onToast={showToast}
+      />
+      <PosMultiplePaymentModal
+        open={activeModal === 'MULTIPLE_PAYMENT'}
+        onClose={() => setActiveModal(null)}
+        totalPayable={finalTotal}
+        initialCash={splitCash}
+        initialUpi={splitUpi}
+        initialCard={splitCard}
+        onApply={(payments, totals) => {
+          setSplitCash(totals.cash);
+          setSplitUpi(totals.upi);
+          setSplitCard(totals.card);
+          setActiveModal(null);
+          performCheckout('MULTIPLE', { payments });
+        }}
+      />
+      <PosGiftVoucherModal
+        open={activeModal === 'VOUCHER'}
+        onClose={() => setActiveModal(null)}
+        billAmountBeforeVoucher={finalTotal + voucherAmount}
+        initialCode={voucherCode}
+        initialAmount={voucherAmount}
+        onApply={(code, amount) => {
+          setVoucherCode(code);
+          setVoucherAmount(amount);
+          if (code && amount > 0) showToast(`Voucher ${code} applied (-${formatCurrency(amount)})`);
+        }}
       />
       <PosCustomerHistoryModal
         open={customerHistoryOpen}
