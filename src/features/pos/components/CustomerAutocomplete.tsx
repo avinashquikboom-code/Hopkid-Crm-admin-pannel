@@ -7,6 +7,7 @@ interface CustomerAutocompleteProps {
   onChange: (value: string) => void;
   onSelect: (customer: any) => void;
   onAddNew: (prefill: { name?: string; mobile?: string }) => void;
+  onEnterLookup?: (value: string) => void;
   selectedCustomer: any | null;
   disabled?: boolean;
   disabledTitle?: string;
@@ -34,6 +35,7 @@ export const CustomerAutocomplete: React.FC<CustomerAutocompleteProps> = ({
   onChange,
   onSelect,
   onAddNew,
+  onEnterLookup,
   selectedCustomer,
   disabled = false,
   disabledTitle,
@@ -45,6 +47,7 @@ export const CustomerAutocomplete: React.FC<CustomerAutocompleteProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [searchedQuery, setSearchedQuery] = useState('');
+  const [retryTick, setRetryTick] = useState(0);
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const seqRef = useRef(0);
@@ -103,7 +106,7 @@ export const CustomerAutocomplete: React.FC<CustomerAutocompleteProps> = ({
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [value, disabled, selectedCustomer]);
+  }, [value, disabled, selectedCustomer, retryTick]);
 
   const handleAddNewClick = () => {
     const clean = value.trim();
@@ -129,10 +132,15 @@ export const CustomerAutocomplete: React.FC<CustomerAutocompleteProps> = ({
     } else if (e.key === 'Escape') {
       setOpen(false);
     } else if (e.key === 'Enter') {
+      e.preventDefault();
       if (open && activeIndex >= 0 && results[activeIndex]) {
-        e.preventDefault();
         onSelect(results[activeIndex]);
         setOpen(false);
+        return;
+      }
+      if (onEnterLookup) {
+        setOpen(false);
+        onEnterLookup(value);
       }
     }
   };
@@ -172,7 +180,17 @@ export const CustomerAutocomplete: React.FC<CustomerAutocompleteProps> = ({
           {loading ? (
             <div className="px-3.5 py-3 text-xs font-semibold text-[#6B7280]">Searching customers...</div>
           ) : error ? (
-            <div className="px-3.5 py-3 text-xs font-bold text-rose-700">{error}</div>
+            <div className="space-y-2 px-3.5 py-3 text-xs">
+              <p className="font-bold text-rose-700">{error}</p>
+              <button
+                type="button"
+                onClick={() => setRetryTick((t) => t + 1)}
+                className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+              >
+                <RiRefreshLine className="h-3 w-3" />
+                Retry Search
+              </button>
+            </div>
           ) : results.length === 0 ? (
             <div className="px-3.5 py-3 text-xs text-[#6B7280]">
               <p className="font-semibold">No matching customers found</p>

@@ -67,6 +67,8 @@ import { PosFindProductModal } from '@/features/pos/components/PosFindProductMod
 import { PosCustomerHistoryModal } from '@/features/pos/components/PosCustomerHistoryModal';
 import { PosMultiplePaymentModal } from '@/features/pos/components/PosMultiplePaymentModal';
 import { PosGiftVoucherModal } from '@/features/pos/components/PosGiftVoucherModal';
+import { PosRedeemLoyaltyModal } from '@/features/pos/components/PosRedeemLoyaltyModal';
+import { PosPayLaterModal, type PayLaterSubmitPayload } from '@/features/pos/components/PosPayLaterModal';
 import { CustomerAutocomplete } from '@/features/pos/components/CustomerAutocomplete';
 import { OrderSoundToggle } from '@/features/pos/components/OrderSoundToggle';
 import { OrderNotificationToast } from '@/features/pos/components/OrderNotificationToast';
@@ -141,11 +143,15 @@ export const PosPage: React.FC = () => {
   const [customerLookupLoading, setCustomerLookupLoading] = useState(false);
   const [customerLookupError, setCustomerLookupError] = useState<string | null>(null);
   const lastLookedUpMobileRef = useRef('');
+  const customerLookupInFlightRef = useRef(false);
 
   // Add Customer popup state (auto-opened only on confirmed no-match lookup)
   const [addCustomerOpen, setAddCustomerOpen] = useState(false);
   const [newCustomerName, setNewCustomerName] = useState('');
   const [newCustomerMobile, setNewCustomerMobile] = useState('');
+  const [newCustomerEmail, setNewCustomerEmail] = useState('');
+  const [newCustomerType, setNewCustomerType] = useState('Silver');
+  const [newCustomerAddress, setNewCustomerAddress] = useState('');
   const [newCustomerGstin, setNewCustomerGstin] = useState('');
   const [newCustomerDob, setNewCustomerDob] = useState('');
   const [addCustomerError, setAddCustomerError] = useState<string | null>(null);
@@ -170,6 +176,7 @@ export const PosPage: React.FC = () => {
   const [orderListOpen, setOrderListOpen] = useState(false);
   const [onlineOrdersOpen, setOnlineOrdersOpen] = useState(false);
   const [closeRegisterOpen, setCloseRegisterOpen] = useState(false);
+  const [payLaterOpen, setPayLaterOpen] = useState(false);
   const [loadedOnlineOrder, setLoadedOnlineOrder] = useState<{
     id: number;
     order_no: string;
@@ -452,16 +459,21 @@ export const PosPage: React.FC = () => {
   };
 
   const lookupCustomer = async (mobile: string, force = false) => {
-    const clean = mobile.replace(/\D/g, '').slice(-10);
-    if (clean.length < 10) {
+    const rawDigits = mobile.replace(/\D/g, '');
+    const clean = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+    if (!clean) {
       setCustomerLookupError(null);
-      if (!clean) {
-        setCustomer(null);
-        lastLookedUpMobileRef.current = '';
-      }
+      setCustomer(null);
+      lastLookedUpMobileRef.current = '';
       return;
     }
+    if (clean.length < 10) {
+      setCustomerLookupError('Enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (customerLookupInFlightRef.current) return;
     if (!force && lastLookedUpMobileRef.current === clean) return;
+    customerLookupInFlightRef.current = true;
     lastLookedUpMobileRef.current = clean;
     setCustomerLookupLoading(true);
     setCustomerLookupError(null);
@@ -469,34 +481,42 @@ export const PosPage: React.FC = () => {
       const result = await contactsApi.lookupCustomerByMobile(clean);
       if (result.found) {
         setCustomer(result.customer);
+        setCustomerMobile(result.customer.mobile || clean);
         setAddCustomerOpen(false);
         showToast(`Customer found: ${result.customer.name}`);
       } else {
         setCustomer(null);
         setNewCustomerName('');
         setNewCustomerMobile(clean);
+        setNewCustomerEmail('');
+        setNewCustomerType('Silver');
+        setNewCustomerAddress('');
         setNewCustomerGstin('');
         setNewCustomerDob('');
         setAddCustomerError(null);
         setAddCustomerOpen(true);
       }
     } catch (err: any) {
-      // Never open Add Customer popup on temporary API/network errors.
+      // Never open Add Customer popup on temporary API/network/server errors.
       lastLookedUpMobileRef.current = '';
       setCustomerLookupError(err?.message || 'Unable to verify customer. Please retry.');
     } finally {
+      customerLookupInFlightRef.current = false;
       setCustomerLookupLoading(false);
     }
   };
 
   // Note: Live partial name/mobile autocomplete is handled inside <CustomerAutocomplete />.
-  // Exact lookup still runs when the user explicitly submits or presses Enter with a full 10-digit mobile.
+  // Exact lookup runs only when the cashier explicitly presses Enter.
 
   const submitAddCustomer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (addCustomerSaving) return;
     const name = newCustomerName.trim();
-    const mobile = newCustomerMobile.replace(/\D/g, '').slice(-10);
+    const rawDigits = newCustomerMobile.replace(/\D/g, '');
+    const mobile = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+    const email = newCustomerEmail.trim();
+    const address = newCustomerAddress.trim();
     const gstin = newCustomerGstin.trim().toUpperCase();
     const dob = newCustomerDob.trim();
 
@@ -506,6 +526,10 @@ export const PosPage: React.FC = () => {
     }
     if (mobile.length !== 10) {
       setAddCustomerError('Enter a valid 10-digit mobile number.');
+      return;
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setAddCustomerError('Enter a valid email address.');
       return;
     }
     if (gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstin)) {
@@ -519,6 +543,9 @@ export const PosPage: React.FC = () => {
       const res = await contactsApi.createCustomer({
         name,
         mobile,
+        email: email || null,
+        membership_tier: newCustomerType || 'Silver',
+        address: address || null,
         gstin: gstin || null,
         dob: dob || null,
       });
@@ -527,6 +554,18 @@ export const PosPage: React.FC = () => {
         setCustomer(created);
         setCustomerMobile(created.mobile || mobile);
         lastLookedUpMobileRef.current = mobile;
+        // Immediately refresh the Customer Details panel from backend history endpoint.
+        if (created.id) {
+          contactsApi
+            .customerHistory(Number(created.id))
+            .then((h: any) => {
+              const enriched = h?.item;
+              if (enriched) {
+                setCustomer((prev: any) => (prev && Number(prev.id) === Number(created.id) ? { ...prev, ...enriched } : prev));
+              }
+            })
+            .catch(() => undefined);
+        }
       }
       setAddCustomerOpen(false);
       showToast(`Customer ${name} added and selected.`);
@@ -715,19 +754,28 @@ export const PosPage: React.FC = () => {
 
   const performCheckout = async (
     mode: string,
-    options?: { print?: boolean; hold?: boolean; payments?: Array<{ payment_mode: string; amount: number }> }
-  ) => {
+    options?: {
+      print?: boolean;
+      hold?: boolean;
+      payments?: Array<{ payment_mode: string; amount: number }>;
+      customerOverride?: { id?: number | null; name?: string; mobile?: string };
+      due_date?: string;
+      due_notes?: string;
+      idempotency_key?: string;
+      onSuccess?: () => void;
+    }
+  ): Promise<boolean> => {
     if (billItems.length === 0) {
       showToast('Add at least one product to the bill', 'error');
-      return;
+      return false;
     }
-    if (submitting) return;
+    if (submitting) return false;
     if (isOnlineOrder) {
       // In Online Order billing mode ONLY Hold (F6) and Online Payment are permitted from checkout handlers.
       if (mode === 'ONLINE') {
         if (!isPaymentAllowed || !loadedOnlineOrder) {
           showToast(paymentButtonTooltip || 'This online order is already fully paid.', 'error');
-          return;
+          return false;
         }
         setSubmitting(true);
         try {
@@ -751,29 +799,30 @@ export const PosPage: React.FC = () => {
           loadContext();
         } catch (err: any) {
           showToast(err?.message || 'Failed to record online order payment.', 'error');
+          return false;
         } finally {
           setSubmitting(false);
         }
-        return;
+        return true;
       }
       if (!options?.hold) {
         showToast('Only Online Payment, Apply Coupon, Hold (F6), and Apply Voucher are enabled for loaded online orders.', 'error');
-        return;
+        return false;
       }
     }
     if (!isOnlineOrder && isOnlineOrderMode && !options?.hold && mode !== 'ONLINE') {
       showToast(ONLINE_DISABLED_TOOLTIP, 'error');
-      return;
+      return false;
     }
     if (!isOnlineOrderMode && mode === 'ONLINE') {
       showToast('Switch to Online mode to use Online Payment.', 'error');
-      return;
+      return false;
     }
     if (!options?.hold && !activeRegister) {
       setOpeningCashError(null);
       setOpeningCashModalOpen(true);
       showToast('Please enter opening cash to start your POS session.', 'error');
-      return;
+      return false;
     }
     setSubmitting(true);
     try {
@@ -783,12 +832,15 @@ export const PosPage: React.FC = () => {
         branch_name: activeBranchObj?.name || undefined,
         financial_year: financialYear,
         order_type: orderType,
-        customer_id: customer?.id || null,
-        customer_name: customer?.name || 'Walk-in Customer',
-        customer_mobile: customer?.mobile || customerMobile || null,
+        customer_id: options?.customerOverride ? (options.customerOverride.id ?? null) : (customer?.id || null),
+        customer_name: options?.customerOverride?.name || customer?.name || 'Walk-in Customer',
+        customer_mobile: options?.customerOverride?.mobile || customer?.mobile || customerMobile || null,
         salesmanId: selectedSalesmanId || null,
         salesman_id: selectedSalesmanId || null,
         ref_no: refNo,
+        due_date: options?.due_date,
+        due_notes: options?.due_notes,
+        idempotency_key: options?.idempotency_key,
         status: options?.hold ? 'HOLD' : 'COMPLETED',
         payment_mode: mode,
         payments: options?.payments,
@@ -809,7 +861,10 @@ export const PosPage: React.FC = () => {
           voucherAmount,
           roundOff,
           refNo: refNo || undefined,
-          customerMobile: customer?.mobile || customerMobile || undefined,
+          dueDate: options?.due_date || undefined,
+          dueNotes: options?.due_notes || undefined,
+          idempotencyKey: options?.idempotency_key || undefined,
+          customerMobile: options?.customerOverride?.mobile || customer?.mobile || customerMobile || undefined,
           customerGstin: customer?.gstin || undefined,
           splitPayment: mode === 'MULTIPLE' ? { cash: splitCash, upi: splitUpi, card: splitCard } : null,
         },
@@ -832,11 +887,51 @@ export const PosPage: React.FC = () => {
         }
         resetPOSAfterSuccessfulBill(`inv-${res.invoice.invoice_no}`);
       }
+      options?.onSuccess?.();
       loadContext();
+      return true;
     } catch (err: any) {
       showToast(err?.message || 'Checkout failed', 'error');
+      return false;
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const openPayLaterModal = () => {
+    if (isOnlineOrderMode) {
+      showToast(ONLINE_DISABLED_TOOLTIP, 'error');
+      return;
+    }
+    if (billItems.length === 0) {
+      showToast('Add at least one product to the bill', 'error');
+      return;
+    }
+    if (!activeRegister) {
+      setOpeningCashError(null);
+      setOpeningCashModalOpen(true);
+      showToast('Please enter opening cash to start your POS session.', 'error');
+      return;
+    }
+    setPayLaterOpen(true);
+  };
+
+  const handlePayLaterConfirm = async (payload: PayLaterSubmitPayload) => {
+    const payments = payload.paidNow > 0 ? [{ payment_mode: payload.paidMode, amount: payload.paidNow }] : [];
+    const ok = await performCheckout('PAY_LATER', {
+      payments,
+      customerOverride: {
+        id: payload.customer?.id ?? null,
+        name: payload.customerName,
+        mobile: payload.customerMobile,
+      },
+      due_date: payload.dueDate,
+      due_notes: payload.dueNotes,
+      idempotency_key: payload.idempotencyKey,
+      onSuccess: () => setPayLaterOpen(false),
+    });
+    if (!ok) {
+      throw new Error('Could not save Pay Later bill. Please verify details and try again.');
     }
   };
 
@@ -847,7 +942,7 @@ export const PosPage: React.FC = () => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (workspace !== 'billing' || isPaymentProcessing) return;
-      if (activeModal || addCustomerOpen || closeRegisterOpen || openingCashModalOpen || orderListOpen || onlineOrdersOpen) return;
+      if (activeModal || addCustomerOpen || closeRegisterOpen || openingCashModalOpen || orderListOpen || onlineOrdersOpen || payLaterOpen) return;
       if (!['F3', 'F4', 'F5', 'F6', 'F8', 'F9', 'F10', 'F11', 'F12'].includes(e.key)) return;
       // In Online mode, F6 (Hold) remains enabled; F3, F4, F5, F8, F9, F10, F11, F12 are disabled.
       if (isOnlineOrderMode && ['F3', 'F4', 'F5', 'F8', 'F9', 'F10', 'F11', 'F12'].includes(e.key)) {
@@ -862,7 +957,7 @@ export const PosPage: React.FC = () => {
       else if (e.key === 'F8') { e.preventDefault(); performCheckout('CASH', { print: true }); }
       else if (e.key === 'F9') { e.preventDefault(); performCheckout('CARD', { print: true }); }
       else if (e.key === 'F10') { e.preventDefault(); performCheckout('UPI', { print: true }); }
-      else if (e.key === 'F11') { e.preventDefault(); performCheckout('PAY_LATER'); }
+      else if (e.key === 'F11') { e.preventDefault(); openPayLaterModal(); }
       else if (e.key === 'F12') {
         e.preventDefault();
         setSplitCash(finalTotal);
@@ -1399,10 +1494,27 @@ export const PosPage: React.FC = () => {
                   lastLookedUpMobileRef.current = String(selected.mobile || '').replace(/\D/g, '').slice(-10);
                   setCustomerLookupError(null);
                   showToast(`Selected customer: ${selected.name}`);
+                  if (selected?.id) {
+                    setCustomerLookupLoading(true);
+                    contactsApi
+                      .customerHistory(Number(selected.id))
+                      .then((res: any) => {
+                        const enriched = res?.item;
+                        if (enriched) {
+                          setCustomer((prev: any) => (prev && Number(prev.id) === Number(selected.id) ? { ...prev, ...enriched } : prev));
+                        }
+                      })
+                      .catch(() => undefined)
+                      .finally(() => setCustomerLookupLoading(false));
+                  }
                 }}
+                onEnterLookup={(raw) => void lookupCustomer(raw, true)}
                 onAddNew={(prefill) => {
                   setNewCustomerName(prefill.name || '');
                   setNewCustomerMobile(prefill.mobile || '');
+                  setNewCustomerEmail('');
+                  setNewCustomerType('Silver');
+                  setNewCustomerAddress('');
                   setNewCustomerGstin('');
                   setNewCustomerDob('');
                   setAddCustomerError(null);
@@ -1410,13 +1522,17 @@ export const PosPage: React.FC = () => {
                 }}
               />
               {customerLookupError && (
-                <button
-                  type="button"
-                  onClick={() => lookupCustomer(customerMobile, true)}
-                  className="mt-0.5 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200 cursor-pointer"
-                >
-                  Retry lookup
-                </button>
+                <div className="mt-1 flex items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-700">
+                  <span className="truncate">{customerLookupError}</span>
+                  <button
+                    type="button"
+                    disabled={customerLookupLoading}
+                    onClick={() => void lookupCustomer(customerMobile, true)}
+                    className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-extrabold text-rose-700 border border-rose-200 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </div>
               )}
             </div>
 
@@ -1724,7 +1840,7 @@ export const PosPage: React.FC = () => {
                 type="button"
                 disabled={isOnlineOrderMode || isPaymentProcessing}
                 title={isOnlineOrderMode ? ONLINE_DISABLED_TOOLTIP : 'Pay Later (F11)'}
-                onClick={() => !isOnlineOrderMode && performCheckout('PAY_LATER')}
+                onClick={() => openPayLaterModal()}
                 className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-b from-[#3C9F89] to-[#3C9F89] px-2 py-2 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/40 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <RiTimeLine className="h-3.5 w-3.5 shrink-0" />
@@ -1873,7 +1989,7 @@ export const PosPage: React.FC = () => {
                 { label: 'Orders', key: 'ORDERS', icon: RiShoppingBag3Line },
                 { label: 'Add Payment', key: 'MULTIPLE_PAYMENT', icon: RiBankCardLine },
                 { label: 'Cash Control', key: 'CASH_CONTROL', icon: RiWallet3Line },
-                { label: 'Redeem Loyalty', key: 'REDEEM_LOYALTY', icon: RiCoinLine, noPopup: true },
+                { label: 'Redeem Loyalty', key: 'REDEEM_LOYALTY', icon: RiCoinLine },
                 { label: 'Credit Note', key: 'CREDIT_NOTE', icon: RiFileList3Line },
                 { label: 'Receive Amount', key: 'RECEIVE_AMOUNT', icon: RiHandCoinLine },
                 { label: 'Online Orders', key: 'ONLINE_ORDERS', icon: RiGlobalLine },
@@ -1900,7 +2016,7 @@ export const PosPage: React.FC = () => {
                     disabled={restricted}
                     title={tip}
                     onClick={() => {
-                      if (restricted || btn.noPopup) return;
+                      if (restricted) return;
                       if (btn.key === 'HOLD_BILL') setHoldBillOpen(true);
                       else if (btn.key === 'MULTIPLE_PAYMENT') setAddPaymentOpen(true);
                       else if (btn.key === 'CASH_CONTROL') setCashControlOpen(true);
@@ -2103,7 +2219,7 @@ export const PosPage: React.FC = () => {
       />
 
       {/* Action Modals */}
-      {activeModal && activeModal !== 'MULTIPLE_PAYMENT' && activeModal !== 'VOUCHER' && (
+      {activeModal && activeModal !== 'MULTIPLE_PAYMENT' && activeModal !== 'VOUCHER' && activeModal !== 'REDEEM_LOYALTY' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 no-print">
           <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
@@ -2247,6 +2363,7 @@ export const PosPage: React.FC = () => {
         onCancel={() => setCloseRegisterOpen(false)}
         onClosed={() => {
           setCloseRegisterOpen(false);
+          setPayLaterOpen(false);
           setHoldBillOpen(false);
           setAddPaymentOpen(false);
           setCashControlOpen(false);
@@ -2269,7 +2386,7 @@ export const PosPage: React.FC = () => {
       {/* Add Customer Popup (auto-opened only on confirmed no-match mobile lookup) */}
       {addCustomerOpen && (
         <div className="fixed inset-0 z-[65] flex items-center justify-center bg-black/50 p-4 no-print">
-          <div className="w-full max-w-md rounded-2xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-2xl border border-[#EBEBEB] bg-white p-5 sm:p-6 shadow-2xl">
             <div className="mb-4 flex items-start justify-between border-b border-[#EBEBEB] pb-3">
               <div>
                 <h2 className="text-base font-extrabold text-[#242424]">Add New Customer</h2>
@@ -2289,68 +2406,115 @@ export const PosPage: React.FC = () => {
             </div>
 
             <form onSubmit={submitAddCustomer} className="space-y-3.5 text-xs">
-              <div>
-                <label className="mb-1 block font-extrabold text-[#242424]">
-                  Customer Name <span className="text-[#DB1215]">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={newCustomerName}
-                  onChange={(e) => {
-                    setNewCustomerName(e.target.value);
-                    if (addCustomerError) setAddCustomerError(null);
-                  }}
-                  placeholder="Enter full customer name"
-                  className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
-                />
-              </div>
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-extrabold text-[#242424]">
+                    Customer Name <span className="text-[#DB1215]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    value={newCustomerName}
+                    onChange={(e) => {
+                      setNewCustomerName(e.target.value);
+                      if (addCustomerError) setAddCustomerError(null);
+                    }}
+                    placeholder="Enter full customer name"
+                    className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
+                  />
+                </div>
 
-              <div>
-                <label className="mb-1 block font-extrabold text-[#242424]">
-                  Mobile Number <span className="text-[#DB1215]">*</span>
-                </label>
-                <input
-                  type="tel"
-                  required
-                  maxLength={15}
-                  value={newCustomerMobile}
-                  onChange={(e) => {
-                    setNewCustomerMobile(e.target.value);
-                    if (addCustomerError) setAddCustomerError(null);
-                  }}
-                  placeholder="10-digit mobile number"
-                  className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-bold tabular-nums text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
-                />
+                <div>
+                  <label className="mb-1 block font-extrabold text-[#242424]">
+                    Mobile Number <span className="text-[#DB1215]">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    maxLength={15}
+                    value={newCustomerMobile}
+                    onChange={(e) => {
+                      setNewCustomerMobile(e.target.value);
+                      if (addCustomerError) setAddCustomerError(null);
+                    }}
+                    placeholder="10-digit mobile number"
+                    className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-bold tabular-nums text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-bold text-[#545454]">
+                    Email <span className="font-normal text-[#9CA3AF]">(Optional)</span>
+                  </label>
+                  <input
+                    type="email"
+                    value={newCustomerEmail}
+                    onChange={(e) => {
+                      setNewCustomerEmail(e.target.value);
+                      if (addCustomerError) setAddCustomerError(null);
+                    }}
+                    placeholder="customer@example.com"
+                    className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-bold text-[#545454]">
+                    Customer Type
+                  </label>
+                  <select
+                    value={newCustomerType}
+                    onChange={(e) => setNewCustomerType(e.target.value)}
+                    className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
+                  >
+                    <option value="Silver">Silver</option>
+                    <option value="Gold">Gold</option>
+                    <option value="Platinum">Platinum</option>
+                    <option value="Regular">Regular</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-bold text-[#545454]">
+                    GST Number <span className="font-normal text-[#9CA3AF]">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={15}
+                    value={newCustomerGstin}
+                    onChange={(e) => {
+                      setNewCustomerGstin(e.target.value.toUpperCase());
+                      if (addCustomerError) setAddCustomerError(null);
+                    }}
+                    placeholder="e.g. 27ABCDE1234F1Z5"
+                    className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold uppercase text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block font-bold text-[#545454]">
+                    Date of Birth <span className="font-normal text-[#9CA3AF]">(Optional)</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={newCustomerDob}
+                    onChange={(e) => setNewCustomerDob(e.target.value)}
+                    className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="mb-1 block font-bold text-[#545454]">
-                  GST Number <span className="font-normal text-[#9CA3AF]">(Optional)</span>
+                  Address <span className="font-normal text-[#9CA3AF]">(Optional)</span>
                 </label>
-                <input
-                  type="text"
-                  maxLength={15}
-                  value={newCustomerGstin}
-                  onChange={(e) => {
-                    setNewCustomerGstin(e.target.value.toUpperCase());
-                    if (addCustomerError) setAddCustomerError(null);
-                  }}
-                  placeholder="e.g. 27ABCDE1234F1Z5"
-                  className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold uppercase text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block font-bold text-[#545454]">
-                  Date of Birth <span className="font-normal text-[#9CA3AF]">(Optional)</span>
-                </label>
-                <input
-                  type="date"
-                  value={newCustomerDob}
-                  onChange={(e) => setNewCustomerDob(e.target.value)}
-                  className="w-full rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
+                <textarea
+                  rows={2}
+                  value={newCustomerAddress}
+                  onChange={(e) => setNewCustomerAddress(e.target.value)}
+                  placeholder="Enter customer address..."
+                  className="w-full resize-none rounded-xl border border-[#EBEBEB] bg-[#F8F8F8] px-3.5 py-2 text-xs font-semibold text-[#242424] outline-none focus:border-[#3C9F89] focus:bg-white"
                 />
               </div>
 
@@ -2360,19 +2524,19 @@ export const PosPage: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-1">
+              <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-end">
                 <button
                   type="button"
                   disabled={addCustomerSaving}
                   onClick={() => setAddCustomerOpen(false)}
-                  className="rounded-xl border border-[#EBEBEB] px-4 py-2 font-bold text-[#545454] hover:bg-[#F8F8F8] disabled:opacity-40 cursor-pointer"
+                  className="min-h-[42px] rounded-xl border border-[#EBEBEB] px-4 py-2 font-bold text-[#545454] hover:bg-[#F8F8F8] disabled:opacity-40 sm:min-h-[38px] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={addCustomerSaving}
-                  className="rounded-xl bg-[#3C9F89] px-5 py-2 font-extrabold text-white hover:bg-[#3C9F89] disabled:opacity-60 cursor-pointer"
+                  className="min-h-[42px] rounded-xl bg-[#3C9F89] px-5 py-2 font-extrabold text-white hover:bg-[#278B77] disabled:opacity-60 sm:min-h-[38px] cursor-pointer"
                 >
                   {addCustomerSaving ? 'Saving...' : 'Save Customer'}
                 </button>
@@ -2573,11 +2737,43 @@ export const PosPage: React.FC = () => {
           if (code && amount > 0) showToast(`Voucher ${code} applied (-${formatCurrency(amount)})`);
         }}
       />
+      <PosRedeemLoyaltyModal
+        open={activeModal === 'REDEEM_LOYALTY'}
+        onClose={() => setActiveModal(null)}
+        customer={customer}
+        billAmountBeforeLoyalty={finalTotal + redeemedLoyalty}
+        initialRedeemedPoints={redeemedLoyalty}
+        onSave={(points, discount) => {
+          setRedeemedLoyalty(discount);
+          showToast(points > 0 ? `Redeemed ${points} loyalty points (-${formatCurrency(discount)})` : 'Loyalty redemption cleared.');
+        }}
+      />
+      <PosPayLaterModal
+        open={payLaterOpen}
+        onClose={() => !submitting && setPayLaterOpen(false)}
+        billAmount={finalTotal}
+        initialCustomer={customer}
+        initialMobile={customerMobile}
+        submitting={submitting}
+        onAddNewCustomer={(prefill) => {
+          setNewCustomerName(prefill.name || '');
+          setNewCustomerMobile(prefill.mobile || '');
+          setAddCustomerError(null);
+          setAddCustomerOpen(true);
+        }}
+        onConfirm={handlePayLaterConfirm}
+      />
       <PosCustomerHistoryModal
         open={customerHistoryOpen}
         onClose={() => setCustomerHistoryOpen(false)}
         onPrintInvoice={(id) => void posApi.invoicePdf(id)}
         onToast={showToast}
+      />
+
+      {/* Full-width bottom decorative strip matching the POS header */}
+      <footer
+        aria-hidden="true"
+        className="w-full shrink-0 h-2.5 sm:h-3 lg:h-3.5 bg-gradient-to-r from-[#3C9F89] via-[#3C9F89] to-[#3C9F89] no-print"
       />
     </div>
   );
