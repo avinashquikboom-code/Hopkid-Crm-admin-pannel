@@ -2393,17 +2393,17 @@ export const PosPage: React.FC = () => {
 
       {saleExchangeOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-3 lg:p-4 overflow-hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Sale Exchange"
           onClick={() => setSaleExchangeOpen(false)}
         >
           <div
-            className="flex flex-col w-full h-full sm:w-[95vw] sm:max-w-[1380px] sm:h-[92vh] bg-[#F8FAFC] sm:rounded-2xl shadow-2xl overflow-hidden border border-[#E5E7EB]"
+            className="flex flex-col w-full h-[100dvh] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] sm:pt-0 sm:pb-0 sm:w-[96vw] sm:max-w-[1400px] sm:h-[92dvh] sm:max-h-[960px] bg-[#F8FAFC] sm:rounded-2xl shadow-2xl overflow-hidden border-0 sm:border sm:border-[#E5E7EB]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex-1 min-h-0 overflow-hidden p-3 sm:p-4">
+            <div className="flex-1 min-h-0 min-w-0 overflow-hidden p-2.5 sm:p-3 lg:p-4">
               <SalesExchangesPage embedded onBackToBilling={() => setSaleExchangeOpen(false)} />
             </div>
           </div>
