@@ -73,22 +73,11 @@ export const ExpenseTypeFormPage: React.FC = () => {
 
   return (
     <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
-      {/* Page Title & Breadcrumb */}
+      {/* Page Title */}
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl font-bold tracking-tight text-[#30343B]">
           {isEdit ? 'Edit Expense Type' : 'Add Expense Type'}
         </h1>
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-          <Link to="/" className="hover:text-[#3C9F89]">
-            Home
-          </Link>
-          <span>/</span>
-          <Link to="/masters/expense-types" className="hover:text-[#3C9F89]">
-            Masters
-          </Link>
-          <span>/</span>
-          <span className="font-bold text-[#3C9F89]">{isEdit ? 'Edit Expense Type' : 'Add Expense Type'}</span>
-        </nav>
       </div>
 
       {error && (

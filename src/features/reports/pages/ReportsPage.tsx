@@ -354,15 +354,6 @@ export const ReportsPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#242424]">{selectedReport.label}</h1>
-          <nav className="mt-1 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-            <Link to="/" className="hover:text-[#057A70]">Home</Link>
-            <span>/</span>
-            <button type="button" onClick={handleBackToDashboard} className="hover:text-[#057A70]">Reports</button>
-            <span>/</span>
-            <span>{selectedReport.tab}</span>
-            <span>/</span>
-            <span className="text-[#242424]">{selectedReport.label}</span>
-          </nav>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button

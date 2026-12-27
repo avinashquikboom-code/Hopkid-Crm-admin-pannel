@@ -94,19 +94,12 @@ export const CategoryFormPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Header & Breadcrumb */}
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#057A70]">
             {isEdit ? 'Update Category' : 'Add Category'}
           </h1>
-          <nav className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-            <Link to="/" className="hover:text-[#057A70]">Home</Link>
-            <span>/</span>
-            <Link to="/Category/CategoryList" className="hover:text-[#057A70]">Master</Link>
-            <span>/</span>
-            <span className="text-[#242424]">{isEdit ? 'Update Category' : 'Add Category'}</span>
-          </nav>
         </div>
         <button
           type="button"

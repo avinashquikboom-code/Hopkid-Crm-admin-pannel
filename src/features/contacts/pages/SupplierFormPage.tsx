@@ -262,18 +262,11 @@ export const SupplierFormPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Page Title & Breadcrumb */}
+      {/* Page Title */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#242424]">
           {isEdit ? 'Edit Supplier' : 'Add Suppliers'}
         </h1>
-        <nav className="flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-          <Link to="/" className="hover:text-[#057A70]"><RiHome4Line className="h-3.5 w-3.5" /></Link>
-          <span>/</span>
-          <Link to="/contacts/suppliers" className="text-[#3C9F89] hover:text-[#057A70]">Contacts</Link>
-          <span>/</span>
-          <span className="text-[#3C9F89]">{isEdit ? 'Edit Supplier' : 'Add Suppliers'}</span>
-        </nav>
       </div>
 
       {/* Main White Card */}

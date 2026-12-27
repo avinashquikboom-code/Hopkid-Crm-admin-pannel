@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { type ColumnDef } from '@tanstack/react-table';
 import {
-  RiArrowLeftLine,
   RiBankCardLine,
   RiCoinLine,
   RiEditLine,
@@ -271,30 +270,9 @@ export const CustomerDetailsPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Breadcrumb & Actions */}
+      {/* Page Header & Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <nav className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-            <Link to="/dashboard" className="hover:text-[#3C9F89]">Dashboard</Link>
-            <span>/</span>
-            <Link to="/contacts/customers" className="hover:text-[#3C9F89]">Customer List</Link>
-            <span>/</span>
-            <span className="text-[#1F2937]">Customer Details</span>
-          </nav>
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => navigate('/contacts/customers')}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer"
-              title="Back to Customer List"
-            >
-              <RiArrowLeftLine className="h-4 w-4" />
-            </button>
-            <h1 className="text-lg font-extrabold text-[#3C9F89]">
-              {customer?.name || 'Customer Details'}
-            </h1>
-          </div>
-        </div>
+        <h1 className="text-lg font-extrabold text-[#3C9F89]">Customer Details</h1>
         <div className="flex items-center gap-2">
           <button
             type="button"

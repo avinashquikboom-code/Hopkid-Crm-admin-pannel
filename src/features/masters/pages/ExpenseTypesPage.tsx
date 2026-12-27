@@ -166,16 +166,6 @@ export const ExpenseTypesPage: React.FC = () => {
 
   return (
     <div className="min-w-0 space-y-4">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs font-semibold text-[#6B7280]">
-        <Link to="/" className="hover:text-[#3C9F89]">
-          Home
-        </Link>
-        <span>/</span>
-        <span>Masters</span>
-        <span>/</span>
-        <span className="font-bold text-[#3C9F89]">Expense Type</span>
-      </nav>
 
       {/* Main White Card */}
       <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
