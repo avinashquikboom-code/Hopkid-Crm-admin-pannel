@@ -118,6 +118,11 @@ export const whatsappIntegrationApi = {
       '/settings/integrations/whatsapp/test',
       { method: 'POST', body: JSON.stringify({}) }
     ),
+  sendTest: (input: { countryCode: string; mobile: string }) =>
+    apiRequest<{ success: boolean; message: string; messageId?: string | null; to?: string; config: WhatsAppIntegrationConfig }>(
+      '/settings/integrations/whatsapp/send-test',
+      { method: 'POST', body: JSON.stringify(input) }
+    ),
 };
 
 export interface Msg91IntegrationConfig {
