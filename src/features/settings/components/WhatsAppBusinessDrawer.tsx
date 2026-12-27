@@ -228,7 +228,7 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
               </div>
               <p className="text-xs font-bold text-[#3C9F89]">Messaging Configuration</p>
               <p className="mt-1 text-[11px] leading-relaxed text-[#6B7280]">
-                Configure shared Meta Cloud API credentials. Secrets are AES-256-GCM encrypted at rest and never exposed in browser responses.
+                Manage API keys, environment settings and credentials. Passwords and tokens are masked for security.
               </p>
             </div>
           </div>
