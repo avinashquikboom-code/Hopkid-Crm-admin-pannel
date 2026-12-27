@@ -6,6 +6,22 @@ const digits = (value: string) => value.replace(/\D/g, '');
 
 export const contactsApi = {
   customerHistory: (id: number) => http.get(`/contacts/customers/${id}/history`, customerHistorySchema),
+  customerDetails: (id: number) => apiRequest<{
+    success: boolean;
+    item: Record<string, any>;
+    accountSummary: {
+      opening_loyalty_points: number;
+      current_loyalty_points: number;
+      opening_credit_points: number;
+      current_credit_points: number;
+    };
+    invoices: Array<Record<string, any>>;
+    creditNotes: Array<Record<string, any>>;
+    exchanges: Array<Record<string, any>>;
+    loyaltyTransactions: Array<Record<string, any>>;
+    creditsHistory: Array<Record<string, any>>;
+    payments: Array<Record<string, any>>;
+  }>(`/contacts/customers/${id}/details`),
   /** The customer whose mobile number is exactly `mobile`, or null. */
   findCustomerByMobile: async (mobile: string) => {
     const { items } = await http.get('/contacts/customers', listOf(customerSchema), { search: mobile });

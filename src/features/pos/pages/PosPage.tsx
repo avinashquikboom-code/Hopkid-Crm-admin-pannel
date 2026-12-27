@@ -548,6 +548,7 @@ export const PosPage: React.FC = () => {
         address: address || null,
         gstin: gstin || null,
         dob: dob || null,
+        branch_id: activeBranchId || undefined,
       });
       const created = res?.item;
       if (created) {
