@@ -95,7 +95,7 @@ export const CustomersPage: React.FC = () => {
         showToast('No customers to export', 'error');
         return;
       }
-      const headers = ['Name', 'Contact No', 'GST No', 'Total Purchase', 'Points', 'Credits', 'Status', 'Branch'];
+      const headers = ['Name', 'Contact No', 'GST No', 'Total Purchase', 'Points', 'Credits', 'Status', 'Branch', 'Created By'];
       const csvRows = rows.map((r) => [
         r.name || '',
         r.mobile || '',
@@ -105,6 +105,7 @@ export const CustomersPage: React.FC = () => {
         Number(r.credit_balance ?? 0).toFixed(2),
         Number(r.active ?? 1) === 1 ? 'Active' : 'Inactive',
         r.branch_name || '',
+        r.created_by_name || '',
       ]);
       const csv = [headers, ...csvRows].map((row) => row.map(escapeCsv).join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -205,18 +206,19 @@ export const CustomersPage: React.FC = () => {
                 <th className="px-4 py-3 text-center">CREDITS</th>
                 <th className="px-4 py-3 text-center">STATUS</th>
                 <th className="px-4 py-3">BRANCH</th>
+                <th className="px-4 py-3">CREATED BY</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E7EB]">
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">
+                  <td colSpan={10} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">
                     Loading customers...
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">
+                  <td colSpan={10} className="px-4 py-10 text-center text-xs font-semibold text-[#6B7280]">
                     No customers found.
                   </td>
                 </tr>
@@ -224,8 +226,12 @@ export const CustomersPage: React.FC = () => {
                 items.map((row) => {
                   const isActive = Number(row.active ?? 1) === 1;
                   return (
-                    <tr key={row.id} className="bg-white transition even:bg-[#FFFFFF] hover:bg-[#EBF7F4]/60">
-                      <td className="px-4 py-3">
+                    <tr
+                      key={row.id}
+                      onClick={() => navigate(`/contacts/customers/${row.id}`)}
+                      className="cursor-pointer bg-white transition even:bg-[#FFFFFF] hover:bg-[#EBF7F4]/60"
+                    >
+                      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-center gap-1">
                           {canEdit && (
                             <button
@@ -257,7 +263,18 @@ export const CustomersPage: React.FC = () => {
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-extrabold uppercase text-[#057A70]">{row.name}</td>
+                      <td className="px-4 py-3 font-extrabold uppercase text-[#057A70]">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/contacts/customers/${row.id}`);
+                          }}
+                          className="cursor-pointer uppercase text-left text-[#3C9F89] hover:text-[#278B77] hover:underline"
+                        >
+                          {row.name}
+                        </button>
+                      </td>
                       <td className="px-4 py-3 font-semibold text-[#374151]">{row.mobile || '—'}</td>
                       <td className="px-4 py-3 font-mono text-[11px] font-medium text-[#545454]">
                         {row.gstin || '—'}
@@ -289,6 +306,7 @@ export const CustomersPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-4 py-3 font-medium text-[#374151]">{row.branch_name || '—'}</td>
+                      <td className="px-4 py-3 font-medium text-[#374151]">{row.created_by_name || '—'}</td>
                     </tr>
                   );
                 })
@@ -310,7 +328,13 @@ export const CustomersPage: React.FC = () => {
                 <div key={row.id} className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-extrabold uppercase text-[#057A70]">{row.name}</p>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/contacts/customers/${row.id}`)}
+                        className="cursor-pointer truncate text-left text-sm font-extrabold uppercase text-[#3C9F89] hover:text-[#278B77] hover:underline"
+                      >
+                        {row.name}
+                      </button>
                       <p className="text-xs font-semibold text-[#374151]">{row.mobile || '—'}</p>
                     </div>
                     <span
@@ -335,9 +359,10 @@ export const CustomersPage: React.FC = () => {
                       <p className="text-[11px] font-bold">{formatCurrency(row.credit_balance ?? 0)}</p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-[#545454]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#545454]">
                     <span>GST: {row.gstin || '—'}</span>
                     <span>Branch: {row.branch_name || '—'}</span>
+                    <span>Created By: {row.created_by_name || '—'}</span>
                   </div>
                   <div className="flex items-center justify-end gap-2">
                     {canEdit && (

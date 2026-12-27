@@ -39,6 +39,7 @@ const ManageVariantOpsPage = page(() => import('@/features/inventory/pages/Manag
 const DashboardPage = page(() => import('@/features/dashboard/pages/DashboardPage'), 'DashboardPage');
 const CustomersPage = page(() => import('@/features/contacts/pages/CustomersPage'), 'CustomersPage');
 const CustomerFormPage = page(() => import('@/features/contacts/pages/CustomerFormPage'), 'CustomerFormPage');
+const CustomerDetailsPage = page(() => import('@/features/contacts/pages/CustomerDetailsPage'), 'CustomerDetailsPage');
 const SuppliersPage = page(() => import('@/features/contacts/pages/SuppliersPage'), 'SuppliersPage');
 const SupplierFormPage = page(() => import('@/features/contacts/pages/SupplierFormPage'), 'SupplierFormPage');
 const PurchaseListPage = page(() => import('@/features/purchase/pages/PurchaseListPage'), 'PurchaseListPage');
@@ -144,6 +145,7 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/Supply/SupplyAdd', element: <SupplierFormPage /> },
   { path: '/contacts/customers', element: <CustomersPage /> },
   { path: '/contacts/customers/new', element: <CustomerFormPage /> },
+  { path: '/contacts/customers/:id', element: <CustomerDetailsPage /> },
   { path: '/contacts/customers/:id/edit', element: <CustomerFormPage /> },
   { path: '/Customer/CustomerList', element: <CustomersPage /> },
   { path: '/Customer/CustomerAdd', element: <CustomerFormPage /> },
