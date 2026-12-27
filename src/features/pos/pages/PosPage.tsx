@@ -56,6 +56,15 @@ import { SaleReturnPage } from '@/features/pos/pages/SaleReturnPage';
 import { DirectProductReturnModal } from '@/features/pos/components/DirectProductReturnModal';
 import { SalesExchangesPage } from '@/features/pos/pages/SalesExchangesPage';
 import { CloseRegisterModal } from '@/features/pos/components/CloseRegisterModal';
+import { PosCashControlModal } from '@/features/pos/components/PosCashControlModal';
+import { PosHoldBillModal } from '@/features/pos/components/PosHoldBillModal';
+import { PosAddPaymentModal } from '@/features/pos/components/PosAddPaymentModal';
+import { PosCreditNotesModal } from '@/features/pos/components/PosCreditNotesModal';
+import { PosReceiveAmountModal } from '@/features/pos/components/PosReceiveAmountModal';
+import { PosStockRequestModal } from '@/features/pos/components/PosStockRequestModal';
+import { PosFindBillModal } from '@/features/pos/components/PosFindBillModal';
+import { PosFindProductModal } from '@/features/pos/components/PosFindProductModal';
+import { PosCustomerHistoryModal } from '@/features/pos/components/PosCustomerHistoryModal';
 import { CustomerAutocomplete } from '@/features/pos/components/CustomerAutocomplete';
 import { OrderSoundToggle } from '@/features/pos/components/OrderSoundToggle';
 import { OrderNotificationToast } from '@/features/pos/components/OrderNotificationToast';
@@ -104,6 +113,15 @@ export const PosPage: React.FC = () => {
   const [workspace, setWorkspace] = useState<'billing' | 'saleReturn' | 'saleExchange'>('billing');
   const [directReturnOpen, setDirectReturnOpen] = useState(false);
   const [saleExchangeOpen, setSaleExchangeOpen] = useState(false);
+  const [cashControlOpen, setCashControlOpen] = useState(false);
+  const [holdBillOpen, setHoldBillOpen] = useState(false);
+  const [addPaymentOpen, setAddPaymentOpen] = useState(false);
+  const [creditNotesOpen, setCreditNotesOpen] = useState(false);
+  const [receiveAmountOpen, setReceiveAmountOpen] = useState(false);
+  const [stockRequestOpen, setStockRequestOpen] = useState(false);
+  const [findBillOpen, setFindBillOpen] = useState(false);
+  const [findProductOpen, setFindProductOpen] = useState(false);
+  const [customerHistoryOpen, setCustomerHistoryOpen] = useState(false);
   const [salesmen, setSalesmen] = useState<any[]>([]);
   const [salesmenLoading, setSalesmenLoading] = useState(false);
   const [salesmenError, setSalesmenError] = useState<string | null>(null);
@@ -1811,19 +1829,20 @@ export const PosPage: React.FC = () => {
           <div className="rounded-2xl border border-[#E5E7EB] bg-white p-2.5 shadow-sm shrink-0">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
               {[
-                { label: 'Hold Bill', key: 'HOLD_BILL', icon: RiPauseCircleLine, noPopup: true },
+                { label: 'Hold Bill', key: 'HOLD_BILL', icon: RiPauseCircleLine },
                 { label: 'Orders', key: 'ORDERS', icon: RiShoppingBag3Line },
-                { label: 'Add Payment', key: 'MULTIPLE_PAYMENT', icon: RiBankCardLine, noPopup: true },
-                { label: 'Cash Control', key: 'CASH_CONTROL', icon: RiWallet3Line, noPopup: true },
+                { label: 'Add Payment', key: 'MULTIPLE_PAYMENT', icon: RiBankCardLine },
+                { label: 'Cash Control', key: 'CASH_CONTROL', icon: RiWallet3Line },
                 { label: 'Redeem Loyalty', key: 'REDEEM_LOYALTY', icon: RiCoinLine, noPopup: true },
-                { label: 'Credit Note', key: 'CREDIT_NOTE', icon: RiFileList3Line, noPopup: true },
-                { label: 'Receive Amount', key: 'RECEIVE_AMOUNT', icon: RiHandCoinLine, noPopup: true },
+                { label: 'Credit Note', key: 'CREDIT_NOTE', icon: RiFileList3Line },
+                { label: 'Receive Amount', key: 'RECEIVE_AMOUNT', icon: RiHandCoinLine },
                 { label: 'Online Orders', key: 'ONLINE_ORDERS', icon: RiGlobalLine },
-                { label: 'Stock Request', key: 'STOCK_REQUEST', icon: RiTruckLine, noPopup: true },
+                { label: 'Stock Request', key: 'STOCK_REQUEST', icon: RiTruckLine },
                 { label: 'Sale Return', key: 'SALE_RETURN', icon: RiArrowGoBackLine, primary: true },
                 { label: 'Sale Exchange', key: 'SALES_EXCHANGE', icon: RiExchangeLine, primary: true },
-                { label: 'Find Bill', key: 'FIND_BILL', icon: RiFileSearchLine, noPopup: true },
-                { label: 'Find Product', key: 'FIND_PRODUCT', icon: RiSearchEyeLine, noPopup: true },
+                { label: 'Find Bill', key: 'FIND_BILL', icon: RiFileSearchLine },
+                { label: 'Find Product', key: 'FIND_PRODUCT', icon: RiSearchEyeLine },
+                { label: 'Cust. History', key: 'CUSTOMER_HISTORY', icon: RiFileList3Line },
               ].map((btn) => {
                 const Icon = btn.icon;
                 const restricted =
@@ -1842,10 +1861,17 @@ export const PosPage: React.FC = () => {
                     title={tip}
                     onClick={() => {
                       if (restricted || btn.noPopup) return;
-                      if (btn.key === 'STOCK_REQUEST') navigate('/stock-transfer/requests');
+                      if (btn.key === 'HOLD_BILL') setHoldBillOpen(true);
+                      else if (btn.key === 'MULTIPLE_PAYMENT') setAddPaymentOpen(true);
+                      else if (btn.key === 'CASH_CONTROL') setCashControlOpen(true);
+                      else if (btn.key === 'CREDIT_NOTE') setCreditNotesOpen(true);
+                      else if (btn.key === 'RECEIVE_AMOUNT') setReceiveAmountOpen(true);
+                      else if (btn.key === 'STOCK_REQUEST') setStockRequestOpen(true);
                       else if (btn.key === 'SALE_RETURN') setDirectReturnOpen(true);
                       else if (btn.key === 'SALES_EXCHANGE') setSaleExchangeOpen(true);
-                      else if (btn.key === 'RECEIVE_AMOUNT') navigate('/sales/invoices');
+                      else if (btn.key === 'FIND_BILL') setFindBillOpen(true);
+                      else if (btn.key === 'FIND_PRODUCT') setFindProductOpen(true);
+                      else if (btn.key === 'CUSTOMER_HISTORY') setCustomerHistoryOpen(true);
                       else openActionModal(btn.key);
                     }}
                     className={
@@ -2409,6 +2435,69 @@ export const PosPage: React.FC = () => {
           </div>
         </div>
       )}
+      <PosHoldBillModal
+        open={holdBillOpen}
+        onClose={() => setHoldBillOpen(false)}
+        onResumeBill={(detail) => {
+          const inv = detail?.invoice || detail;
+          if (inv?.customer_id || inv?.customer_name) {
+            setCustomer({
+              id: inv.customer_id || null,
+              name: inv.customer_name || 'Walk-in Customer',
+              mobile: inv.customer_mobile || '',
+            });
+          }
+          if (inv?.customer_mobile) setCustomerMobile(inv.customer_mobile);
+        }}
+        onToast={showToast}
+      />
+      <PosAddPaymentModal
+        open={addPaymentOpen}
+        onClose={() => setAddPaymentOpen(false)}
+        branchId={activeBranchId}
+        activeRegisterId={activeRegister?.id ?? null}
+        onToast={showToast}
+      />
+      <PosCashControlModal
+        open={cashControlOpen}
+        onClose={() => setCashControlOpen(false)}
+        activeRegister={activeRegister}
+        branchId={activeBranchId}
+        onToast={showToast}
+      />
+      <PosCreditNotesModal
+        open={creditNotesOpen}
+        onClose={() => setCreditNotesOpen(false)}
+        onToast={showToast}
+      />
+      <PosReceiveAmountModal
+        open={receiveAmountOpen}
+        onClose={() => setReceiveAmountOpen(false)}
+        onToast={showToast}
+      />
+      <PosStockRequestModal
+        open={stockRequestOpen}
+        onClose={() => setStockRequestOpen(false)}
+        branchId={activeBranchId}
+        onToast={showToast}
+      />
+      <PosFindBillModal
+        open={findBillOpen}
+        onClose={() => setFindBillOpen(false)}
+        onPrintInvoice={(id) => void posApi.invoicePdf(id)}
+        onToast={showToast}
+      />
+      <PosFindProductModal
+        open={findProductOpen}
+        onClose={() => setFindProductOpen(false)}
+        onToast={showToast}
+      />
+      <PosCustomerHistoryModal
+        open={customerHistoryOpen}
+        onClose={() => setCustomerHistoryOpen(false)}
+        onPrintInvoice={(id) => void posApi.invoicePdf(id)}
+        onToast={showToast}
+      />
     </div>
   );
 };
