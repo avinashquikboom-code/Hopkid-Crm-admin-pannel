@@ -65,6 +65,8 @@ import { PosStockRequestModal } from '@/features/pos/components/PosStockRequestM
 import { PosFindBillModal } from '@/features/pos/components/PosFindBillModal';
 import { PosFindProductModal } from '@/features/pos/components/PosFindProductModal';
 import { PosCustomerHistoryModal } from '@/features/pos/components/PosCustomerHistoryModal';
+import { PosMultiplePaymentModal } from '@/features/pos/components/PosMultiplePaymentModal';
+import { PosGiftVoucherModal } from '@/features/pos/components/PosGiftVoucherModal';
 import { CustomerAutocomplete } from '@/features/pos/components/CustomerAutocomplete';
 import { OrderSoundToggle } from '@/features/pos/components/OrderSoundToggle';
 import { OrderNotificationToast } from '@/features/pos/components/OrderNotificationToast';
@@ -151,6 +153,7 @@ export const PosPage: React.FC = () => {
 
   const [billItems, setBillItems] = useState<BillItem[]>([]);
   const [flatDiscount, setFlatDiscount] = useState(0);
+  const [autoRoundOff, setAutoRoundOff] = useState(true);
   const [additionalCharges, setAdditionalCharges] = useState(0);
   const [couponCode, setCouponCode] = useState('');
   const [couponDiscount, setCouponDiscount] = useState(0);
@@ -697,8 +700,8 @@ export const PosPage: React.FC = () => {
     0,
     itemsNetSum + additionalCharges - flatDiscount - couponDiscount - redeemedCredits - redeemedLoyalty - voucherAmount
   );
-  const finalTotal = Math.round(preRoundTotal);
-  const roundOff = Number((finalTotal - preRoundTotal).toFixed(2));
+  const finalTotal = autoRoundOff ? Math.round(preRoundTotal) : Number(preRoundTotal.toFixed(2));
+  const roundOff = autoRoundOff ? Number((finalTotal - preRoundTotal).toFixed(2)) : 0;
 
   const performCheckout = async (
     mode: string,
@@ -1662,10 +1665,28 @@ export const PosPage: React.FC = () => {
                   className="mt-0.5 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB] px-1.5 py-0.5 text-center text-xs font-extrabold tabular-nums text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
-              <div className="rounded-xl border border-[#EBE3D2] bg-white px-2.5 py-2 text-center shadow-2xs">
-                <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Round Off</p>
-                <p className="mt-0.5 text-sm font-extrabold tabular-nums text-[#1F2937]">
-                  {roundOff >= 0 ? `+${roundOff}` : roundOff}
+              <div className="rounded-xl border border-[#E5E7EB] bg-white px-2.5 py-2 text-center shadow-2xs">
+                <div className="flex items-center justify-center gap-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#6B7280] truncate">Round Off</p>
+                  <input
+                    type="checkbox"
+                    checked={autoRoundOff}
+                    disabled={isOnlineOrder}
+                    onChange={(e) => setAutoRoundOff(e.target.checked)}
+                    title={autoRoundOff ? 'Auto round off enabled (click to disable)' : 'Auto round off disabled (click to enable)'}
+                    className="h-3 w-3 accent-[#3C9F89] cursor-pointer disabled:cursor-not-allowed"
+                  />
+                </div>
+                <p
+                  className={`mt-0.5 text-sm font-extrabold tabular-nums ${
+                    roundOff > 0 ? 'text-[#3C9F89]' : roundOff < 0 ? 'text-rose-600' : 'text-[#1F2937]'
+                  }`}
+                >
+                  {roundOff > 0
+                    ? `+₹${roundOff.toFixed(2)}`
+                    : roundOff < 0
+                      ? `-₹${Math.abs(roundOff).toFixed(2)}`
+                      : '₹0.00'}
                 </p>
               </div>
             </div>
@@ -2063,7 +2084,7 @@ export const PosPage: React.FC = () => {
       />
 
       {/* Action Modals */}
-      {activeModal && (
+      {activeModal && activeModal !== 'MULTIPLE_PAYMENT' && activeModal !== 'VOUCHER' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 no-print">
           <div className="w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border border-[#EBEBEB] bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
@@ -2505,6 +2526,33 @@ export const PosPage: React.FC = () => {
         open={findProductOpen}
         onClose={() => setFindProductOpen(false)}
         onToast={showToast}
+      />
+      <PosMultiplePaymentModal
+        open={activeModal === 'MULTIPLE_PAYMENT'}
+        onClose={() => setActiveModal(null)}
+        totalPayable={finalTotal}
+        initialCash={splitCash}
+        initialUpi={splitUpi}
+        initialCard={splitCard}
+        onApply={(payments, totals) => {
+          setSplitCash(totals.cash);
+          setSplitUpi(totals.upi);
+          setSplitCard(totals.card);
+          setActiveModal(null);
+          performCheckout('MULTIPLE', { payments });
+        }}
+      />
+      <PosGiftVoucherModal
+        open={activeModal === 'VOUCHER'}
+        onClose={() => setActiveModal(null)}
+        billAmountBeforeVoucher={finalTotal + voucherAmount}
+        initialCode={voucherCode}
+        initialAmount={voucherAmount}
+        onApply={(code, amount) => {
+          setVoucherCode(code);
+          setVoucherAmount(amount);
+          if (code && amount > 0) showToast(`Voucher ${code} applied (-${formatCurrency(amount)})`);
+        }}
       />
       <PosCustomerHistoryModal
         open={customerHistoryOpen}
