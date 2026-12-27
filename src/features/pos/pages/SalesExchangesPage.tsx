@@ -536,46 +536,55 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
     URL.revokeObjectURL(url);
   };
 
+  useEffect(() => {
+    if (!embedded) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [embedded]);
+
   return (
-    <div className={embedded ? 'h-full overflow-y-auto space-y-3 pr-0.5' : 'space-y-4'}>
+    <div className={embedded ? 'h-full min-w-0 max-w-full overflow-y-auto overflow-x-hidden space-y-3 pr-0.5' : 'min-w-0 max-w-full overflow-x-hidden space-y-4'}>
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#3C9F89] text-white shadow-sm">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#3C9F89] text-white shadow-sm">
             <RiExchangeLine className="h-5 w-5" />
           </div>
-          <div>
-            <h1 className="font-brand text-xl sm:text-2xl font-extrabold text-[#242424]">
+          <div className="min-w-0">
+            <h1 className="font-brand text-lg sm:text-xl lg:text-2xl font-extrabold text-[#242424] truncate">
               Sale Exchange &amp; Return
             </h1>
-            <p className="text-xs font-semibold text-[#545454]">
+            <p className="text-[11px] sm:text-xs font-semibold text-[#545454]">
               Select old invoice items on the left and add replacement products on the right.
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => (embedded && onBackToBilling ? onBackToBilling() : navigate('/POS/Pos1'))}
-            className="flex items-center gap-1.5 rounded-xl border border-[#EBEBEB] bg-white px-3.5 py-2 text-xs font-bold text-[#242424] hover:bg-[#EBF7F4] cursor-pointer"
+            className="flex items-center gap-1.5 rounded-xl border border-[#EBEBEB] bg-white px-3 py-2 text-xs font-bold text-[#242424] hover:bg-[#EBF7F4] cursor-pointer whitespace-nowrap"
           >
-            <RiArrowLeftLine className="h-4 w-4" />
+            <RiArrowLeftLine className="h-4 w-4 shrink-0" />
             {embedded ? 'Back to Billing' : 'Back to POS'}
           </button>
           <div className="flex overflow-hidden rounded-xl border border-[#EBEBEB] bg-white p-0.5 text-xs font-bold">
             <button
               type="button"
               onClick={() => setTab('NEW')}
-              className={`rounded-lg px-3 py-1.5 cursor-pointer ${tab === 'NEW' ? 'bg-[#3C9F89] text-white' : 'text-[#545454]'}`}
+              className={`rounded-lg px-2.5 sm:px-3 py-1.5 cursor-pointer whitespace-nowrap ${tab === 'NEW' ? 'bg-[#3C9F89] text-white' : 'text-[#545454]'}`}
             >
               Sale Exchange
             </button>
             <button
               type="button"
               onClick={() => setTab('HISTORY')}
-              className={`flex items-center gap-1 rounded-lg px-3 py-1.5 cursor-pointer ${tab === 'HISTORY' ? 'bg-[#3C9F89] text-white' : 'text-[#545454]'}`}
+              className={`flex items-center gap-1 rounded-lg px-2.5 sm:px-3 py-1.5 cursor-pointer whitespace-nowrap ${tab === 'HISTORY' ? 'bg-[#3C9F89] text-white' : 'text-[#545454]'}`}
             >
-              <RiHistoryLine className="h-3.5 w-3.5" />
+              <RiHistoryLine className="h-3.5 w-3.5 shrink-0" />
               History
             </button>
           </div>
@@ -669,7 +678,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               <button
                 type="button"
                 onClick={() => handleSelectCustomer({ id: null, name: 'Walk-in Customer', mobile: '' })}
-                className={`h-9 rounded-xl border px-3 text-xs font-bold shrink-0 cursor-pointer ${
+                className={`h-9 w-full sm:w-auto rounded-xl border px-3 text-xs font-bold shrink-0 cursor-pointer ${
                   selectedCustomer && selectedCustomer.id === null
                     ? 'border-[#3C9F89] bg-[#3C9F89] text-white'
                     : 'border-[#EBEBEB] bg-[#F8FAFC] text-[#374151] hover:bg-[#EBF7F4]'
@@ -699,34 +708,10 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
             )}
           </div>
 
-          {/* Mobile / Tablet panel toggle (< 1280px) */}
-          <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#EBEBEB] bg-white p-1.5 shadow-sm xl:hidden">
-            <button
-              type="button"
-              onClick={() => setMobilePanel('OLD')}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition cursor-pointer ${
-                mobilePanel === 'OLD' ? 'bg-[#3C9F89] text-white shadow-sm' : 'text-[#545454] hover:bg-[#F8FAFC]'
-              }`}
-            >
-              <RiExchangeLine className="h-3.5 w-3.5" />
-              Old ({summary.selectedLines.length}) · {formatCurrency(summary.returnCredit)}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobilePanel('NEW')}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition cursor-pointer ${
-                mobilePanel === 'NEW' ? 'bg-[#3C9F89] text-white shadow-sm' : 'text-[#545454] hover:bg-[#F8FAFC]'
-              }`}
-            >
-              <RiShoppingBag3Line className="h-3.5 w-3.5" />
-              New ({exchangeItems.length}) · {formatCurrency(summary.newTotal)}
-            </button>
-          </div>
-
-          {/* Two-Part Side-by-Side Workspace */}
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 items-stretch">
+          {/* Two-Part Responsive Workspace (stacked < 1024px, side-by-side >= 1024px) */}
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:gap-4 items-stretch min-w-0">
             {/* LEFT PANEL: Old Product (From Invoice) */}
-            <section className={`${mobilePanel === 'NEW' ? 'hidden xl:flex' : 'flex'} flex-col overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm`}>
+            <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
               {/* Panel Header */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEBEB] bg-[#EBF7F4]/70 px-4 py-3">
                 <div className="flex items-center gap-2.5">
@@ -1138,7 +1123,8 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
             </section>
 
             {/* RIGHT PANEL: New Product (Add for Exchange) */}
-            <section className={`${mobilePanel === 'OLD' ? 'hidden xl:flex' : 'flex'} flex-col overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm`}>
+            {/* RIGHT PANEL: New Product (Add for Exchange) */}
+            <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#EBEBEB] bg-white shadow-sm">
               {/* Panel Header */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EBEBEB] bg-[#F8FAFC] px-4 py-3">
                 <div className="flex items-center gap-2.5">
@@ -1324,24 +1310,24 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
           </div>
 
           {/* BOTTOM SETTLEMENT BAR */}
-          <section className="rounded-2xl border border-[#3C9F89]/35 bg-white p-4 shadow-sm">
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
+          <section className="min-w-0 rounded-2xl border border-[#3C9F89]/35 bg-white p-3 sm:p-4 shadow-sm">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-center lg:gap-4">
               {/* Totals A / B / Net Difference */}
-              <div className="grid grid-cols-3 gap-2.5 lg:col-span-5">
-                <div className="rounded-xl bg-[#EBF7F4]/60 px-3 py-2">
-                  <p className="text-[10px] font-bold uppercase text-[#545454]">Return Total (A)</p>
-                  <p className="text-sm sm:text-base font-extrabold text-[#3C9F89]">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 sm:gap-2.5 lg:col-span-5 min-w-0">
+                <div className="min-w-0 rounded-xl bg-[#EBF7F4]/60 px-3 py-2">
+                  <p className="text-[10px] font-bold uppercase text-[#545454] truncate">Return Total (A)</p>
+                  <p className="text-sm sm:text-base font-extrabold text-[#3C9F89] tabular-nums truncate">
                     {formatCurrency(summary.returnCredit)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#F8FAFC] px-3 py-2">
-                  <p className="text-[10px] font-bold uppercase text-[#545454]">New Total (B)</p>
-                  <p className="text-sm sm:text-base font-extrabold text-[#242424]">
+                <div className="min-w-0 rounded-xl bg-[#F8FAFC] px-3 py-2">
+                  <p className="text-[10px] font-bold uppercase text-[#545454] truncate">New Total (B)</p>
+                  <p className="text-sm sm:text-base font-extrabold text-[#242424] tabular-nums truncate">
                     {formatCurrency(summary.newTotal)}
                   </p>
                 </div>
                 <div
-                  className={`rounded-xl px-3 py-2 ${
+                  className={`min-w-0 rounded-xl px-3 py-2 ${
                     summary.diff > 0
                       ? 'bg-amber-50 border border-amber-200'
                       : summary.diff < 0
@@ -1349,11 +1335,11 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                         : 'bg-[#F8FAFC] border border-[#EBEBEB]'
                   }`}
                 >
-                  <p className="text-[10px] font-bold uppercase text-[#545454]">
+                  <p className="text-[10px] font-bold uppercase text-[#545454] truncate">
                     {summary.diff > 0 ? 'Payable (B−A)' : summary.diff < 0 ? 'Refund (A−B)' : 'Net Diff'}
                   </p>
                   <p
-                    className={`text-sm sm:text-base font-extrabold ${
+                    className={`text-sm sm:text-base font-extrabold tabular-nums truncate ${
                       summary.diff > 0 ? 'text-amber-900' : 'text-[#3C9F89]'
                     }`}
                   >
@@ -1363,7 +1349,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               </div>
 
               {/* Payment / Refund Method + Notes */}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-4">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-4 min-w-0">
                 {summary.additionalPay > 0 ? (
                   <select
                     value={paymentMode}
@@ -1401,12 +1387,12 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               </div>
 
               {/* Complete Button */}
-              <div className="lg:col-span-3">
+              <div className="lg:col-span-3 min-w-0">
                 <button
                   type="button"
                   disabled={submitting || !selectedInvoice || summary.selectedLines.length === 0}
                   onClick={handleSubmitExchange}
-                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-extrabold text-white shadow-sm hover:bg-[#3C9F89] disabled:opacity-50 cursor-pointer"
+                  className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-[#318572] disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? (
                     <RiRefreshLine className="h-4 w-4 animate-spin" />
