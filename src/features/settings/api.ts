@@ -70,8 +70,11 @@ export interface WhatsAppIntegrationConfig {
   provider: string;
   category: string;
   apiBaseUrl: string;
+  apiVersion?: string;
   phoneNumberId: string;
   businessAccountId: string;
+  metaAppId?: string;
+  webhookCallbackUrl?: string;
   defaultTemplateName: string;
   defaultLanguageCode: string;
   timeoutMs: number;
@@ -95,8 +98,10 @@ export const whatsappIntegrationApi = {
   save: (input: {
     providerName?: string;
     apiBaseUrl?: string;
+    apiVersion?: string;
     phoneNumberId?: string;
     businessAccountId?: string;
+    metaAppId?: string;
     accessToken?: string;
     defaultTemplateName?: string;
     defaultLanguageCode?: string;

@@ -25,6 +25,7 @@ import {
   type S3IntegrationConfig,
   type WhatsAppIntegrationConfig,
 } from '@/features/settings/api';
+import { WhatsAppBusinessDrawer } from '@/features/settings/components/WhatsAppBusinessDrawer';
 import { useToast } from '@/shared/context/ToastContext';
 
 type DrawerKind = 'gstinapi' | 'whatsapp' | 'msg91' | 's3' | null;
@@ -739,7 +740,31 @@ export const IntegrationsPage: React.FC = () => {
       )}
 
       {/* Right-Side Configuration Drawer */}
-      {activeDrawer && drawerMeta && (
+      {/* Standardized Shared WhatsApp Business Drawer */}
+      <WhatsAppBusinessDrawer
+        open={activeDrawer === 'whatsapp'}
+        onClose={() => setActiveDrawer(null)}
+        config={waConfig}
+        onSave={async (payload) => {
+          const res = await whatsappIntegrationApi.save(payload);
+          setWaConfig(res.config);
+          showToast('WhatsApp Business configuration saved securely.');
+        }}
+        onTest={async () => {
+          try {
+            const res = await whatsappIntegrationApi.test();
+            setWaConfig(res.config);
+            showToast('WhatsApp connection successful.');
+            return { ok: true, message: res.message || 'WhatsApp connection successful.' };
+          } catch (err: any) {
+            if (err?.data?.config) setWaConfig(err.data.config);
+            else void whatsappIntegrationApi.get().then((r) => setWaConfig(r.config)).catch(() => undefined);
+            return { ok: false, message: err?.message || 'WhatsApp connection test failed.' };
+          }
+        }}
+      />
+
+      {activeDrawer && activeDrawer !== 'whatsapp' && drawerMeta && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]">
           <div className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#EBEBEB] px-5 py-4">
@@ -856,150 +881,6 @@ export const IntegrationsPage: React.FC = () => {
                 </>
               )}
 
-              {activeDrawer === 'whatsapp' && (
-                <>
-                  <div>
-                    <label className="mb-1 block font-bold text-[#374151]">Provider Name</label>
-                    <input
-                      type="text"
-                      value={waProviderName}
-                      onChange={(e) => setWaProviderName(e.target.value)}
-                      placeholder="Meta Cloud API"
-                      className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-semibold outline-none focus:border-[#3C9F89]"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-[#374151]">API Base URL</label>
-                    <input
-                      type="url"
-                      required
-                      value={waBaseUrl}
-                      onChange={(e) => setWaBaseUrl(e.target.value)}
-                      placeholder="https://graph.facebook.com/v20.0"
-                      className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-semibold outline-none focus:border-[#3C9F89]"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block font-bold text-[#374151]">Phone Number ID *</label>
-                      <input
-                        type="text"
-                        value={waPhoneNumberId}
-                        onChange={(e) => setWaPhoneNumberId(e.target.value)}
-                        placeholder="e.g. 123456789012345"
-                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-mono font-semibold outline-none focus:border-[#3C9F89]"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-bold text-[#374151]">Business Account ID</label>
-                      <input
-                        type="text"
-                        value={waBusinessAccountId}
-                        onChange={(e) => setWaBusinessAccountId(e.target.value)}
-                        placeholder="WABA ID (optional)"
-                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-mono font-semibold outline-none focus:border-[#3C9F89]"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-[#374151]">
-                      Access Token{' '}
-                      {waConfig?.hasAccessToken && (
-                        <span className="ml-1 font-mono text-[10px] text-[#057A70]">
-                          (Saved: {waConfig.accessTokenMasked} · {waConfig.source === 'env' ? 'ENV' : 'DB'})
-                        </span>
-                      )}
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showWaToken ? 'text' : 'password'}
-                        value={waAccessToken}
-                        onChange={(e) => setWaAccessToken(e.target.value)}
-                        placeholder={waConfig?.hasAccessToken ? 'Leave blank to keep existing token' : 'Enter permanent WhatsApp token'}
-                        autoComplete="new-password"
-                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white pl-3 pr-10 font-mono font-semibold outline-none focus:border-[#3C9F89]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowWaToken((s) => !s)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer"
-                      >
-                        {showWaToken ? <RiEyeOffLine className="h-4 w-4" /> : <RiEyeLine className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1 block font-bold text-[#374151]">Default Template</label>
-                      <input
-                        type="text"
-                        value={waTemplateName}
-                        onChange={(e) => setWaTemplateName(e.target.value)}
-                        placeholder="e.g. invoice_receipt"
-                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-semibold outline-none focus:border-[#3C9F89]"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1 block font-bold text-[#374151]">Language Code</label>
-                      <input
-                        type="text"
-                        value={waLanguageCode}
-                        onChange={(e) => setWaLanguageCode(e.target.value)}
-                        placeholder="en"
-                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-semibold outline-none focus:border-[#3C9F89]"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-[#374151]">
-                      Webhook Verify Token{' '}
-                      {waConfig?.hasWebhookVerifyToken && (
-                        <span className="ml-1 font-mono text-[10px] text-[#057A70]">
-                          (Saved: {waConfig.webhookVerifyTokenMasked})
-                        </span>
-                      )}
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showWaWebhookToken ? 'text' : 'password'}
-                        value={waWebhookToken}
-                        onChange={(e) => setWaWebhookToken(e.target.value)}
-                        placeholder={waConfig?.hasWebhookVerifyToken ? 'Leave blank to keep existing' : 'Optional webhook verify token'}
-                        autoComplete="new-password"
-                        className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white pl-3 pr-10 font-mono font-semibold outline-none focus:border-[#3C9F89]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowWaWebhookToken((s) => !s)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer"
-                      >
-                        {showWaWebhookToken ? <RiEyeOffLine className="h-4 w-4" /> : <RiEyeLine className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="mb-1 block font-bold text-[#374151]">Request Timeout (ms)</label>
-                    <input
-                      type="number"
-                      min={3000}
-                      max={30000}
-                      step={1000}
-                      value={waTimeoutMs}
-                      onChange={(e) => setWaTimeoutMs(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 font-semibold outline-none focus:border-[#3C9F89]"
-                    />
-                  </div>
-                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-3 font-bold text-[#374151]">
-                    <span>Integration Status ({waEnabled ? 'Enabled' : 'Disabled'})</span>
-                    <input
-                      type="checkbox"
-                      checked={waEnabled}
-                      onChange={(e) => setWaEnabled(e.target.checked)}
-                      className="h-4 w-4 rounded accent-[#3C9F89]"
-                    />
-                  </label>
-                </>
-              )}
 
               {activeDrawer === 'msg91' && (
                 <>
