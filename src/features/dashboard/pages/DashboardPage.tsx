@@ -176,8 +176,36 @@ const AdminDashboard: React.FC = () => {
   const [selectedInvoice, setSelectedInvoice] = useState<any | null>(null);
 
   const [purchaseVsSales, setPurchaseVsSales] = useState<PurchaseVsSalesPoint[]>([]);
+  const [pvsRange, setPvsRange] = useState<'FY' | '12M' | '6M' | '3M'>('12M');
+  const [pvsShowPurchase, setPvsShowPurchase] = useState(true);
+  const [pvsShowSales, setPvsShowSales] = useState(true);
   const [topSalesmen, setTopSalesmen] = useState<TopSalesman[]>([]);
   const [inventoryHealth, setInventoryHealth] = useState<InventoryHealth | null>(null);
+
+  const formatMonthLabel = (raw: string) => {
+    const match = /^(\d{4})-(\d{2})/.exec(String(raw || ''));
+    if (!match) return raw;
+    const d = new Date(Number(match[1]), Number(match[2]) - 1, 1);
+    if (Number.isNaN(d.getTime())) return raw;
+    return d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+  };
+
+  const formatCompactInr = (val: number) => {
+    const n = Number(val || 0);
+    if (Math.abs(n) >= 10000000) return `₹${(n / 10000000).toFixed(1)}Cr`;
+    if (Math.abs(n) >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
+    if (Math.abs(n) >= 1000) return `₹${(n / 1000).toFixed(0)}K`;
+    return `₹${n}`;
+  };
+
+  const visiblePurchaseVsSales = useMemo(() => {
+    const sorted = [...purchaseVsSales].sort((a, b) => String(a.month).localeCompare(String(b.month)));
+    const sliceCount = pvsRange === '3M' ? 3 : pvsRange === '6M' ? 6 : pvsRange === '12M' ? 12 : sorted.length;
+    return sorted.slice(-sliceCount).map((row) => ({
+      ...row,
+      monthLabel: formatMonthLabel(row.month),
+    }));
+  }, [purchaseVsSales, pvsRange]);
 
   const activeBranchName = useMemo(() => {
     if (!dashboardBranchId) return 'All Warehouses';
@@ -332,11 +360,11 @@ const AdminDashboard: React.FC = () => {
       )}
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 items-stretch min-w-0">
         {/* Sales Trend Area Chart */}
-        <div className="rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm lg:col-span-2">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
+        <div className="flex min-w-0 flex-col rounded-2xl border border-[#EBEBEB] bg-white p-4 sm:p-5 shadow-sm lg:col-span-2">
+          <div className="mb-3 sm:mb-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+            <div className="min-w-0">
               <h2 className="text-base font-extrabold text-[#242424]">Sales Trend</h2>
               <p className="text-xs font-semibold text-[#545454]">
                 {trendPeriod === 'daily'
@@ -346,15 +374,15 @@ const AdminDashboard: React.FC = () => {
                   : 'Monthly net sales across invoices'}
               </p>
             </div>
-            <div className="inline-flex rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] p-1">
+            <div className="grid w-full grid-cols-3 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] p-1 sm:inline-flex sm:w-auto">
               {(['daily', 'weekly', 'monthly'] as const).map((period) => (
                 <button
                   key={period}
                   type="button"
                   onClick={() => setTrendPeriod(period)}
-                  className={`rounded-lg px-3 py-1 text-xs font-bold capitalize transition-colors ${
+                  className={`rounded-lg px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-bold capitalize transition-colors cursor-pointer ${
                     trendPeriod === period
-                      ? 'bg-[#3BA38B] text-white shadow-sm'
+                      ? 'bg-[#3C9F89] text-white shadow-sm'
                       : 'text-[#545454] hover:text-[#242424]'
                   }`}
                 >
@@ -365,43 +393,58 @@ const AdminDashboard: React.FC = () => {
           </div>
 
           {salesTrend.length === 0 ? (
-            <div className="flex h-64 items-center justify-center rounded-xl bg-[#F8FAFC] text-xs font-semibold text-[#545454]">
+            <div className="flex flex-1 min-h-[220px] items-center justify-center rounded-xl bg-[#F8FAFC] text-xs font-semibold text-[#545454]">
               No sales invoices recorded for this period yet.
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="flex-1 min-h-[220px] sm:min-h-[270px] lg:min-h-[320px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={salesTrend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                <AreaChart data={salesTrend} margin={{ top: 10, right: 10, left: 0, bottom: 4 }}>
                   <defs>
                     <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3BA38B" stopOpacity={0.32} />
-                      <stop offset="95%" stopColor="#3BA38B" stopOpacity={0.02} />
+                      <stop offset="5%" stopColor="#3C9F89" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#3C9F89" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EBEBEB" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#545454' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#545454' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                  <XAxis
+                    dataKey="date"
+                    minTickGap={28}
+                    tick={{ fontSize: 10.5, fill: '#64748B', fontWeight: 600 }}
+                    axisLine={{ stroke: '#E5E7EB' }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tickFormatter={formatCompactInr}
+                    tick={{ fontSize: 10.5, fill: '#64748B', fontWeight: 600 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={52}
+                  />
                   <Tooltip
                     formatter={(val: any, name: any) =>
                       name === 'sales' ? [formatCurrency(Number(val)), 'Sales'] : [val, 'Bills']
                     }
+                    labelStyle={{ fontWeight: 700, color: '#242424', marginBottom: 4 }}
                     contentStyle={{
                       borderRadius: 12,
-                      borderColor: '#EBEBEB',
+                      borderColor: '#E5E7EB',
                       fontSize: 12,
                       fontWeight: 600,
+                      boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
+                      maxWidth: '90vw',
                     }}
                   />
                   <Area
                     type="monotone"
                     dataKey="sales"
-                    stroke="#057A70"
+                    stroke="#3C9F89"
                     strokeWidth={2.5}
                     fill="url(#salesFill)"
                     isAnimationActive={!reducedMotion}
-                    animationDuration={750}
-                    dot={{ r: 3, fill: '#057A70' }}
-                    activeDot={{ r: 5, fill: '#3BA38B', stroke: '#FFFFFF', strokeWidth: 2 }}
+                    animationDuration={650}
+                    dot={{ r: 3.5, fill: '#3C9F89', stroke: '#FFFFFF', strokeWidth: 1.5 }}
+                    activeDot={{ r: 5.5, fill: '#3C9F89', stroke: '#FFFFFF', strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -489,46 +532,125 @@ const AdminDashboard: React.FC = () => {
       </div>
 
       {/* Purchase vs Sales + Inventory Health + Top Salesmen */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 items-stretch min-w-0">
         {/* Purchase vs Sales */}
-        <div className="rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-sm lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
+        <div className="flex min-w-0 flex-col rounded-2xl border border-[#EBEBEB] bg-white p-4 sm:p-5 shadow-sm lg:col-span-2">
+          <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-base font-extrabold text-[#242424]">Purchase vs Sales</h2>
               <p className="text-xs font-semibold text-[#545454]">
-                Monthly procurement compared with retail sales
+                Monthly procurement compared with retail sales.
               </p>
             </div>
-            <RiBarChartBoxLine className="h-4 w-4 text-[#3BA38B]" />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex overflow-hidden rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-0.5 text-[11px] font-bold">
+                {(['3M', '6M', '12M', 'FY'] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setPvsRange(opt)}
+                    className={`rounded-md px-2.5 py-1 transition cursor-pointer ${
+                      pvsRange === opt
+                        ? 'bg-[#3C9F89] text-white shadow-xs'
+                        : 'text-[#545454] hover:text-[#242424]'
+                    }`}
+                  >
+                    {opt === 'FY' ? 'Current FY' : `Last ${opt}`}
+                  </button>
+                ))}
+              </div>
+              <RiBarChartBoxLine className="hidden h-4 w-4 text-[#3C9F89] sm:block" />
+            </div>
           </div>
-          {purchaseVsSales.length === 0 ? (
-            <div className="flex h-52 items-center justify-center rounded-xl bg-[#F8FAFC] text-xs font-semibold text-[#545454]">
+
+          {/* Interactive Legend Toggles */}
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setPvsShowPurchase((v) => !v)}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 transition ${
+                pvsShowPurchase
+                  ? 'border-[#3C9F89]/40 bg-[#EAF6F2] text-[#057A70]'
+                  : 'border-[#E5E7EB] bg-white text-[#94A3B8] line-through'
+              }`}
+            >
+              <span className="h-2.5 w-2.5 rounded-xs bg-[#3C9F89]" />
+              Purchase
+            </button>
+            <button
+              type="button"
+              onClick={() => setPvsShowSales((v) => !v)}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 transition ${
+                pvsShowSales
+                  ? 'border-slate-300 bg-slate-100 text-slate-700'
+                  : 'border-[#E5E7EB] bg-white text-[#94A3B8] line-through'
+              }`}
+            >
+              <span className="h-2.5 w-2.5 rounded-xs bg-[#64748B]" />
+              Sales
+            </button>
+          </div>
+
+          {visiblePurchaseVsSales.length === 0 ? (
+            <div className="flex flex-1 min-h-[240px] items-center justify-center rounded-xl bg-[#F8FAFC] text-xs font-semibold text-[#545454]">
               No monthly sales or purchase bills recorded yet.
             </div>
           ) : (
-            <div className="h-52 w-full">
+            <div className="flex-1 min-h-[250px] sm:min-h-[290px] lg:min-h-[340px] w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={purchaseVsSales} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#EBEBEB" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#545454' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#545454' }} />
-                  <Tooltip formatter={(val: any) => formatCurrency(Number(val))} />
-                  <Bar
-                    dataKey="sales"
-                    name="Sales"
-                    fill="#3BA38B"
-                    radius={[6, 6, 0, 0]}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={750}
+                <BarChart
+                  data={visiblePurchaseVsSales}
+                  margin={{ top: 8, right: 8, left: 0, bottom: 4 }}
+                  barGap={4}
+                  barCategoryGap="24%"
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
+                  <XAxis
+                    dataKey="monthLabel"
+                    tick={{ fontSize: 11, fill: '#64748B', fontWeight: 600 }}
+                    axisLine={{ stroke: '#E5E7EB' }}
+                    tickLine={false}
                   />
-                  <Bar
-                    dataKey="purchase"
-                    name="Purchase"
-                    fill="#FABF14"
-                    radius={[6, 6, 0, 0]}
-                    isAnimationActive={!reducedMotion}
-                    animationDuration={750}
+                  <YAxis
+                    tickFormatter={formatCompactInr}
+                    tick={{ fontSize: 11, fill: '#64748B', fontWeight: 600 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={54}
                   />
+                  <Tooltip
+                    formatter={(val: any, name: any) => [formatCurrency(Number(val)), String(name)]}
+                    labelStyle={{ fontWeight: 700, color: '#242424', marginBottom: 4 }}
+                    contentStyle={{
+                      borderRadius: 12,
+                      borderColor: '#E5E7EB',
+                      fontSize: 12,
+                      boxShadow: '0 8px 24px rgba(15,23,42,0.08)',
+                    }}
+                    cursor={{ fill: '#F0F8F5' }}
+                  />
+                  {pvsShowPurchase && (
+                    <Bar
+                      dataKey="purchase"
+                      name="Purchase"
+                      fill="#3C9F89"
+                      radius={[6, 6, 0, 0]}
+                      maxBarSize={36}
+                      isAnimationActive={!reducedMotion}
+                      animationDuration={650}
+                    />
+                  )}
+                  {pvsShowSales && (
+                    <Bar
+                      dataKey="sales"
+                      name="Sales"
+                      fill="#64748B"
+                      radius={[6, 6, 0, 0]}
+                      maxBarSize={36}
+                      isAnimationActive={!reducedMotion}
+                      animationDuration={650}
+                    />
+                  )}
                 </BarChart>
               </ResponsiveContainer>
             </div>
