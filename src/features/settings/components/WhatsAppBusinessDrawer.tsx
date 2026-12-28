@@ -2,14 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   RiCheckLine,
   RiCloseLine,
-  RiEyeLine,
-  RiEyeOffLine,
   RiFileCopyLine,
   RiPlugLine,
   RiShieldCheckLine,
   RiWhatsappLine,
 } from '@remixicon/react';
 import { CRM_API_BASE } from '@/shared/api/client';
+import { whatsappIntegrationApi } from '@/features/settings/api';
 
 function buildWebhookCallbackUrl(serverUrl: string | undefined, apiBase: string): string {
   const raw = String(serverUrl || '').trim().replace(/\/+$/, '');
@@ -77,14 +76,72 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
   const [webhookVerifyToken, setWebhookVerifyToken] = useState('');
   const [apiVersion, setApiVersion] = useState('v20.0');
 
-  const [showAccessToken, setShowAccessToken] = useState(false);
-  const [showWebhookToken, setShowWebhookToken] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyBusy, setCopyBusy] = useState<string | null>(null);
+
+  const copyField = async (value: string, label: string) => {
+    const text = String(value || '').trim();
+    if (!text) {
+      setError(`${label} is empty.`);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setError(null);
+      setSuccess('Copied successfully');
+      setTimeout(() => setSuccess((cur) => (cur === 'Copied successfully' ? null : cur)), 2500);
+    } catch {
+      setError(`Failed to copy ${label}.`);
+    }
+  };
+
+  const copySecret = async (
+    field: 'accessToken' | 'webhookVerifyToken',
+    typedValue: string,
+    hasSaved: boolean,
+    label: string,
+  ) => {
+    if (typedValue.trim()) {
+      await copyField(typedValue, label);
+      return;
+    }
+    if (!hasSaved) {
+      setError(`${label} is not configured.`);
+      return;
+    }
+    setCopyBusy(field);
+    try {
+      const res = await whatsappIntegrationApi.reveal(field);
+      const val = res.value || '';
+      if (!val) throw new Error(`${label} unavailable.`);
+      await navigator.clipboard.writeText(val);
+      setError(null);
+      setSuccess('Copied successfully');
+      setTimeout(() => setSuccess((cur) => (cur === 'Copied successfully' ? null : cur)), 2500);
+    } catch (err: any) {
+      setError(err?.message || `Failed to copy ${label}.`);
+    } finally {
+      setCopyBusy(null);
+    }
+  };
+
+  const renderCopyBtn = (label: string, onClick: () => void, disabled?: boolean) => (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      title={`Copy ${label}`}
+      aria-label={`Copy ${label}`}
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D1D5DB] bg-white text-[#6B7280] transition hover:border-[#3C9F89] hover:text-[#3C9F89] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+    >
+      <RiFileCopyLine className="h-4 w-4" />
+    </button>
+  );
 
   const initialSnapshot = useMemo(
     () => ({
@@ -104,8 +161,6 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
     setMetaAppId(initialSnapshot.metaAppId);
     setWebhookVerifyToken('');
     setApiVersion(initialSnapshot.apiVersion);
-    setShowAccessToken(false);
-    setShowWebhookToken(false);
     setError(null);
     setSuccess(null);
     setTestResult(null);
@@ -304,10 +359,10 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="relative">
+                    <div className="flex items-center gap-2">
                       <input
                         id="wa-access-token"
-                        type={showAccessToken ? 'text' : 'password'}
+                        type="password"
                         value={accessToken}
                         onChange={(e) => setAccessToken(e.target.value)}
                         autoComplete="new-password"
@@ -316,16 +371,13 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
                             ? 'Leave blank to keep saved secret'
                             : 'Enter permanent Meta access token'
                         }
-                        className="h-10 w-full rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] pl-3.5 pr-10 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
+                        className="h-10 min-w-0 flex-1 rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowAccessToken((v) => !v)}
-                        aria-label={showAccessToken ? 'Hide access token' : 'Show access token'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
-                      >
-                        {showAccessToken ? <RiEyeOffLine className="h-4 w-4" /> : <RiEyeLine className="h-4 w-4" />}
-                      </button>
+                      {renderCopyBtn(
+                        'Access Token',
+                        () => void copySecret('accessToken', accessToken, !!config?.hasAccessToken, 'Access Token'),
+                        copyBusy === 'accessToken' || (!accessToken.trim() && !config?.hasAccessToken),
+                      )}
                     </div>
                   </div>
 
@@ -334,14 +386,17 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
                     <label htmlFor="wa-phone-id" className="mb-1 block text-xs font-bold text-[#374151]">
                       Phone Number ID <span className="text-rose-500">*</span>
                     </label>
-                    <input
-                      id="wa-phone-id"
-                      type="text"
-                      value={phoneNumberId}
-                      onChange={(e) => setPhoneNumberId(e.target.value)}
-                      placeholder="e.g. 123456789012345"
-                      className="h-10 w-full rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
-                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="wa-phone-id"
+                        type="text"
+                        value={phoneNumberId}
+                        onChange={(e) => setPhoneNumberId(e.target.value)}
+                        placeholder="e.g. 123456789012345"
+                        className="h-10 min-w-0 flex-1 rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
+                      />
+                      {renderCopyBtn('Phone Number ID', () => void copyField(phoneNumberId, 'Phone Number ID'), !phoneNumberId.trim())}
+                    </div>
                   </div>
 
                   {/* Business Account ID */}
@@ -349,14 +404,17 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
                     <label htmlFor="wa-business-id" className="mb-1 block text-xs font-bold text-[#374151]">
                       Business Account ID
                     </label>
-                    <input
-                      id="wa-business-id"
-                      type="text"
-                      value={businessAccountId}
-                      onChange={(e) => setBusinessAccountId(e.target.value)}
-                      placeholder="e.g. 987654321098765"
-                      className="h-10 w-full rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
-                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="wa-business-id"
+                        type="text"
+                        value={businessAccountId}
+                        onChange={(e) => setBusinessAccountId(e.target.value)}
+                        placeholder="e.g. 987654321098765"
+                        className="h-10 min-w-0 flex-1 rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
+                      />
+                      {renderCopyBtn('Business Account ID', () => void copyField(businessAccountId, 'Business Account ID'), !businessAccountId.trim())}
+                    </div>
                   </div>
 
                   {/* Meta App ID */}
@@ -364,14 +422,17 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
                     <label htmlFor="wa-app-id" className="mb-1 block text-xs font-bold text-[#374151]">
                       Meta App ID
                     </label>
-                    <input
-                      id="wa-app-id"
-                      type="text"
-                      value={metaAppId}
-                      onChange={(e) => setMetaAppId(e.target.value)}
-                      placeholder="e.g. 112233445566778"
-                      className="h-10 w-full rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
-                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="wa-app-id"
+                        type="text"
+                        value={metaAppId}
+                        onChange={(e) => setMetaAppId(e.target.value)}
+                        placeholder="e.g. 112233445566778"
+                        className="h-10 min-w-0 flex-1 rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
+                      />
+                      {renderCopyBtn('Meta App ID', () => void copyField(metaAppId, 'Meta App ID'), !metaAppId.trim())}
+                    </div>
                   </div>
 
                   {/* Webhook Verify Token */}
@@ -387,10 +448,10 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="relative">
+                    <div className="flex items-center gap-2">
                       <input
                         id="wa-webhook-token"
-                        type={showWebhookToken ? 'text' : 'password'}
+                        type="password"
                         value={webhookVerifyToken}
                         onChange={(e) => setWebhookVerifyToken(e.target.value)}
                         autoComplete="new-password"
@@ -399,16 +460,13 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
                             ? 'Leave blank to keep saved secret'
                             : 'Enter webhook verify token'
                         }
-                        className="h-10 w-full rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] pl-3.5 pr-10 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
+                        className="h-10 min-w-0 flex-1 rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowWebhookToken((v) => !v)}
-                        aria-label={showWebhookToken ? 'Hide webhook verify token' : 'Show webhook verify token'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#1F2937] cursor-pointer"
-                      >
-                        {showWebhookToken ? <RiEyeOffLine className="h-4 w-4" /> : <RiEyeLine className="h-4 w-4" />}
-                      </button>
+                      {renderCopyBtn(
+                        'Webhook Verify Token',
+                        () => void copySecret('webhookVerifyToken', webhookVerifyToken, !!config?.hasWebhookVerifyToken, 'Webhook Verify Token'),
+                        copyBusy === 'webhookVerifyToken' || (!webhookVerifyToken.trim() && !config?.hasWebhookVerifyToken),
+                      )}
                     </div>
                   </div>
 
@@ -417,18 +475,21 @@ export const WhatsAppBusinessDrawer: React.FC<WhatsAppBusinessDrawerProps> = ({
                     <label htmlFor="wa-api-version" className="mb-1 block text-xs font-bold text-[#374151]">
                       API Version
                     </label>
-                    <select
-                      id="wa-api-version"
-                      value={apiVersion}
-                      onChange={(e) => setApiVersion(e.target.value)}
-                      className="h-10 w-full rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
-                    >
-                      {API_VERSIONS.map((v) => (
-                        <option key={v} value={v}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex items-center gap-2">
+                      <select
+                        id="wa-api-version"
+                        value={apiVersion}
+                        onChange={(e) => setApiVersion(e.target.value)}
+                        className="h-10 min-w-0 flex-1 rounded-xl border border-[#D1D5DB] bg-[#F9FAFB] px-3.5 text-xs font-semibold text-[#1F2937] focus:border-[#3C9F89] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/20"
+                      >
+                        {API_VERSIONS.map((v) => (
+                          <option key={v} value={v}>
+                            {v}
+                          </option>
+                        ))}
+                      </select>
+                      {renderCopyBtn('API Version', () => void copyField(apiVersion, 'API Version'))}
+                    </div>
                   </div>
                 </div>
               </div>

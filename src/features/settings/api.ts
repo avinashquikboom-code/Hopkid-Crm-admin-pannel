@@ -62,6 +62,11 @@ export const gstIntegrationApi = {
       '/settings/integrations/gstinapi/test',
       { method: 'POST', body: JSON.stringify({}) }
     ),
+  reveal: () =>
+    apiRequest<{ success: boolean; apiKey: string; source: 'settings' | 'env' | 'none' }>(
+      '/settings/integrations/gstinapi/reveal',
+      { method: 'POST', body: JSON.stringify({}) }
+    ),
 };
 
 export type IntegrationConnectionStatus = GstIntegrationConfig['connectionStatus'];
@@ -123,6 +128,11 @@ export const whatsappIntegrationApi = {
       '/settings/integrations/whatsapp/send-test',
       { method: 'POST', body: JSON.stringify(input) }
     ),
+  reveal: (field: 'accessToken' | 'webhookVerifyToken' = 'accessToken') =>
+    apiRequest<{ success: boolean; value: string; field: string; source: 'settings' | 'env' | 'none' }>(
+      '/settings/integrations/whatsapp/reveal',
+      { method: 'POST', body: JSON.stringify({ field }) }
+    ),
 };
 
 export interface Msg91IntegrationConfig {
@@ -166,6 +176,11 @@ export const msg91IntegrationApi = {
   test: () =>
     apiRequest<{ success: boolean; message: string; balance?: string; config: Msg91IntegrationConfig }>(
       '/settings/integrations/msg91/test',
+      { method: 'POST', body: JSON.stringify({}) }
+    ),
+  reveal: () =>
+    apiRequest<{ success: boolean; value: string; source: 'settings' | 'env' | 'none' }>(
+      '/settings/integrations/msg91/reveal',
       { method: 'POST', body: JSON.stringify({}) }
     ),
 };
@@ -216,6 +231,11 @@ export const s3IntegrationApi = {
     apiRequest<{ success: boolean; message: string; config: S3IntegrationConfig }>(
       '/settings/integrations/s3/test',
       { method: 'POST', body: JSON.stringify({}) }
+    ),
+  reveal: (field: 'secretAccessKey' | 'accessKeyId' = 'secretAccessKey') =>
+    apiRequest<{ success: boolean; value: string; field?: string; source: 'settings' | 'env' | 'none' }>(
+      '/settings/integrations/s3/reveal',
+      { method: 'POST', body: JSON.stringify({ field }) }
     ),
   upload: (file: File, module = 'uploads', access: 'public' | 'private' = 'public') => {
     const fd = new FormData();
