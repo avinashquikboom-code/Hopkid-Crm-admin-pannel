@@ -112,3 +112,31 @@ body {
 .overflow-x-auto {
   -webkit-overflow-scrolling: touch;
 }
+
+/* POS empty-state peeking mascot animation */
+@keyframes pos-peek {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(10px) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(0) rotate(0.8deg);
+  }
+  75% {
+    transform: translateY(6px) rotate(0deg);
+  }
+}
+
+.pos-peek-img {
+  transform-origin: bottom center;
+  animation: pos-peek 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-peek-img {
+    animation: none;
+  }
+}

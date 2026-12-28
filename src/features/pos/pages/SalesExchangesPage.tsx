@@ -546,9 +546,9 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
   }, [embedded]);
 
   return (
-    <div className={embedded ? 'h-full min-w-0 max-w-full overflow-y-auto overflow-x-hidden space-y-3 pr-0.5' : 'min-w-0 max-w-full overflow-x-hidden space-y-4'}>
+    <div className={embedded ? 'flex h-full min-h-0 min-w-0 max-w-full flex-col overflow-hidden' : 'min-w-0 max-w-full overflow-x-hidden space-y-4'}>
       {/* Header */}
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${embedded ? 'shrink-0 border-b border-[#EBEBEB] pb-2.5 mb-2.5' : ''}`}>
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl bg-[#3C9F89] text-white shadow-sm">
             <RiExchangeLine className="h-5 w-5" />
@@ -592,7 +592,8 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
       </div>
 
       {tab === 'NEW' ? (
-        <div className="space-y-4">
+        <div className={embedded ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'space-y-4'}>
+          <div className={embedded ? 'min-h-0 flex-1 overflow-y-auto overflow-x-hidden space-y-3 pr-0.5 pb-2' : 'space-y-4'}>
           {/* Customer Selector Bar — Invoices load ONLY after selecting a customer */}
           <div ref={customerBoxRef} className="relative rounded-2xl border border-[#3C9F89]/30 bg-white p-3 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
@@ -1308,26 +1309,27 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               </div>
             </section>
           </div>
+          </div>
 
-          {/* BOTTOM SETTLEMENT BAR */}
-          <section className="min-w-0 rounded-2xl border border-[#3C9F89]/35 bg-white p-3 sm:p-4 shadow-sm">
-            <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-center lg:gap-4">
+          {/* FIXED BOTTOM SETTLEMENT BAR */}
+          <section className={`min-w-0 rounded-2xl border border-[#3C9F89]/35 bg-white p-3 sm:p-3.5 ${embedded ? 'shrink-0 mt-2 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3.5' : 'shadow-sm sm:p-4'}`}>
+            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-3">
               {/* Totals A / B / Net Difference */}
-              <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 sm:gap-2.5 lg:col-span-5 min-w-0">
-                <div className="min-w-0 rounded-xl bg-[#EBF7F4]/60 px-3 py-2">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2 lg:flex lg:shrink-0 lg:items-stretch lg:gap-2 min-w-0">
+                <div className="min-w-0 rounded-xl bg-[#EBF7F4]/70 px-3 py-1.5 lg:min-w-[116px]">
                   <p className="text-[10px] font-bold uppercase text-[#545454] truncate">Return Total (A)</p>
-                  <p className="text-sm sm:text-base font-extrabold text-[#3C9F89] tabular-nums truncate">
+                  <p className="text-sm font-extrabold text-[#3C9F89] tabular-nums truncate">
                     {formatCurrency(summary.returnCredit)}
                   </p>
                 </div>
-                <div className="min-w-0 rounded-xl bg-[#F8FAFC] px-3 py-2">
+                <div className="min-w-0 rounded-xl bg-[#F8FAFC] border border-[#EBEBEB] px-3 py-1.5 lg:min-w-[110px]">
                   <p className="text-[10px] font-bold uppercase text-[#545454] truncate">New Total (B)</p>
-                  <p className="text-sm sm:text-base font-extrabold text-[#242424] tabular-nums truncate">
+                  <p className="text-sm font-extrabold text-[#242424] tabular-nums truncate">
                     {formatCurrency(summary.newTotal)}
                   </p>
                 </div>
                 <div
-                  className={`min-w-0 rounded-xl px-3 py-2 ${
+                  className={`min-w-0 rounded-xl px-3 py-1.5 lg:min-w-[110px] ${
                     summary.diff > 0
                       ? 'bg-amber-50 border border-amber-200'
                       : summary.diff < 0
@@ -1339,7 +1341,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                     {summary.diff > 0 ? 'Payable (B−A)' : summary.diff < 0 ? 'Refund (A−B)' : 'Net Diff'}
                   </p>
                   <p
-                    className={`text-sm sm:text-base font-extrabold tabular-nums truncate ${
+                    className={`text-sm font-extrabold tabular-nums truncate ${
                       summary.diff > 0 ? 'text-amber-900' : 'text-[#3C9F89]'
                     }`}
                   >
@@ -1349,12 +1351,12 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
               </div>
 
               {/* Payment / Refund Method + Notes */}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-4 min-w-0">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-1 lg:items-center min-w-0">
                 {summary.additionalPay > 0 ? (
                   <select
                     value={paymentMode}
                     onChange={(e) => setPaymentMode(e.target.value as any)}
-                    className="h-10 rounded-xl border border-amber-300 bg-amber-50 px-3 text-xs font-bold text-amber-900"
+                    className="h-10 shrink-0 rounded-xl border border-amber-300 bg-amber-50 px-3 text-xs font-bold text-amber-900 lg:w-[156px]"
                   >
                     <option value="CASH">Collect Cash</option>
                     <option value="UPI">Collect UPI</option>
@@ -1365,7 +1367,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   <select
                     value={refundMethod}
                     onChange={(e) => setRefundMethod(e.target.value as any)}
-                    className="h-10 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4] px-3 text-xs font-bold text-[#3C9F89]"
+                    className="h-10 shrink-0 rounded-xl border border-[#3C9F89]/40 bg-[#EBF7F4] px-3 text-xs font-bold text-[#3C9F89] lg:w-[168px]"
                   >
                     <option value="CASH">Refund Cash</option>
                     <option value="UPI">Refund UPI</option>
@@ -1373,7 +1375,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                     {selectedInvoice?.customer_id && <option value="STORE_CREDIT">Issue Store Credit</option>}
                   </select>
                 ) : (
-                  <div className="flex h-10 items-center justify-center rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-bold text-[#3C9F89]">
+                  <div className="flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-bold text-[#3C9F89] whitespace-nowrap">
                     Even Exchange — ₹0.00
                   </div>
                 )}
@@ -1382,17 +1384,17 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Exchange remarks (optional)..."
-                  className="h-10 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-semibold outline-none focus:border-[#3C9F89]"
+                  className="h-10 min-w-0 w-full flex-1 rounded-xl border border-[#EBEBEB] bg-[#F8FAFC] px-3 text-xs font-semibold outline-none focus:border-[#3C9F89]"
                 />
               </div>
 
               {/* Complete Button */}
-              <div className="lg:col-span-3 min-w-0">
+              <div className="shrink-0 lg:w-auto">
                 <button
                   type="button"
                   disabled={submitting || !selectedInvoice || summary.selectedLines.length === 0}
                   onClick={handleSubmitExchange}
-                  className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-[#318572] disabled:opacity-50 cursor-pointer"
+                  className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#3C9F89] px-5 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-[#318572] disabled:opacity-50 cursor-pointer whitespace-nowrap lg:w-auto"
                 >
                   {submitting ? (
                     <RiRefreshLine className="h-4 w-4 animate-spin" />
@@ -1407,7 +1409,7 @@ export const SalesExchangesPage: React.FC<SalesExchangesPageProps> = ({ embedded
         </div>
       ) : (
         /* History Tab */
-        <div className="space-y-4">
+        <div className={embedded ? 'min-h-0 flex-1 overflow-y-auto overflow-x-hidden space-y-4 pr-0.5' : 'space-y-4'}>
           <div className="rounded-2xl border border-[#EBEBEB] bg-white p-4 shadow-sm grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <input
               value={historySearch}
