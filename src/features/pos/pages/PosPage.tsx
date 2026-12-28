@@ -135,12 +135,12 @@ export const PosPage: React.FC = () => {
   const [selectedSalesmanId, setSelectedSalesmanId] = useState<number | ''>('');
   const [salesmanError, setSalesmanError] = useState(false);
   const salesmanRef = useRef<SearchableSalesmanDropdownHandle>(null);
+  const autoOpenedSalesmanRef = useRef(false);
 
   const requireSalesman = () => {
     if (selectedSalesmanId) return true;
     setSalesmanError(true);
-    setProductResults([]);
-    showToast('Please select a salesman first.', 'error');
+    showToast('Please select a salesman to continue billing.', 'error');
     salesmanRef.current?.focusAndOpen();
     return false;
   };
@@ -172,6 +172,17 @@ export const PosPage: React.FC = () => {
   const [addCustomerSaving, setAddCustomerSaving] = useState(false);
 
   const [billItems, setBillItems] = useState<BillItem[]>([]);
+
+  useEffect(() => {
+    if (billItems.length > 0 && !selectedSalesmanId) {
+      if (!autoOpenedSalesmanRef.current) {
+        autoOpenedSalesmanRef.current = true;
+        salesmanRef.current?.focusAndOpen();
+      }
+    } else {
+      autoOpenedSalesmanRef.current = false;
+    }
+  }, [billItems.length, selectedSalesmanId]);
   const [flatDiscount, setFlatDiscount] = useState(0);
   const [autoRoundOff, setAutoRoundOff] = useState(true);
   const [manualRoundOff, setManualRoundOff] = useState('');
@@ -389,7 +400,7 @@ export const PosPage: React.FC = () => {
   }, [activeBranchId]);
 
   useEffect(() => {
-    if (!selectedSalesmanId || !productQuery.trim()) {
+    if (!productQuery.trim()) {
       setProductResults([]);
       return;
     }
@@ -400,10 +411,9 @@ export const PosPage: React.FC = () => {
         .catch(() => setProductResults([]));
     }, 180);
     return () => clearTimeout(t);
-  }, [productQuery, activeBranchId, selectedSalesmanId]);
+  }, [productQuery, activeBranchId]);
 
   const addVariantToBill = (v: any) => {
-    if (!requireSalesman()) return;
     if (v.is_active === false) {
       showToast(`${v.product_name} (${v.item_code}) is inactive and cannot be billed`, 'error');
       return;
@@ -439,7 +449,7 @@ export const PosPage: React.FC = () => {
           discount_percent: 0,
           additional_discount_percent: 0,
           tax_rate: Number(v.tax_rate || 0),
-          salesman_id: selectedSalesmanId,
+          salesman_id: selectedSalesmanId || '',
         },
       ];
     });
@@ -447,7 +457,6 @@ export const PosPage: React.FC = () => {
 
   const handleBarcodeScan = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!requireSalesman()) return;
     const code = String(barcodeQuery || '').trim();
     if (!code || barcodeInFlightRef.current) return;
     barcodeInFlightRef.current = true;
@@ -1388,18 +1397,10 @@ export const PosPage: React.FC = () => {
                 value={productQuery}
                 disabled={isOnlineOrder}
                 title={isOnlineOrder ? ONLINE_EDIT_TOOLTIP : 'Scan barcode or search by Product Name, SKU, or Item Code'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (val.trim() && !selectedSalesmanId) {
-                    requireSalesman();
-                    return;
-                  }
-                  setProductQuery(val);
-                }}
+                onChange={(e) => setProductQuery(e.target.value)}
                 onKeyDown={async (e) => {
                   if (e.key !== 'Enter') return;
                   e.preventDefault();
-                  if (!requireSalesman()) return;
                   const q = String(productQuery || '').trim();
                   if (!q || barcodeInFlightRef.current) return;
                   const ql = q.toLowerCase();
@@ -1459,7 +1460,7 @@ export const PosPage: React.FC = () => {
                     barcodeInFlightRef.current = false;
                   }
                 }}
-                placeholder={selectedSalesmanId ? 'Scan Barcode or Search Product Name / SKU / Item Code...' : 'Select a salesman first to scan or search products...'}
+                placeholder="Scan Barcode or Search Product Name / SKU / Item Code..."
                 className="w-full rounded-xl border border-[#E5E0D5] bg-white py-2 pl-9 pr-3 text-xs font-semibold text-[#111827] placeholder:text-[#9CA3AF] transition-all focus:border-[#3C9F89] focus:outline-none focus:ring-2 focus:ring-[#3C9F89]/15 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {productResults.length > 0 && (
@@ -1768,7 +1769,7 @@ export const PosPage: React.FC = () => {
                 </tbody>
                 )}
               </table>
-              {billItems.length === 0 && (
+              {billItems.length === 0 ? (
                 <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
                   <img
                     src="/empty-pos-cart.png"
@@ -1782,7 +1783,15 @@ export const PosPage: React.FC = () => {
                     Scan a barcode or search a product above to start building this bill.
                   </p>
                 </div>
-              )}
+              ) : !selectedSalesmanId ? (
+                <div className="mt-auto flex shrink-0 flex-col items-start justify-end overflow-hidden pt-4 pl-5 pb-0 sm:pl-8 md:pl-10">
+                  <img
+                    src="/pos-select-salesman.png"
+                    alt="Please select a salesman to continue billing"
+                    className="pos-peek-img h-auto w-[150px] object-contain select-none sm:w-[170px] md:w-[190px]"
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
 
