@@ -75,6 +75,33 @@ const WebhooksPage = page(() => import('@/features/settings/pages/WebhooksPage')
 const ActivityLogsPage = page(() => import('@/features/settings/pages/ActivityLogsPage'), 'ActivityLogsPage');
 const OnlineOrdersPage = page(() => import('@/features/online-orders/pages/OnlineOrdersPage'), 'OnlineOrdersPage');
 
+// HQ Accountant Department
+const AccountantDashboardPage = page(() => import('@/features/accounting/pages/AccountantDashboardPage'), 'AccountantDashboardPage');
+const AccountingSalesPage = page(() => import('@/features/accounting/pages/AccountingSalesPage'), 'AccountingSalesPage');
+const AccountingPurchasesPage = page(() => import('@/features/accounting/pages/AccountingPurchasesPage'), 'AccountingPurchasesPage');
+const AccountingPaymentsPage = page(() => import('@/features/accounting/pages/AccountingPaymentsPage'), 'AccountingPaymentsPage');
+const CustomerReceivablesPage = page(() => import('@/features/accounting/pages/CustomerReceivablesPage'), 'CustomerReceivablesPage');
+const SupplierPayablesPage = page(() => import('@/features/accounting/pages/SupplierPayablesPage'), 'SupplierPayablesPage');
+const CreditDebitNotesPage = page(() => import('@/features/accounting/pages/CreditDebitNotesPage'), 'CreditDebitNotesPage');
+const AccountingExpensesPage = page(() => import('@/features/accounting/pages/AccountingExpensesPage'), 'AccountingExpensesPage');
+const GstTaxationPage = page(() => import('@/features/accounting/pages/GstTaxationPage'), 'GstTaxationPage');
+const BankReconciliationPage = page(() => import('@/features/accounting/pages/BankReconciliationPage'), 'BankReconciliationPage');
+const FinancialReportsPage = page(() => import('@/features/accounting/pages/FinancialReportsPage'), 'FinancialReportsPage');
+const AccountingAuditLogsPage = page(() => import('@/features/accounting/pages/AccountingAuditLogsPage'), 'AccountingAuditLogsPage');
+
+// HQ Audit & Compliance
+const AuditPlansPage = page(() => import('@/features/audit/pages/AuditPlansPage'), 'AuditPlansPage');
+const GstAuditPage = page(() => import('@/features/audit/pages/GstAuditPage'), 'GstAuditPage');
+const PurchaseSalesAuditPage = page(() => import('@/features/audit/pages/PurchaseSalesAuditPage'), 'PurchaseSalesAuditPage');
+const PaymentBankAuditPage = page(() => import('@/features/audit/pages/PaymentBankAuditPage'), 'PaymentBankAuditPage');
+const ExpenseAuditPage = page(() => import('@/features/audit/pages/ExpenseAuditPage'), 'ExpenseAuditPage');
+const InventoryStockAuditPage = page(() => import('@/features/audit/pages/InventoryStockAuditPage'), 'InventoryStockAuditPage');
+const TaxCompliancePage = page(() => import('@/features/audit/pages/TaxCompliancePage'), 'TaxCompliancePage');
+const AuditFindingsPage = page(() => import('@/features/audit/pages/AuditFindingsPage'), 'AuditFindingsPage');
+const AuditDocumentsPage = page(() => import('@/features/audit/pages/AuditDocumentsPage'), 'AuditDocumentsPage');
+const AuditTrailPage = page(() => import('@/features/audit/pages/AuditTrailPage'), 'AuditTrailPage');
+const AuditReportsPage = page(() => import('@/features/audit/pages/AuditReportsPage'), 'AuditReportsPage');
+
 export const PosPage = page(() => import('@/features/pos/pages/PosPage'), 'PosPage');
 const PosOrdersPage = page(() => import('@/features/pos/pages/PosOrdersPage'), 'PosOrdersPage');
 
@@ -241,6 +268,36 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/ecommerce/orders', element: <OnlineOrdersPage /> },
   { path: '/orders/online', element: <OnlineOrdersPage /> },
   { path: '/ecommerce/live-products', element: <ProductsPage /> },
+
+  // HQ Accountant Department
+  { path: '/accounting', element: <AccountantDashboardPage /> },
+  { path: '/accounting/dashboard', element: <AccountantDashboardPage /> },
+  { path: '/accounting/sales', element: <AccountingSalesPage /> },
+  { path: '/accounting/purchases', element: <AccountingPurchasesPage /> },
+  { path: '/accounting/payments', element: <AccountingPaymentsPage /> },
+  { path: '/accounting/receivables', element: <CustomerReceivablesPage /> },
+  { path: '/accounting/payables', element: <SupplierPayablesPage /> },
+  { path: '/accounting/notes', element: <CreditDebitNotesPage /> },
+  { path: '/accounting/expenses', element: <AccountingExpensesPage /> },
+  { path: '/accounting/gst', element: <GstTaxationPage /> },
+  { path: '/accounting/bank-reconciliation', element: <BankReconciliationPage /> },
+  { path: '/accounting/reports', element: <FinancialReportsPage /> },
+  { path: '/accounting/audit-logs', element: <AccountingAuditLogsPage /> },
+
+  // HQ Audit & Compliance
+  { path: '/audit', element: <AuditPlansPage auditType="INTERNAL" /> },
+  { path: '/audit/internal', element: <AuditPlansPage auditType="INTERNAL" /> },
+  { path: '/audit/external-ca', element: <AuditPlansPage auditType="EXTERNAL_CA" /> },
+  { path: '/audit/gst', element: <GstAuditPage /> },
+  { path: '/audit/purchase-sales', element: <PurchaseSalesAuditPage /> },
+  { path: '/audit/payment-bank', element: <PaymentBankAuditPage /> },
+  { path: '/audit/expenses', element: <ExpenseAuditPage /> },
+  { path: '/audit/inventory-stock', element: <InventoryStockAuditPage /> },
+  { path: '/audit/tax-compliance', element: <TaxCompliancePage /> },
+  { path: '/audit/findings', element: <AuditFindingsPage /> },
+  { path: '/audit/documents', element: <AuditDocumentsPage /> },
+  { path: '/audit/trail', element: <AuditTrailPage /> },
+  { path: '/audit/reports', element: <AuditReportsPage /> },
 
   // Manage
   { path: '/manage/manual-barcode', element: <ManageVariantOpsPage mode="barcode" title="Manual Barcode Entry" subtitle="Assign or update variant barcodes" /> },
