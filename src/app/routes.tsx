@@ -21,10 +21,14 @@ const EmployeeMasterFormPage = page(() => import('@/features/masters/pages/Emplo
 
 const lookups = () => import('@/features/inventory/pages/InventoryLookupPages');
 const BrandsPage = page(lookups, 'BrandsPage');
-const DepartmentsPage = page(lookups, 'DepartmentsPage');
-const ColorsPage = page(lookups, 'ColorsPage');
-const SizesPage = page(lookups, 'SizesPage');
-const SizeGroupsPage = page(lookups, 'SizeGroupsPage');
+const DepartmentsPage = page(() => import('@/features/masters/pages/DepartmentsPage'), 'DepartmentsPage');
+const DepartmentFormPage = page(() => import('@/features/masters/pages/DepartmentFormPage'), 'DepartmentFormPage');
+const ColorsPage = page(() => import('@/features/masters/pages/ColorsPage'), 'ColorsPage');
+const ColorFormPage = page(() => import('@/features/masters/pages/ColorFormPage'), 'ColorFormPage');
+const SizesPage = page(() => import('@/features/masters/pages/SizesPage'), 'SizesPage');
+const SizeFormPage = page(() => import('@/features/masters/pages/SizeFormPage'), 'SizeFormPage');
+const SizeGroupsPage = page(() => import('@/features/masters/pages/SizeGroupsPage'), 'SizeGroupsPage');
+const SizeGroupFormPage = page(() => import('@/features/masters/pages/SizeGroupFormPage'), 'SizeGroupFormPage');
 const CategoriesPage = page(() => import('@/features/inventory/pages/CategoriesPage'), 'CategoriesPage');
 const CategoryFormPage = page(() => import('@/features/inventory/pages/CategoryFormPage'), 'CategoryFormPage');
 const SubCategoriesPage = page(() => import('@/features/inventory/pages/SubCategoriesPage'), 'SubCategoriesPage');
@@ -126,6 +130,10 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/masters/coupons', element: <CouponsPage /> },
   { path: '/masters/loyalty-rules', element: <LoyaltyRulesPage /> },
   { path: '/masters/expense-types', element: <ExpenseTypesPage /> },
+  { path: '/Department/DepartmentList', element: <DepartmentsPage /> },
+  { path: '/Department/AddDepartment', element: <DepartmentFormPage /> },
+  { path: '/Department/EditDepartment/:id', element: <DepartmentFormPage /> },
+  { path: '/masters/departments', element: <DepartmentsPage /> },
   { path: '/ExpenseType/ExpenseTypeList', element: <ExpenseTypesPage /> },
   { path: '/ExpenseType/AddExpenseType', element: <ExpenseTypeFormPage /> },
   { path: '/ExpenseType/EditExpenseType/:id', element: <ExpenseTypeFormPage /> },
@@ -140,8 +148,14 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/inventory/brands', element: <BrandsPage /> },
   { path: '/inventory/departments', element: <DepartmentsPage /> },
   { path: '/inventory/colors', element: <ColorsPage /> },
+  { path: '/inventory/colors/add', element: <ColorFormPage /> },
+  { path: '/inventory/colors/:id/edit', element: <ColorFormPage /> },
   { path: '/inventory/sizes', element: <SizesPage /> },
+  { path: '/inventory/sizes/add', element: <SizeFormPage /> },
+  { path: '/inventory/sizes/edit/:id', element: <SizeFormPage /> },
   { path: '/inventory/size-groups', element: <SizeGroupsPage /> },
+  { path: '/inventory/size-groups/add', element: <SizeGroupFormPage /> },
+  { path: '/inventory/size-groups/edit/:id', element: <SizeGroupFormPage /> },
   { path: '/inventory/categories', element: <CategoriesPage /> },
   { path: '/inventory/categories/new', element: <CategoryFormPage /> },
   { path: '/inventory/categories/:id/edit', element: <CategoryFormPage /> },

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import type { ColumnDef } from '@tanstack/react-table';
 import { RiAddLine, RiDeleteBinLine, RiEditLine, RiFileExcel2Line } from '@remixicon/react';
 import { apiRequest } from '@/shared/api/client';
@@ -117,6 +117,7 @@ export const ExpenseTypesPage: React.FC = () => {
     () => [
       {
         id: 'actions',
+        size: 20,
         enableSorting: false,
         header: 'Action',
         meta: { align: 'center' },
@@ -127,9 +128,10 @@ export const ExpenseTypesPage: React.FC = () => {
                 type="button"
                 onClick={() => navigate(`/ExpenseType/EditExpenseType/${row.original.id}`)}
                 title="Edit Expense Type"
-                className="rounded-lg p-1.5 text-[#3C9F89] hover:bg-[#EAF6F2]"
+                aria-label={`Edit ${row.original.name}`}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#3C9F89] transition-colors hover:bg-[#EAF6F2]"
               >
-                <RiEditLine className="h-4 w-4" />
+                <RiEditLine className="h-4 w-4 shrink-0" />
               </button>
             )}
             {canDelete && (
@@ -137,9 +139,10 @@ export const ExpenseTypesPage: React.FC = () => {
                 type="button"
                 onClick={() => setDeleteTarget(row.original)}
                 title="Delete Expense Type"
-                className="rounded-lg p-1.5 text-[#DC3545] hover:bg-rose-50"
+                aria-label={`Delete ${row.original.name}`}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#DC3545] transition-colors hover:bg-rose-50"
               >
-                <RiDeleteBinLine className="h-4 w-4" />
+                <RiDeleteBinLine className="h-4 w-4 shrink-0" />
               </button>
             )}
           </div>
@@ -147,17 +150,28 @@ export const ExpenseTypesPage: React.FC = () => {
       },
       {
         accessorKey: 'name',
+        size: 60,
         header: 'Expense Type',
-        cell: ({ getValue }) => <span className="font-bold text-[#30343B]">{String(getValue() || '—')}</span>,
+        meta: { align: 'left' },
+        cell: ({ getValue }) => (
+          <span className="block break-words font-bold text-[#30343B]">
+            {String(getValue() || '—')}
+          </span>
+        ),
       },
       {
         id: 'active',
+        size: 20,
         accessorFn: (r) => (Number(r.active ?? 1) === 1 ? 'Yes' : 'No'),
         header: 'Is Active',
         meta: { align: 'center' },
         cell: ({ row }) => {
           const isActive = Number(row.original.active ?? 1) === 1;
-          return <StatusBadge tone={isActive ? 'success' : 'neutral'}>{isActive ? 'Yes' : 'No'}</StatusBadge>;
+          return (
+            <div className="flex items-center justify-center">
+              <StatusBadge tone={isActive ? 'success' : 'neutral'}>{isActive ? 'Yes' : 'No'}</StatusBadge>
+            </div>
+          );
         },
       },
     ],
@@ -169,7 +183,7 @@ export const ExpenseTypesPage: React.FC = () => {
 
       {/* Main White Card */}
       <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[#E5E7EB] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
           <h1 className="text-xl font-bold tracking-tight text-[#30343B]">Expense Type List</h1>
           <div className="flex flex-wrap items-center gap-2">
             <PrimaryButton variant="export" onClick={handleExportCsv}>
