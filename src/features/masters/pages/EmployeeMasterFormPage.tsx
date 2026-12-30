@@ -10,6 +10,7 @@ import {
 import { SearchableSelect, type SearchableOption } from '@/shared/components/SearchableSelect';
 import { useToast } from '@/shared/context/ToastContext';
 import { branchesApi, employeesApi } from '@/features/masters/api';
+import { apiRequest } from '@/shared/api/client';
 
 interface EmployeeFormData {
   branchId: string;
@@ -25,6 +26,7 @@ interface EmployeeFormData {
   commissionPercentage: string;
   address: string;
   designation: string;
+  departmentId: string;
   isActive: boolean;
 }
 
@@ -42,6 +44,7 @@ const INITIAL_FORM: EmployeeFormData = {
   commissionPercentage: '',
   address: '',
   designation: 'Sales Executive',
+  departmentId: '',
   isActive: true,
 };
 
@@ -66,6 +69,7 @@ export const EmployeeMasterFormPage: React.FC = () => {
   const isEdit = Boolean(id);
   const [form, setForm] = useState<EmployeeFormData>(INITIAL_FORM);
   const [branches, setBranches] = useState<Array<{ id: number; code: string; name: string; active: number }>>([]);
+  const [departments, setDepartments] = useState<Array<{ id: number; name: string; isActive?: boolean }>>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -92,7 +96,10 @@ export const EmployeeMasterFormPage: React.FC = () => {
       try {
         // Fetch active branches dynamically for assignment
         const brQs = new URLSearchParams({ status: 'ACTIVE', limit: '100', page: '1' });
-        const brRes = await branchesApi.list(brQs);
+        const [brRes, deptRes] = await Promise.all([
+          branchesApi.list(brQs),
+          apiRequest<{ items?: Array<{ id: number; name: string; departmentName?: string; isActive?: boolean; active?: number }> }>('/masters/departments?isActive=1&limit=200'),
+        ]);
         if (cancelled) return;
         const brItems = (brRes.data?.items || brRes.items || []) as Array<{
           id: number;
@@ -101,6 +108,12 @@ export const EmployeeMasterFormPage: React.FC = () => {
           active: number;
         }>;
         setBranches(brItems);
+        const deptItems = (deptRes?.items || []).map((d) => ({
+          id: d.id,
+          name: d.departmentName || d.name,
+          isActive: d.isActive !== undefined ? d.isActive : Number(d.active ?? 1) === 1,
+        }));
+        setDepartments(deptItems);
 
         if (isEdit && id) {
           const empRes = await employeesApi.get(Number(id));
@@ -121,6 +134,9 @@ export const EmployeeMasterFormPage: React.FC = () => {
             ]);
           }
 
+          const matchedDept = e.department
+            ? deptItems.find((d) => d.name.toLowerCase() === String(e.department).toLowerCase())
+            : undefined;
           setForm({
             branchId: e.branchId ? String(e.branchId) : '',
             employeeCode: e.employeeCode || '',
@@ -138,6 +154,7 @@ export const EmployeeMasterFormPage: React.FC = () => {
                 : '0',
             address: e.address || '',
             designation: e.designation && e.designation !== '—' ? e.designation : 'Sales Executive',
+            departmentId: matchedDept ? String(matchedDept.id) : '',
             isActive: e.isActive !== false && e.status !== 'INACTIVE',
           });
           setDirty(false);
@@ -174,6 +191,11 @@ export const EmployeeMasterFormPage: React.FC = () => {
         sublabel: b.code ? (b.active === 0 ? `${b.code} · Inactive` : b.code) : undefined,
       })),
     [branches]
+  );
+
+  const departmentOptions = useMemo<SearchableOption[]>(
+    () => departments.map((d) => ({ value: String(d.id), label: d.name })),
+    [departments],
   );
 
   const validate = (): boolean => {
@@ -240,6 +262,7 @@ export const EmployeeMasterFormPage: React.FC = () => {
         commissionPercentage: Number(form.commissionPercentage),
         address: form.address.trim(),
         designation: form.designation.trim() || 'Sales Executive',
+        departmentId: form.departmentId ? Number(form.departmentId) : null,
         status: form.isActive ? 'active' : 'inactive',
         isActive: form.isActive,
       };
@@ -529,6 +552,17 @@ export const EmployeeMasterFormPage: React.FC = () => {
                 onChange={(e) => setField('designation', e.target.value)}
                 placeholder="Sales Executive"
                 className={INPUT_CLS}
+              />
+            </div>
+
+            {/* Department (from Department Master) */}
+            <div>
+              <label className={LABEL_CLS}>Department</label>
+              <SearchableSelect
+                value={form.departmentId}
+                onChange={(val) => setField('departmentId', val)}
+                options={departmentOptions}
+                placeholder="Select Department"
               />
             </div>
 

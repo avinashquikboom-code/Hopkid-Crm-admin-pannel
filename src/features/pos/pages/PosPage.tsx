@@ -1784,11 +1784,24 @@ export const PosPage: React.FC = () => {
                   </p>
                 </div>
               ) : !selectedSalesmanId ? (
-                <div className="mt-auto flex shrink-0 flex-col items-start justify-end overflow-hidden pt-4 pl-5 pb-0 sm:pl-8 md:pl-10">
+                <div className="mt-auto flex shrink-0 items-end justify-start pt-3 pb-2 pl-4 sm:pl-6 md:pl-8">
                   <img
-                    src="/pos-select-salesman.png"
+                    src={
+                      billItems.length >= 3
+                        ? '/pos-select-salesman-3.png'
+                        : billItems.length === 2
+                          ? '/pos-select-salesman-2.png'
+                          : '/pos-select-salesman.png'
+                    }
                     alt="Please select a salesman to continue billing"
-                    className="pos-peek-img h-auto w-[150px] object-contain select-none sm:w-[170px] md:w-[190px]"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className={`pos-peek-img w-auto object-contain object-bottom select-none ${
+                      billItems.length >= 2
+                        ? 'h-[135px] sm:h-[160px] md:h-[180px] max-w-[155px]'
+                        : 'h-[95px] sm:h-[110px] md:h-[125px] max-w-[190px]'
+                    }`}
                   />
                 </div>
               ) : null}

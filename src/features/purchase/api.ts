@@ -39,8 +39,37 @@ export interface PurchaseReturnInput {
 }
 
 export const purchaseApi = {
-  list: async (query: { search?: string; branchId?: number | null; supplierId?: number | null }) =>
+  list: async (query: {
+    search?: string;
+    branchId?: number | null;
+    supplierId?: number | null;
+    date?: string;
+    supplierBillNo?: string;
+    purchaseBillNo?: string;
+  }) =>
     (await http.get('/purchases', listOf(purchaseSchema), query)).items,
+  listRaw: (query: {
+    search?: string;
+    branchId?: number | null;
+    supplierId?: number | null;
+    date?: string;
+    supplierBillNo?: string;
+    purchaseBillNo?: string;
+    page?: number;
+    limit?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    Object.entries(query).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    return apiRequest<{
+      items: Array<Record<string, any>>;
+      total: number;
+      page?: number;
+      limit?: number;
+      totalPages?: number;
+    }>(`/purchases${qs.toString() ? `?${qs}` : ''}`);
+  },
   listPrevious: (query: { search?: string; branchId?: number | null; supplierId?: number | null }) => {
     const qs = new URLSearchParams();
     Object.entries(query).forEach(([k, v]) => {
@@ -60,7 +89,14 @@ export const purchaseApi = {
     });
     return res.data?.url || res.url || '';
   },
-  exportCsv: async (query: { search?: string; branchId?: number | null } = {}) => {
+  exportCsv: async (query: {
+    search?: string;
+    branchId?: number | null;
+    supplierId?: number | null;
+    date?: string;
+    supplierBillNo?: string;
+    purchaseBillNo?: string;
+  } = {}) => {
     const qs = new URLSearchParams();
     Object.entries(query).forEach(([k, v]) => {
       if (v !== undefined && v !== null && String(v).trim() !== '') qs.set(k, String(v).trim());

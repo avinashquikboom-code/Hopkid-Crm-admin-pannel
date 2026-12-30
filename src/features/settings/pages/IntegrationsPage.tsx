@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  RiBankCardLine,
   RiCheckLine,
   RiCloseLine,
   RiCloudLine,
@@ -15,17 +16,20 @@ import {
 import {
   gstIntegrationApi,
   msg91IntegrationApi,
+  razorpayIntegrationApi,
   s3IntegrationApi,
   settingsApi,
   whatsappIntegrationApi,
   type GstIntegrationConfig,
   type IntegrationConnectionStatus,
   type Msg91IntegrationConfig,
+  type RazorpayIntegrationConfig,
   type S3IntegrationConfig,
   type WhatsAppIntegrationConfig,
 } from '@/features/settings/api';
 import { WhatsAppBusinessDrawer } from '@/features/settings/components/WhatsAppBusinessDrawer';
 import { TestWhatsAppModal } from '@/features/settings/components/TestWhatsAppModal';
+import { RazorpayDrawer } from '@/features/settings/components/RazorpayDrawer';
 import { useToast } from '@/shared/context/ToastContext';
 
 type DrawerKind = 'gstinapi' | 'whatsapp' | 'msg91' | 's3' | null;
@@ -124,6 +128,10 @@ export const IntegrationsPage: React.FC = () => {
   const [waTestOpen, setWaTestOpen] = useState(false);
   const [msg91Config, setMsg91Config] = useState<Msg91IntegrationConfig | null>(null);
   const [s3Config, setS3Config] = useState<S3IntegrationConfig | null>(null);
+  const [rzpConfig, setRzpConfig] = useState<RazorpayIntegrationConfig | null>(null);
+  const [rzpDrawerOpen, setRzpDrawerOpen] = useState(false);
+  const [rzpTesting, setRzpTesting] = useState(false);
+  const [rzpToggling, setRzpToggling] = useState(false);
   const [loading, setLoading] = useState(true);
   const [toggling, setToggling] = useState<DrawerKind>(null);
 
@@ -179,11 +187,12 @@ export const IntegrationsPage: React.FC = () => {
   const loadAll = async () => {
     setLoading(true);
     try {
-      const [gstRes, waRes, msg91Res, s3Res, misc] = await Promise.allSettled([
+      const [gstRes, waRes, msg91Res, s3Res, rzpRes, misc] = await Promise.allSettled([
         gstIntegrationApi.get(),
         whatsappIntegrationApi.get(),
         msg91IntegrationApi.get(),
         s3IntegrationApi.get(),
+        razorpayIntegrationApi.get(),
         settingsApi.get('integrations'),
       ]);
       if (gstRes.status === 'fulfilled' && gstRes.value?.config) {
@@ -205,6 +214,11 @@ export const IntegrationsPage: React.FC = () => {
         setS3Config(s3Res.value.config);
       } else if (s3Res.status === 'rejected') {
         showToast(s3Res.reason?.message || 'Failed to load Amazon S3 integration.', 'error');
+      }
+      if (rzpRes.status === 'fulfilled' && rzpRes.value?.config) {
+        setRzpConfig(rzpRes.value.config);
+      } else if (rzpRes.status === 'rejected') {
+        showToast(rzpRes.reason?.message || 'Failed to load Razorpay integration.', 'error');
       }
       if (misc.status === 'fulfilled') {
         setOtherConfig(misc.value || {});
@@ -943,6 +957,156 @@ export const IntegrationsPage: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {/* Razorpay Payment Gateway Card */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[#EBEBEB] bg-white p-5 shadow-xs space-y-4">
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EBF7F4] text-[#057A70]">
+                  <RiBankCardLine className="h-6 w-6" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-extrabold text-[#242424]">Razorpay</h2>
+                  <p className="mt-0.5 text-xs font-medium text-[#6B7280]">
+                    Accept and manage online payments securely.
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${
+                    rzpConfig
+                      ? statusMeta[rzpConfig.connectionStatus].badgeClass
+                      : statusMeta.CONFIGURATION_MISSING.badgeClass
+                  }`}
+                >
+                  {rzpConfig ? statusMeta[rzpConfig.connectionStatus].label : 'Configuration Missing'}
+                </span>
+                <span
+                  className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold tracking-wide ${
+                    rzpConfig?.environment === 'live'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-amber-200 bg-amber-50 text-amber-800'
+                  }`}
+                >
+                  {rzpConfig?.environment === 'live' ? 'LIVE MODE' : 'TEST MODE'}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#F1F5F9] bg-[#F8FAFC] p-3 text-[11px]">
+              <div>
+                <span className="block text-[#6B7280]">Active Key ID</span>
+                <div className="mt-0.5 flex items-center gap-1.5">
+                  <span className="truncate font-mono font-bold text-[#242424]">
+                    {rzpConfig?.activeKeyId || 'Not set'}
+                  </span>
+                  {rzpConfig?.activeKeyId && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void navigator.clipboard
+                          .writeText(rzpConfig.activeKeyId)
+                          .then(() => showToast('Copied successfully'))
+                          .catch(() => showToast('Failed to copy', 'error'))
+                      }
+                      title="Copy Active Key ID"
+                      aria-label="Copy Active Key ID"
+                      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-[#E5E7EB] bg-white text-[#6B7280] hover:border-[#3C9F89] hover:text-[#3C9F89] cursor-pointer"
+                    >
+                      <RiFileCopyLine className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div>
+                <span className="block text-[#6B7280]">Key Secret</span>
+                <span className="mt-0.5 block truncate font-mono font-bold text-[#242424]">
+                  {rzpConfig?.environment === 'live'
+                    ? rzpConfig.liveKeySecretMasked || 'Not set'
+                    : rzpConfig?.testKeySecretMasked || 'Not set'}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[#6B7280]">Last Verified</span>
+                <span className="font-bold text-[#242424]">
+                  {formatTimestamp(rzpConfig?.lastSuccessAt || null)}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[#6B7280]">Tests (OK / Fail)</span>
+                <span className="font-bold text-[#242424]">
+                  {rzpConfig?.successCount ?? 0} / {rzpConfig?.failureCount ?? 0}
+                </span>
+              </div>
+              {rzpConfig?.lastErrorAt && (
+                <div className="col-span-2 text-rose-700">
+                  <span className="font-bold">Last Error ({formatTimestamp(rzpConfig.lastErrorAt)}):</span>{' '}
+                  {rzpConfig.lastError || 'Unknown error'}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#374151] select-none">
+              <input
+                type="checkbox"
+                checked={Boolean(rzpConfig?.enabled)}
+                disabled={loading || rzpToggling || !rzpConfig}
+                onChange={async () => {
+                  if (!rzpConfig || rzpToggling) return;
+                  setRzpToggling(true);
+                  try {
+                    const res = await razorpayIntegrationApi.save({ enabled: !rzpConfig.enabled });
+                    setRzpConfig(res.config);
+                    showToast(`Razorpay ${res.config.enabled ? 'enabled' : 'disabled'}.`);
+                  } catch (err: any) {
+                    showToast(err?.message || 'Failed to update Razorpay status.', 'error');
+                  } finally {
+                    setRzpToggling(false);
+                  }
+                }}
+                className="h-4 w-4 rounded accent-[#3C9F89]"
+              />
+              <span>{rzpConfig?.enabled ? 'Enabled' : 'Disabled'}</span>
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={loading || rzpTesting}
+                onClick={async () => {
+                  if (rzpTesting) return;
+                  setRzpTesting(true);
+                  try {
+                    const res = await razorpayIntegrationApi.test(rzpConfig?.environment);
+                    setRzpConfig(res.config);
+                    showToast(res.message);
+                  } catch (err: any) {
+                    showToast(err?.message || 'Razorpay connection test failed.', 'error');
+                    razorpayIntegrationApi.get().then((r) => setRzpConfig(r.config)).catch(() => {});
+                  } finally {
+                    setRzpTesting(false);
+                  }
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#3C9F89] bg-white px-3.5 text-xs font-bold text-[#057A70] hover:bg-[#EBF7F4] cursor-pointer disabled:opacity-60"
+              >
+                <RiRefreshLine className={`h-4 w-4 ${rzpTesting ? 'animate-spin' : ''}`} />
+                {rzpTesting ? 'Testing...' : 'Test Connection'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRzpDrawerOpen(true)}
+                disabled={loading}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#3C9F89] px-4 text-xs font-extrabold text-white hover:bg-[#057A70] cursor-pointer disabled:opacity-60"
+              >
+                <RiSettings3Line className="h-4 w-4" />
+                Configure
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Existing Generic Integration Settings (preserved) */}
@@ -1486,6 +1650,13 @@ export const IntegrationsPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <RazorpayDrawer
+        open={rzpDrawerOpen}
+        config={rzpConfig}
+        onClose={() => setRzpDrawerOpen(false)}
+        onUpdated={setRzpConfig}
+      />
     </div>
   );
 };

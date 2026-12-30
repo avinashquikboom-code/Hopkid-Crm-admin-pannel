@@ -262,6 +262,84 @@ export const s3IntegrationApi = {
     ),
 };
 
+export interface RazorpayIntegrationConfig {
+  provider: string;
+  category: string;
+  environment: 'test' | 'live';
+  enabled: boolean;
+  activeKeyId: string;
+  activeHasKeySecret: boolean;
+  testKeyId: string;
+  hasTestKeySecret: boolean;
+  testKeySecretMasked: string | null;
+  liveKeyId: string;
+  hasLiveKeySecret: boolean;
+  liveKeySecretMasked: string | null;
+  connectionStatus: 'CONNECTED' | 'DISABLED' | 'CONFIGURATION_MISSING' | 'AUTH_FAILED';
+  lastTestAt: string | null;
+  lastTestEnv: 'test' | 'live' | null;
+  lastSuccessAt: string | null;
+  lastErrorAt: string | null;
+  lastError: string | null;
+  successCount: number;
+  failureCount: number;
+}
+
+export interface RazorpayTransaction {
+  id: number;
+  razorpayOrderId: string;
+  razorpayPaymentId: string | null;
+  orderId: number;
+  orderNo: string;
+  customerName: string;
+  customerMobile: string | null;
+  sourceChannel: string;
+  environment: 'test' | 'live';
+  isTest: boolean;
+  amount: number;
+  currency: string;
+  status: string;
+  method: string | null;
+  errorDescription: string | null;
+  verifiedAt: string | null;
+  createdAt: string;
+}
+
+export const razorpayIntegrationApi = {
+  get: () => apiRequest<{ success: boolean; config: RazorpayIntegrationConfig }>('/settings/integrations/razorpay'),
+  save: (input: {
+    environment?: 'test' | 'live';
+    enabled?: boolean;
+    testKeyId?: string;
+    testKeySecret?: string;
+    liveKeyId?: string;
+    liveKeySecret?: string;
+  }) =>
+    apiRequest<{ success: boolean; config: RazorpayIntegrationConfig }>('/settings/integrations/razorpay', {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    }),
+  test: (environment?: 'test' | 'live') =>
+    apiRequest<{ success: boolean; environment: 'test' | 'live'; message: string; config: RazorpayIntegrationConfig }>(
+      '/settings/integrations/razorpay/test',
+      { method: 'POST', body: JSON.stringify(environment ? { environment } : {}) }
+    ),
+  switchEnvironment: (environment: 'test' | 'live', confirmed = false) =>
+    apiRequest<{ success: boolean; config: RazorpayIntegrationConfig }>(
+      '/settings/integrations/razorpay/switch-environment',
+      { method: 'POST', body: JSON.stringify({ environment, confirmed }) }
+    ),
+  transactions: (params: { environment?: string; status?: string; source?: string; limit?: number } = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && String(v).trim() !== '') qs.set(k, String(v).trim());
+    });
+    return apiRequest<{ success: boolean; items: RazorpayTransaction[]; total: number }>(
+      `/settings/integrations/razorpay/transactions${qs.toString() ? `?${qs}` : ''}`
+    );
+  },
+};
+
 export const webhooksApi = {
   list: async () => (await http.get('/webhooks', listOf(webhookSchema))).items,
   listLogs: async () => (await http.get('/webhook-logs', listOf(webhookLogSchema))).items,
