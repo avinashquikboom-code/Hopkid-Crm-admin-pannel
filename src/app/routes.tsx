@@ -106,6 +106,17 @@ const AuditDocumentsPage = page(() => import('@/features/audit/pages/AuditDocume
 const AuditTrailPage = page(() => import('@/features/audit/pages/AuditTrailPage'), 'AuditTrailPage');
 const AuditReportsPage = page(() => import('@/features/audit/pages/AuditReportsPage'), 'AuditReportsPage');
 
+// Delivery Management
+const DeliveryDashboardPage = page(() => import('@/features/delivery/pages/DeliveryDashboardPage'), 'DeliveryDashboardPage');
+const DeliveryAgentsPage = page(() => import('@/features/delivery/pages/DeliveryAgentsPage'), 'DeliveryAgentsPage');
+const DeliveryOrdersPage = page(() => import('@/features/delivery/pages/DeliveryOrdersPage'), 'DeliveryOrdersPage');
+const deliveryOps = () => import('@/features/delivery/pages/DeliveryOpsPages');
+const DeliveryPartnersPage = page(deliveryOps, 'DeliveryPartnersPage');
+const LiveTrackingPage = page(deliveryOps, 'LiveTrackingPage');
+const CodSettlementPage = page(deliveryOps, 'CodSettlementPage');
+const DeliveryReportsPage = page(deliveryOps, 'DeliveryReportsPage');
+const DeliverySettingsPage = page(deliveryOps, 'DeliverySettingsPage');
+
 export const PosPage = page(() => import('@/features/pos/pages/PosPage'), 'PosPage');
 const PosOrdersPage = page(() => import('@/features/pos/pages/PosOrdersPage'), 'PosOrdersPage');
 
@@ -312,6 +323,22 @@ export const SHELL_ROUTES: AppRoute[] = [
   { path: '/audit/documents', element: <AuditDocumentsPage /> },
   { path: '/audit/trail', element: <AuditTrailPage /> },
   { path: '/audit/reports', element: <AuditReportsPage /> },
+
+  // Delivery Management
+  { path: '/delivery', element: <DeliveryDashboardPage /> },
+  { path: '/delivery/dashboard', element: <DeliveryDashboardPage /> },
+  { path: '/delivery/agents', element: <DeliveryAgentsPage /> },
+  { path: '/delivery/partners', element: <DeliveryPartnersPage /> },
+  { path: '/delivery/unassigned', element: <DeliveryOrdersPage bucket="unassigned" title="Unassigned Orders" /> },
+  { path: '/delivery/assignments', element: <DeliveryOrdersPage bucket="assigned" title="Order Assignments" /> },
+  { path: '/delivery/tracking', element: <LiveTrackingPage /> },
+  { path: '/delivery/history', element: <DeliveryOrdersPage bucket="history" title="Delivery History" /> },
+  { path: '/delivery/failed', element: <DeliveryOrdersPage bucket="failed" title="Failed Deliveries" /> },
+  { path: '/delivery/returns', element: <DeliveryOrdersPage bucket="returns" title="Return to Store" /> },
+  { path: '/delivery/cod-collection', element: <CodSettlementPage title="COD Collection" /> },
+  { path: '/delivery/cod-settlement', element: <CodSettlementPage title="COD Settlement" /> },
+  { path: '/delivery/reports', element: <DeliveryReportsPage /> },
+  { path: '/delivery/settings', element: <DeliverySettingsPage /> },
 
   // Manage
   { path: '/manage/manual-barcode', element: <ManageVariantOpsPage mode="barcode" title="Manual Barcode Entry" subtitle="Assign or update variant barcodes" /> },
