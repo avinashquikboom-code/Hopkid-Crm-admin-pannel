@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { isCashierPathAllowed, isCashierRole } from '@/features/auth/roleUtils';
 import { Sidebar } from './Sidebar';
 import { TopHeader } from './TopHeader';
+import { HopKidAiWidget } from '@/features/hopkid-ai/HopKidAiWidget';
 
 export const AppLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
@@ -62,6 +63,7 @@ export const AppLayout: React.FC = () => {
           </div>
         </main>
       </div>
+      <HopKidAiWidget />
     </div>
   );
 };
