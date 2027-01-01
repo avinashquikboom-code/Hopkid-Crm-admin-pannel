@@ -57,11 +57,11 @@ async function aiRequest<T>(path: string, init: RequestInit = {}, timeoutMs = 90
 }
 
 export const hopkidAiApi = {
-  status: async (): Promise<AiStatus> => (await aiRequest<{ data: AiStatus }>('/crm/ai/status')).data,
+  status: async (): Promise<AiStatus> => (await aiRequest<{ data: AiStatus }>('/ai/status')).data,
 
   chat: async (message: string, history: AiHistoryItem[], provider?: AiProviderName): Promise<AiChatResult> =>
     (
-      await aiRequest<{ data: AiChatResult }>('/crm/ai/chat', {
+      await aiRequest<{ data: AiChatResult }>('/ai/chat', {
         method: 'POST',
         body: JSON.stringify({ message, history, provider }),
       })
@@ -69,7 +69,7 @@ export const hopkidAiApi = {
 
   /** Runs a proposal the user confirmed. The server allows only add actions. */
   confirm: (proposal: AiProposal) =>
-    aiRequest<Record<string, unknown>>('/crm/ai/actions', {
+    aiRequest<Record<string, unknown>>('/ai/actions', {
       method: 'POST',
       body: JSON.stringify({ type: proposal.type, payload: proposal.payload }),
     }),
